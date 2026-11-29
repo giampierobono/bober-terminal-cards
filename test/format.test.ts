@@ -24,6 +24,7 @@ describe('format helpers', () => {
     expect(formatDateTime('1764417600')).toMatch(/^2025-11-29 \d\d:00$/);
     expect(formatDateTime('2026-11-29T12:00:00Z')).toMatch(/^2026-11-29 \d\d:00$/);
     expect(formatDateTime('bogus')).toBe('BOGUS');
+    expect(formatDateTime('1700000000.5')).toMatch(/^2023-11-1\d \d\d:\d\d$/);
   });
   it('classes and tags', () => {
     expect([levelClass('ok'), levelClass('warn'), levelClass('bad'), levelClass('off')]).toEqual([

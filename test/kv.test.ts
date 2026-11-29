@@ -29,6 +29,14 @@ describe('formatKvRow', () => {
     });
     expect(formatKvRow({ entity: 's.a', label: 'L', bad: ['off'] }, st('off'), NOW).cls).toBe('r');
   });
+  it('handles decimal epoch dates and missing attribute with ago', () => {
+    expect(
+      formatKvRow({ entity: 's.a', label: 'L', format: 'date' }, st('1700000000.5'), NOW).text,
+    ).toMatch(/^2023-11-1\d \d\d:\d\d$/);
+    expect(
+      formatKvRow({ entity: 's.a', label: 'L', format: 'ago', attribute: 'x' }, st('1'), NOW).text,
+    ).toBe('--');
+  });
   it('handles raw, good, missing entity, date and units', () => {
     expect(
       formatKvRow({ entity: 's.a', label: 'L', format: 'raw' }, st('not_home'), NOW).text,

@@ -37,7 +37,7 @@ const pad = (n: number): string => String(n).padStart(2, '0');
 
 /** `YYYY-MM-DD HH:MM` in local time. All-digit input is epoch seconds. */
 export function formatDateTime(raw: string): string {
-  const ms = /^\d+$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw);
+  const ms = /^\d+(\.\d+)?$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw);
   const d = new Date(ms);
   if (Number.isNaN(d.getTime())) return raw.toUpperCase();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
