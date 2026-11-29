@@ -1,0 +1,211 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { html, type TemplateResult } from 'lit';
+import { BoberBaseCard } from '../src/shared/base-card';
+import type { ActionConfig, HassEntity, HomeAssistant } from '../src/shared/types';
+
+interface TestConfig {
+  type: string;
+  entity?: string;
+  tap_action?: ActionConfig;
+  hold_action?: ActionConfig;
+}
+
+class TestCard extends BoberBaseCard<TestConfig> {
+  protected validateConfig(config: TestConfig): void {
+    if (config.entity === 'bad') throw new Error('bad entity');
+  }
+  protected defaultActions(): { tap_action?: ActionConfig; hold_action?: ActionConfig } {
+    return { tap_action: { action: 'more-info' }, hold_action: { action: 'toggle' } };
+  }
+  protected cardClass(): string {
+    return 'test';
+  }
+  renderBody(): TemplateResult {
+    return html`<span class="state">${this.stateObj()?.state}</span>
+      <button data-bober-own-action>inner</button>`;
+  }
+}
+customElements.define('bober-base-test-card', TestCard);
+
+const ent = (id: string, state: string): HassEntity => ({
+  entity_id: id,
+  state,
+  attributes: {},
+  last_changed: '',
+  last_updated: '',
+});
+const on = ent('light.a', 'on');
+const off = ent('light.a', 'off');
+const v1 = ent('sensor.x', '1');
+const v2 = ent('sensor.x', '2');
+
+function hass(states: Record<string, HassEntity>): HomeAssistant {
+  return { states, callService: async () => undefined };
+}
+
+async function mount(config: TestConfig, h?: HomeAssistant): Promise<TestCard> {
+  const card = document.createElement('bober-base-test-card') as TestCard;
+  card.setConfig(config);
+  if (h) card.hass = h;
+  document.body.appendChild(card);
+  await card.updateComplete;
+  return card;
+}
+
+function haCard(card: TestCard): HTMLElement {
+  return card.shadowRoot!.querySelector('ha-card') as HTMLElement;
+}
+
+function pointer(el: Element, type: string, x = 0, y = 0): void {
+  el.dispatchEvent(
+    new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, composed: true }),
+  );
+}
+
+function collect(card: TestCard): CustomEvent[] {
+  const events: CustomEvent[] = [];
+  card.addEventListener('hass-action', (e) => events.push(e as CustomEvent));
+  return events;
+}
+
+describe('BoberBaseCard', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = '';
+  });
+
+  it('renders ha-card with class bober-card', async () => {
+    const card = await mount({ type: 'custom:test', entity: 'light.a' }, hass({ 'light.a': on }));
+    const el = haCard(card);
+    expect(el).not.toBeNull();
+    expect(el.classList.contains('bober-card')).toBe(true);
+    expect(el.classList.contains('test')).toBe(true);
+    expect(card.shadowRoot!.querySelector('.state')!.textContent).toBe('on');
+  });
+
+  it('setConfig validates and stores a copy', async () => {
+    const card = document.createElement('bober-base-test-card') as TestCard;
+    expect(() => card.setConfig({ type: 'custom:test', entity: 'bad' })).toThrow('bad entity');
+    const cfg = { type: 'custom:test', entity: 'light.a' };
+    card.setConfig(cfg);
+    cfg.entity = 'light.b';
+    expect((card as unknown as { config: TestConfig }).config.entity).toBe('light.a');
+  });
+
+  it('has default size and grid options', () => {
+    const card = document.createElement('bober-base-test-card') as TestCard;
+    expect(card.getCardSize()).toBe(2);
+    expect(card.getGridOptions()).toEqual({ columns: 6, rows: 'auto' });
+  });
+
+  it('re-renders only when a watched entity changes', async () => {
+    const card = await mount(
+      { type: 'custom:test', entity: 'light.a' },
+      hass({ 'light.a': on, 'sensor.x': v1 }),
+    );
+    const spy = vi.spyOn(card, 'renderBody');
+    card.hass = hass({ 'light.a': on, 'sensor.x': v2 });
+    await card.updateComplete;
+    expect(spy).not.toHaveBeenCalled();
+    card.hass = hass({ 'light.a': off, 'sensor.x': v2 });
+    await card.updateComplete;
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders on the first hass and on config changes', async () => {
+    const card = await mount({ type: 'custom:test', entity: 'light.a' });
+    const spy = vi.spyOn(card, 'renderBody');
+    card.hass = hass({ 'light.a': on });
+    await card.updateComplete;
+    expect(spy).toHaveBeenCalledTimes(1);
+    card.setConfig({ type: 'custom:test', entity: 'light.a' });
+    await card.updateComplete;
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it('tap fires hass-action with merged default action', async () => {
+    const card = await mount({ type: 'custom:test', entity: 'light.a' }, hass({ 'light.a': on }));
+    const events = collect(card);
+    pointer(haCard(card), 'pointerdown');
+    pointer(haCard(card), 'pointerup');
+    expect(events).toHaveLength(1);
+    expect(events[0].bubbles).toBe(true);
+    expect(events[0].composed).toBe(true);
+    expect(events[0].detail.action).toBe('tap');
+    expect(events[0].detail.config.entity).toBe('light.a');
+    expect(events[0].detail.config.tap_action.action).toBe('more-info');
+  });
+
+  it("config's own actions win over defaults", async () => {
+    const card = await mount(
+      { type: 'custom:test', entity: 'light.a', tap_action: { action: 'toggle' } },
+      hass({ 'light.a': on }),
+    );
+    const events = collect(card);
+    pointer(haCard(card), 'pointerdown');
+    pointer(haCard(card), 'pointerup');
+    expect(events[0].detail.config.tap_action.action).toBe('toggle');
+    expect(events[0].detail.config.hold_action.action).toBe('toggle');
+  });
+
+  it('hold after 500 ms fires hold, not tap', async () => {
+    const card = await mount({ type: 'custom:test', entity: 'light.a' }, hass({ 'light.a': on }));
+    const events = collect(card);
+    pointer(haCard(card), 'pointerdown');
+    vi.advanceTimersByTime(499);
+    expect(events).toHaveLength(0);
+    vi.advanceTimersByTime(1);
+    pointer(haCard(card), 'pointerup');
+    expect(events.map((e) => e.detail.action)).toEqual(['hold']);
+    expect(events[0].detail.config.hold_action.action).toBe('toggle');
+  });
+
+  it('moving 20 px cancels the tap', async () => {
+    const card = await mount({ type: 'custom:test', entity: 'light.a' }, hass({ 'light.a': on }));
+    const events = collect(card);
+    pointer(haCard(card), 'pointerdown', 10, 10);
+    pointer(haCard(card), 'pointermove', 30, 10);
+    pointer(haCard(card), 'pointerup', 30, 10);
+    vi.advanceTimersByTime(1000);
+    expect(events).toHaveLength(0);
+  });
+
+  it('click on [data-bober-own-action] does not fire the card action', async () => {
+    const card = await mount({ type: 'custom:test', entity: 'light.a' }, hass({ 'light.a': on }));
+    const events = collect(card);
+    const btn = card.shadowRoot!.querySelector('button')!;
+    pointer(btn, 'pointerdown');
+    pointer(btn, 'pointerup');
+    btn.click();
+    vi.advanceTimersByTime(1000);
+    expect(events).toHaveLength(0);
+  });
+
+  it('action "none" fires nothing', async () => {
+    const card = await mount(
+      {
+        type: 'custom:test',
+        entity: 'light.a',
+        tap_action: { action: 'none' },
+        hold_action: { action: 'none' },
+      },
+      hass({ 'light.a': on }),
+    );
+    const events = collect(card);
+    pointer(haCard(card), 'pointerdown');
+    pointer(haCard(card), 'pointerup');
+    pointer(haCard(card), 'pointerdown');
+    vi.advanceTimersByTime(600);
+    pointer(haCard(card), 'pointerup');
+    expect(events).toHaveLength(0);
+    expect(haCard(card).hasAttribute('tabindex')).toBe(false);
+    expect(haCard(card).hasAttribute('role')).toBe(false);
+  });
+
+  it('makes the card focusable when it has an action', async () => {
+    const card = await mount({ type: 'custom:test', entity: 'light.a' }, hass({ 'light.a': on }));
+    expect(haCard(card).getAttribute('tabindex')).toBe('0');
+    expect(haCard(card).getAttribute('role')).toBe('button');
+  });
+});
