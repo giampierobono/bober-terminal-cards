@@ -56,6 +56,11 @@ describe('bober-control', () => {
     expect(card.shadowRoot!.querySelector('.name')!.textContent).toBe('sensor.gone');
   });
 
+  it('has a one-row grid size', async () => {
+    const card = await mount({ entity: 'light.a' });
+    expect(card.getGridOptions()).toEqual({ columns: 6, rows: 1 });
+  });
+
   it('throws without entity', () => {
     const el = document.createElement('bober-control') as BoberControlCard;
     expect(() => el.setConfig({ type: 'custom:bober-control' } as never)).toThrow(

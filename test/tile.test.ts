@@ -120,6 +120,6 @@ describe('bober-tile', () => {
   it('exposes sizes', async () => {
     const card = await mount({}, hass({}));
     expect(card.getCardSize()).toBe(2);
-    expect(card.getGridOptions()).toEqual({ columns: 3, rows: 2 });
+    expect(card.getGridOptions()).toEqual({ columns: 6, rows: 2 });
   });
 });

@@ -128,7 +128,7 @@ export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
   }
 
   getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
-    return { columns: 6, rows: 'auto' };
+    return { columns: 12, rows: 'auto' };
   }
 
   private open(e: Event, row: KvRow): void {

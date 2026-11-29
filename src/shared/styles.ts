@@ -6,6 +6,21 @@ export const boberStyles = css`
   :host {
     display: block;
   }
+  /* Fill the grid cell (BoberBaseCard.fillsCell(), on by default): a sections
+     row span, a layout-card area or a horizontal-stack row. stretch, unlike
+     100%, leaves room for the margins layout-card puts around each card; 100%
+     is the fallback. Where the parent height is indefinite (masonry, rows:
+     auto, vertical-stack) all three resolve to auto, so the card keeps its
+     content height. */
+  :host([data-bober-fill]) {
+    height: 100%;
+    height: -webkit-fill-available;
+    height: stretch;
+  }
+  :host([data-bober-fill]) ha-card {
+    height: 100%;
+    box-sizing: border-box;
+  }
   ha-card {
     position: relative;
     padding: 14px 16px;

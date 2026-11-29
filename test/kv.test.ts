@@ -102,6 +102,7 @@ describe('bober-kv', () => {
     expect(r.querySelectorAll('.kv-row').length).toBe(2);
     expect(r.querySelectorAll('.kv-row')[1].classList.contains('bad')).toBe(true);
     expect(card.getCardSize()).toBe(2);
+    expect(card.getGridOptions()).toEqual({ columns: 12, rows: 'auto' });
   });
 
   it('row click opens more-info for that row only', async () => {

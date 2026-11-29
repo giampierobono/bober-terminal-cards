@@ -95,10 +95,15 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
     BoberBaseCard.styles,
     iconStyles,
     css`
+      /* A column centred vertically, so a tile taller than its content
+         (a sections cell) keeps the content in the middle. */
       ha-card.bober-card {
         padding: 10px 12px;
         min-height: 78px;
         box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
       }
       ha-card.level-ok {
         border-color: rgba(0, 255, 156, 0.35);
@@ -149,7 +154,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
   }
 
   getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
-    return { columns: 3, rows: 2 };
+    return { columns: 6, rows: 2 };
   }
 
   private valueText(s: HassEntity | undefined): string {

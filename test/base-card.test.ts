@@ -28,6 +28,16 @@ class TestCard extends BoberBaseCard<TestConfig> {
 }
 customElements.define('bober-base-test-card', TestCard);
 
+class NoFillCard extends BoberBaseCard<TestConfig> {
+  protected fillsCell(): boolean {
+    return false;
+  }
+  renderBody(): TemplateResult {
+    return html``;
+  }
+}
+customElements.define('bober-nofill-test-card', NoFillCard);
+
 const on = ent('on', {}, 'light.a');
 const off = ent('off', {}, 'light.a');
 const v1 = ent('1');
@@ -65,6 +75,26 @@ describe('BoberBaseCard', () => {
     const card = document.createElement('bober-base-test-card') as TestCard;
     expect(card.getCardSize()).toBe(2);
     expect(card.getGridOptions()).toEqual({ columns: 6, rows: 'auto' });
+  });
+
+  it('fills its grid cell by default', async () => {
+    const card = await mount({ type: 'custom:test', entity: 'light.a' }, hass({ 'light.a': on }));
+    expect(card.hasAttribute('data-bober-fill')).toBe(true);
+    const css = (BoberBaseCard.styles as { cssText: string }[])
+      .map((s) => s.cssText)
+      .join('\n')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain(
+      ':host([data-bober-fill]) { height: 100%; height: -webkit-fill-available; height: stretch; }',
+    );
+    expect(css).toContain(
+      ':host([data-bober-fill]) ha-card { height: 100%; box-sizing: border-box; }',
+    );
+  });
+
+  it('does not fill when fillsCell() is false', async () => {
+    const card = await mountCard<NoFillCard>('bober-nofill-test-card', {}, hass({}));
+    expect(card.hasAttribute('data-bober-fill')).toBe(false);
   });
 
   it('re-renders only when a watched entity changes', async () => {

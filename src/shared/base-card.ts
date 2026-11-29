@@ -26,6 +26,7 @@ interface CardActions {
  * - `defaultActions()` — tap/hold used when the config has none;
  * - `cardClass()` — extra classes on `ha-card`;
  * - `tickMs()` — period of the shared clock (default: none);
+ * - `fillsCell()` — stretch to the grid cell's height (default: yes);
  * - `getCardSize()` / `getGridOptions()` — masonry and sections sizes.
  *
  * Styles: start from `BoberBaseCard.styles` (it holds `boberStyles`) and add
@@ -94,6 +95,22 @@ export abstract class BoberBaseCard<
     const next = this.hass;
     if (!prev || !next) return true;
     return this.watchedEntities().some((id) => prev.states[id] !== next.states[id]);
+  }
+
+  /**
+   * Whether the card stretches to the height of its grid cell (sections row
+   * span, layout-card area, horizontal-stack row). It sets the host attribute
+   * `data-bober-fill`, styled in `boberStyles`; where the cell has no definite
+   * height the card keeps its content height. Card CSS should centre its
+   * content vertically where that makes sense. Default: true.
+   */
+  protected fillsCell(): boolean {
+    return true;
+  }
+
+  protected willUpdate(changed: PropertyValues<this>): void {
+    super.willUpdate(changed);
+    this.toggleAttribute('data-bober-fill', this.fillsCell());
   }
 
   protected stateObj(id = this.config.entity): HassEntity | undefined {

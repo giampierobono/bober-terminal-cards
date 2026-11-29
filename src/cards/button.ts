@@ -51,17 +51,8 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
     iconStyles,
     nameStyles,
     css`
-      /* Like wall_button: fill the grid cell (sections row span, layout-card
-         area). stretch, unlike 100%, leaves room for the margins layout-card
-         puts around each card; 100% is the fallback. */
-      :host {
-        height: 100%;
-        height: -webkit-fill-available;
-        height: stretch;
-      }
+      /* Like wall_button, it fills its grid cell (BoberBaseCard.fillsCell). */
       ha-card.bober-card {
-        height: 100%;
-        box-sizing: border-box;
         padding: 8px 14px;
         cursor: pointer;
         display: grid;
