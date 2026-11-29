@@ -19,6 +19,9 @@
 - `bober-gauges`: row of ring gauges (up to 4 columns, 2 on narrow screens) with
   `warn`/`bad` thresholds (`invert` for low-is-bad), `max` and `unit`, plus a footer of
   values (`text`, `rate` or fixed `decimals`, several entities per entry). 12 columns, auto height.
+- `bober-uplink`: route trace of two nodes joined by an animated wire; a route whose
+  `ok_entity` is not `on` shows `LINK BROKEN`, turns its target node red and stops the flow.
+  Vertical layout below 520 px. 12 columns, auto height.
 - Visual editors (`getConfigForm`) and stub configs for every card.
 
 ### Shared foundation
