@@ -1,26 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { BoberTileCard, resolveLevel, type BoberTileConfig } from '../src/cards/tile';
-import type { HassEntity, HomeAssistant } from '../src/shared/types';
-
-const ent = (state: string, attributes: Record<string, unknown> = {}): HassEntity => ({
-  entity_id: 'sensor.x',
-  state,
-  attributes,
-  last_changed: '',
-  last_updated: '',
-});
-const hass = (states: Record<string, HassEntity>): HomeAssistant => ({
-  states,
-  callService: async () => undefined,
-});
+import type { HomeAssistant } from '../src/shared/types';
+import { ent, hass, mountCard } from './helpers';
 
 async function mount(config: Partial<BoberTileConfig>, h: HomeAssistant): Promise<BoberTileCard> {
-  const card = document.createElement('bober-tile') as BoberTileCard;
-  card.setConfig({ type: 'bober-tile', ...config });
-  card.hass = h;
-  document.body.appendChild(card);
-  await card.updateComplete;
-  return card;
+  return mountCard<BoberTileCard>('bober-tile', config, h);
 }
 
 afterEach(() => {

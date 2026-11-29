@@ -1,0 +1,65 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '../src/cards/control';
+import type { BoberControlCard } from '../src/cards/control';
+import { collectActions, ent, hass, mountCard, pointer } from './helpers';
+
+const mount = (cfg: Record<string, unknown>, h = hass({})) =>
+  mountCard<BoberControlCard>('bober-control', cfg, h);
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  document.body.innerHTML = '';
+});
+
+describe('bober-control', () => {
+  it('shows [ 21.5 °C ] in cyan with friendly name', async () => {
+    const card = await mount(
+      { entity: 'sensor.t' },
+      hass({ 'sensor.t': ent('21.5', { unit_of_measurement: '°C', friendly_name: 'Temp' }) }),
+    );
+    const val = card.shadowRoot!.querySelector('.val')!;
+    expect(val.textContent).toBe('[ 21.5 °C ]');
+    expect(val.classList.contains('c')).toBe(true);
+    expect(card.shadowRoot!.querySelector('.name')!.textContent).toBe('Temp');
+  });
+
+  it('uses green for on and dim for off, uppercase state', async () => {
+    const card = await mount({ entity: 'light.a' }, hass({ 'light.a': ent('on', {}, 'light.a') }));
+    const val = card.shadowRoot!.querySelector('.val')!;
+    expect(val.textContent).toBe('[ ON ]');
+    expect(val.classList.contains('g')).toBe(true);
+    card.hass = hass({ 'light.a': ent('off', {}, 'light.a') });
+    await card.updateComplete;
+    expect(card.shadowRoot!.querySelector('.val')!.classList.contains('d')).toBe(true);
+  });
+
+  it('shows [ UNAVAILABLE ] in red for a missing entity, named by entity id', async () => {
+    const card = await mount({ entity: 'sensor.gone' });
+    const val = card.shadowRoot!.querySelector('.val')!;
+    expect(val.textContent).toBe('[ UNAVAILABLE ]');
+    expect(val.classList.contains('r')).toBe(true);
+    expect(card.shadowRoot!.querySelector('.name')!.textContent).toBe('sensor.gone');
+  });
+
+  it('throws without entity', () => {
+    const el = document.createElement('bober-control') as BoberControlCard;
+    expect(() => el.setConfig({ type: 'custom:bober-control' } as never)).toThrow(
+      'entity is required',
+    );
+  });
+
+  it('tap toggles, hold opens more-info', async () => {
+    const card = await mount({ entity: 'light.a' }, hass({ 'light.a': ent('on', {}, 'light.a') }));
+    const events = collectActions(card);
+    const target = card.shadowRoot!.querySelector('ha-card')!;
+    pointer(target, 'pointerdown');
+    pointer(target, 'pointerup');
+    pointer(target, 'pointerdown');
+    vi.advanceTimersByTime(500);
+    pointer(target, 'pointerup');
+    expect(events.map((e) => e.detail.action)).toEqual(['tap', 'hold']);
+    expect(events[0].detail.config.tap_action).toEqual({ action: 'toggle' });
+    expect(events[1].detail.config.hold_action).toEqual({ action: 'more-info' });
+  });
+});
