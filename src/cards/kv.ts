@@ -1,6 +1,7 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { fireAction } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
+import { CLOCK_MS } from '../shared/clock';
 import { formatAgo, formatDateTime } from '../shared/format';
 import { registerCard } from '../shared/register';
 import type { ColorClass, HassEntity } from '../shared/types';
@@ -111,6 +112,11 @@ export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
 
   protected watchedEntities(): string[] {
     return this.config?.rows?.map((r) => r.entity) ?? [];
+  }
+
+  /** Relative times (`format: ago`) need a clock to stay current. */
+  protected tickMs(): number | null {
+    return this.config.rows.some((r) => r.format === 'ago') ? CLOCK_MS : null;
   }
 
   getCardSize(): number {

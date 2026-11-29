@@ -7,6 +7,7 @@ import {
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { ActionController, fireAction, type ActionKind, type ActionsConfig } from './actions';
+import { ClockController } from './clock';
 import { boberStyles } from './styles';
 import type { ActionConfig, HassEntity, HomeAssistant } from './types';
 
@@ -31,6 +32,8 @@ export abstract class BoberBaseCard<
     hasHold: () => this.hasHold(),
   });
 
+  private readonly clock = new ClockController(this, () => (this.config ? this.tickMs() : null));
+
   setConfig(config: C): void {
     this.validateConfig(config);
     this.config = { ...config };
@@ -46,8 +49,23 @@ export abstract class BoberBaseCard<
     return this.config?.entity ? [this.config.entity] : [];
   }
 
+  /**
+   * Period in ms of the shared clock that re-renders the card (e.g. for relative
+   * times), or `null` for no clock (the default). Use `CLOCK_MS` from `./clock`.
+   * Re-read after every update, so it may depend on the config.
+   */
+  protected tickMs(): number | null {
+    return null;
+  }
+
+  /**
+   * Skips renders when only `hass` changed and no watched entity did. A clock
+   * tick (or any other plain `requestUpdate()`) has no changed properties and
+   * always renders.
+   */
   protected shouldUpdate(changed: PropertyValues<this>): boolean {
     if (!this.config) return false;
+    if (changed.size === 0) return true;
     for (const key of changed.keys()) {
       if (key !== 'hass') return true;
     }
