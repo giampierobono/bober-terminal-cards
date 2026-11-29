@@ -46,7 +46,7 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
         font-size: 18px;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--bober-text-bright, #e6fff3);
+        color: var(--bober-bright, #e6fff3);
       }
       ha-card.small {
         grid-template-columns: minmax(0, 1fr);

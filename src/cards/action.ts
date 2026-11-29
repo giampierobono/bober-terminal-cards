@@ -40,7 +40,7 @@ export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
         font-size: 11px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: var(--bober-text-bright, #e6fff3);
+        color: var(--bober-bright, #e6fff3);
       }
     `,
   ];
