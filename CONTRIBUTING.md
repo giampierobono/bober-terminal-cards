@@ -145,3 +145,18 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
   `formatRate` / `formatMinutes` / `formatAgoShort` for panel values, and
   `toStateList` for state lists from YAML.
 - `src/shared/editor.ts`: `getConfigForm(): HaConfigForm` field helpers.
+- `src/shared/template.ts`: Home Assistant templates in an option.
+  `isTemplate(value)` is true for a string with `{{` or `{%`.
+  `new TemplateController(this, () => ({ hass: this.hass, template }))` renders
+  it over the websocket `render_template` subscription (as the markdown card
+  does) and exposes `.value`: the latest result, `''` until the first one or
+  after an error (logged once per error with `console.warn`), or the option
+  itself when it is plain text. It subscribes while the card is connected and
+  `hass.connection` exists, re-subscribes only when the template string
+  changes (never on a `hass` update) and unsubscribes on disconnect; late
+  results and late unsubscribe promises are handled. Each result calls
+  `requestUpdate()` and sets `.pending`; because a result can be batched with
+  an unrelated `hass` change, the card overrides `shouldUpdate()` as
+  `super.shouldUpdate(changed) || this.<controller>.pending` (see
+  `src/cards/header.ts`). Template entities need no `watchedEntities()` entry:
+  Home Assistant re-renders the template when they change.

@@ -13,9 +13,27 @@ export interface HassEntityRegistryDisplay {
   [key: string]: unknown;
 }
 
+/** Unsubscribes a websocket subscription; Home Assistant returns a promise. */
+export type HassUnsubscribe = () => Promise<void> | void;
+
+/** Minimal slice of `hass.connection` (home-assistant-js-websocket's `Connection`). */
+export interface HassConnection {
+  /**
+   * Sends `message` and calls `callback` with every event of the subscription.
+   * Resolves with the unsubscribe function once Home Assistant accepts it, and
+   * rejects when Home Assistant refuses it (e.g. a template syntax error).
+   */
+  subscribeMessage(
+    callback: (message: unknown) => void,
+    message: Record<string, unknown>,
+  ): Promise<HassUnsubscribe>;
+}
+
 /** Minimal slice of the Home Assistant frontend object that the cards use. */
 export interface HomeAssistant {
   states: Record<string, HassEntity>;
+  /** The websocket connection; always set in Home Assistant, often absent in tests. */
+  connection?: HassConnection;
   callService(domain: string, service: string, data?: Record<string, unknown>): Promise<unknown>;
   /**
    * The user's locale settings. `number_format` is `language` (default), `system`,

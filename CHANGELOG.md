@@ -22,6 +22,8 @@
 - `bober-uplink`: route trace of two nodes joined by an animated wire; a route whose
   `ok_entity` is not `on` shows `LINK BROKEN`, turns its target node red and stops the flow.
   Vertical layout below 520 px. 12 columns, auto height.
+- `bober-header`: `meta` accepts plain text or a Home Assistant template (`{{ ... }}`),
+  rendered live over the websocket `render_template` subscription.
 - Visual editors (`getConfigForm`) and stub configs for every card.
 
 ### Shared foundation

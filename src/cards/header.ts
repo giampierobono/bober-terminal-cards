@@ -1,4 +1,4 @@
-import { css, html, nothing, type TemplateResult } from 'lit';
+import { css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
 import { BoberBaseCard } from '../shared/base-card';
 import {
@@ -11,6 +11,7 @@ import {
 } from '../shared/editor';
 import { toStateList } from '../shared/format';
 import { registerCard } from '../shared/register';
+import { TemplateController } from '../shared/template';
 import type { HomeAssistant } from '../shared/types';
 
 /** An entity that must be in state `ok` (default `on`), or must not be in a `bad` state. */
@@ -41,6 +42,7 @@ export interface BoberHeaderConfig {
   prompt?: string;
   command?: string;
   tagline?: string;
+  /** Plain text or a Home Assistant template (`{{ ... }}` / `{% ... %}`). */
   meta?: string;
   health_entity?: string;
   checks?: HeaderCheck[];
@@ -212,10 +214,25 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
   /** Whether this card's config asks for the sweep (default true). */
   private wantsSweep = false;
 
+  /** The configured `meta`, read by the template controller. */
+  private metaSource?: string;
+
+  /** Renders `meta` when it is a template. */
+  private readonly meta = new TemplateController(this, () => ({
+    hass: this.hass,
+    template: this.metaSource,
+  }));
+
   setConfig(config: BoberHeaderConfig): void {
     super.setConfig(config);
     this.wantsSweep = config.sweep !== false;
+    this.metaSource = config.meta;
     this.syncSweep();
+  }
+
+  /** A template result renders even when it is batched with an unrelated `hass` update. */
+  protected shouldUpdate(changed: PropertyValues<this>): boolean {
+    return super.shouldUpdate(changed) || this.meta.pending;
   }
 
   connectedCallback(): void {
@@ -301,7 +318,7 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
       : nothing;
     return html`<div class="top d">
         <span>${c.tagline ?? 'BOBER TERMINAL'}</span>
-        <span>${c.meta ?? ''}</span>
+        <span>${this.meta.value}</span>
       </div>
       <div class="prompt g">
         <span class="d">${c.prompt ?? 'bober@home:~$'}</span> ${c.command ?? './status'}<span

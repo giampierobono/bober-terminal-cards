@@ -6,7 +6,7 @@ import {
   headerHealthy,
   headerIssues,
 } from '../src/cards/header';
-import type { HassEntity } from '../src/shared/types';
+import type { HassConnection, HassEntity } from '../src/shared/types';
 import { collectActions, ent, haCard, hass, mountCard } from './helpers';
 
 const cfg = (c: Partial<BoberHeaderConfig>): BoberHeaderConfig => ({ type: 'bober-header', ...c });
@@ -24,7 +24,25 @@ function sweeps(): Element[] {
 afterEach(() => {
   document.body.innerHTML = '';
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
+
+type Callback = (msg: unknown) => void;
+
+/** A mocked `hass.connection` whose subscriptions resolve with an unsubscribe spy. */
+function mockConnection() {
+  const subs: { cb: Callback; template: unknown; unsub: ReturnType<typeof vi.fn> }[] = [];
+  const connection: HassConnection = {
+    subscribeMessage: (cb: Callback, msg: Record<string, unknown>) => {
+      const unsub = vi.fn(() => Promise.resolve());
+      subs.push({ cb, template: msg.template, unsub });
+      return Promise.resolve(unsub);
+    },
+  };
+  return { connection, subs };
+}
+
+const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('headerIssues', () => {
   it('checks: entity must be in state ok (default on)', () => {
@@ -279,6 +297,103 @@ describe('bober-header', () => {
     expect(() => card.setConfig({ type: 'bober-header', limits: {} } as never)).toThrow(
       'limits must be a list',
     );
+  });
+
+  describe('meta template', () => {
+    const TPL = "{{ states('weather.home') | upper }}";
+    const hc = (connection: HassConnection, s: Record<string, string> = {}) =>
+      hass(states(s), { connection });
+    const meta = (card: HTMLElement) =>
+      card.shadowRoot!.querySelector('.top span:last-child')!.textContent;
+
+    it('subscribes once for a template and renders the result', async () => {
+      const { connection, subs } = mockConnection();
+      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      await flush();
+      expect(subs.length).toBe(1);
+      expect(subs[0].template).toBe(TPL);
+      expect(meta(card)).toBe('');
+      subs[0].cb({ result: 'SUNNY · 21°C', listeners: {} });
+      await card.updateComplete;
+      expect(meta(card)).toBe('SUNNY · 21°C');
+    });
+
+    it('renders a result that arrives together with an unrelated hass update', async () => {
+      const { connection, subs } = mockConnection();
+      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      await flush();
+      card.hass = hc(connection, { 'sensor.z': '2' });
+      subs[0].cb({ result: 'RAINY' });
+      await card.updateComplete;
+      expect(meta(card)).toBe('RAINY');
+    });
+
+    it('does not subscribe for plain text or without hass', async () => {
+      const { connection, subs } = mockConnection();
+      const plain = await mountCard<BoberHeaderCard>(
+        'bober-header',
+        { meta: 'SUNNY' },
+        hc(connection),
+      );
+      const bare = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL });
+      await flush();
+      expect(subs.length).toBe(0);
+      expect(meta(plain)).toBe('SUNNY');
+      expect(meta(bare)).toBe('');
+    });
+
+    it('an error result gives an empty meta and one warning', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { connection, subs } = mockConnection();
+      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      await flush();
+      subs[0].cb({ result: 'SUNNY' });
+      subs[0].cb({ error: "'weather' is undefined", level: 'ERROR' });
+      await card.updateComplete;
+      expect(meta(card)).toBe('');
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+
+    it('unsubscribes on disconnect', async () => {
+      const { connection, subs } = mockConnection();
+      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      await flush();
+      card.remove();
+      expect(subs[0].unsub).toHaveBeenCalledTimes(1);
+    });
+
+    it('a change from template A to B unsubscribes A and subscribes B', async () => {
+      const { connection, subs } = mockConnection();
+      const card = await mountCard<BoberHeaderCard>(
+        'bober-header',
+        { meta: '{{ "A" }}' },
+        hc(connection),
+      );
+      await flush();
+      subs[0].cb({ result: 'A' });
+      card.setConfig({ type: 'bober-header', meta: '{{ "B" }}' });
+      await card.updateComplete;
+      await flush();
+      expect(subs[0].unsub).toHaveBeenCalledTimes(1);
+      expect(subs.map((s) => s.template)).toEqual(['{{ "A" }}', '{{ "B" }}']);
+      subs[1].cb({ result: 'B' });
+      await card.updateComplete;
+      expect(meta(card)).toBe('B');
+    });
+
+    it('ten hass updates leave one subscription and do not re-render', async () => {
+      const { connection, subs } = mockConnection();
+      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      await flush();
+      const render = vi.spyOn(card as unknown as { renderBody(): unknown }, 'renderBody');
+      for (let i = 0; i < 10; i++) {
+        card.hass = hc(connection, { 'sensor.z': String(i) });
+        await card.updateComplete;
+      }
+      expect(subs.length).toBe(1);
+      expect(subs[0].unsub).not.toHaveBeenCalled();
+      expect(render).not.toHaveBeenCalled();
+    });
   });
 
   it('editor lists the scalar options with a YAML helper', () => {
