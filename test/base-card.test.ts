@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { html, type TemplateResult } from 'lit';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { BoberBaseCard } from '../src/shared/base-card';
 import type { ActionConfig, HomeAssistant } from '../src/shared/types';
 import { collectActions as collect, ent, haCard, hass, mountCard, pointer } from './helpers';
@@ -12,7 +13,7 @@ interface TestConfig {
 }
 
 class TestCard extends BoberBaseCard<TestConfig> {
-  protected validateConfig(config: TestConfig): void {
+  protected validateConfig(config: Partial<TestConfig>): void {
     if (config.entity === 'bad') throw new Error('bad entity');
   }
   protected defaultActions(): { tap_action?: ActionConfig; hold_action?: ActionConfig } {
@@ -62,8 +63,8 @@ describe('BoberBaseCard', () => {
     expect(card.shadowRoot!.querySelector('.state')!.textContent).toBe('on');
   });
 
-  it('setConfig validates and stores a copy', async () => {
-    const card = document.createElement('bober-base-test-card') as TestCard;
+  it('setConfig validates and stores a copy', () => {
+    const card = new TestCard();
     expect(() => card.setConfig({ type: 'custom:test', entity: 'bad' })).toThrow('bad entity');
     const cfg = { type: 'custom:test', entity: 'light.a' };
     card.setConfig(cfg);
@@ -72,7 +73,7 @@ describe('BoberBaseCard', () => {
   });
 
   it('has default size and grid options', () => {
-    const card = document.createElement('bober-base-test-card') as TestCard;
+    const card = new TestCard();
     expect(card.getCardSize()).toBe(2);
     expect(card.getGridOptions()).toEqual({ columns: 6, rows: 'auto' });
   });
@@ -132,7 +133,7 @@ describe('BoberBaseCard', () => {
     expect(events[0].composed).toBe(true);
     expect(events[0].detail.action).toBe('tap');
     expect(events[0].detail.config.entity).toBe('light.a');
-    expect(events[0].detail.config.tap_action.action).toBe('more-info');
+    expect(events[0].detail.config.tap_action).toEqual({ action: 'more-info' });
   });
 
   it("config's own actions win over defaults", async () => {
@@ -143,8 +144,8 @@ describe('BoberBaseCard', () => {
     const events = collect(card);
     pointer(haCard(card), 'pointerdown');
     pointer(haCard(card), 'pointerup');
-    expect(events[0].detail.config.tap_action.action).toBe('toggle');
-    expect(events[0].detail.config.hold_action.action).toBe('toggle');
+    expect(events[0].detail.config.tap_action).toEqual({ action: 'toggle' });
+    expect(events[0].detail.config.hold_action).toEqual({ action: 'toggle' });
   });
 
   it('hold after 500 ms fires hold, not tap', async () => {
@@ -156,7 +157,7 @@ describe('BoberBaseCard', () => {
     vi.advanceTimersByTime(1);
     pointer(haCard(card), 'pointerup');
     expect(events.map((e) => e.detail.action)).toEqual(['hold']);
-    expect(events[0].detail.config.hold_action.action).toBe('toggle');
+    expect(events[0].detail.config.hold_action).toEqual({ action: 'toggle' });
   });
 
   it('long press taps when there is no hold action', async () => {

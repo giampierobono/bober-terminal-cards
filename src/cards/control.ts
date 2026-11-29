@@ -1,20 +1,20 @@
 import { css, html, type TemplateResult } from 'lit';
+
 import { BoberBaseCard } from '../shared/base-card';
-import { formatEntityNumber, stateClass } from '../shared/format';
-import { renderIcon } from '../shared/icon';
-import { registerCard } from '../shared/register';
-import { iconStyles, nameStyles } from '../shared/styles';
-import type { ActionConfig } from '../shared/types';
 import {
   actionField,
   computeLabel,
   entityField,
   firstEntity,
+  type HaConfigForm,
   iconField,
   textField,
-  type HaConfigForm,
 } from '../shared/editor';
-import type { HomeAssistant } from '../shared/types';
+import { formatEntityNumber, stateClass } from '../shared/format';
+import { renderIcon } from '../shared/icon';
+import { registerCard } from '../shared/register';
+import { iconStyles, nameStyles } from '../shared/styles';
+import type { ActionConfig, HomeAssistant } from '../shared/types';
 
 export interface BoberControlConfig {
   type: string;
@@ -78,7 +78,7 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
     `,
   ];
 
-  protected validateConfig(config: BoberControlConfig): void {
+  protected validateConfig(config: Partial<BoberControlConfig>): void {
     if (!config.entity) throw new Error('entity is required');
   }
 

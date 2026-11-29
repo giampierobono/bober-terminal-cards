@@ -2,8 +2,10 @@
 // Creates or updates the Lovelace module resource for the dev bundle, with a
 // fresh cache-busting query on every run. Needs HA_URL and HA_TOKEN.
 import { readFile } from 'node:fs/promises';
+
 import { createConnection, createLongLivedTokenAuth } from 'home-assistant-js-websocket';
-import { RESOURCE_PREFIX, planResource, resourceUrl } from './resource-plan.mjs';
+
+import { planResource, RESOURCE_PREFIX, resourceUrl } from './resource-plan.mjs';
 
 const { HA_URL, HA_TOKEN } = process.env;
 if (!HA_URL || !HA_TOKEN) {

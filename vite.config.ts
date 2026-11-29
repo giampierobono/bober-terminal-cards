@@ -1,5 +1,6 @@
-import { defineConfig, transformWithEsbuild, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
+
+import { defineConfig, type Plugin, transformWithEsbuild } from 'vite';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
 

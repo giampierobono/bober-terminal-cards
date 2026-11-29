@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import '../src/cards/control';
-import type { BoberControlCard } from '../src/cards/control';
+
+import { BoberControlCard } from '../src/cards/control';
 import { collectActions, ent, hass, mountCard, pointer } from './helpers';
 
 const mount = (cfg: Record<string, unknown>, h = hass({})) =>
@@ -62,7 +62,7 @@ describe('bober-control', () => {
   });
 
   it('throws without entity', () => {
-    const el = document.createElement('bober-control') as BoberControlCard;
+    const el = new BoberControlCard();
     expect(() => el.setConfig({ type: 'custom:bober-control' } as never)).toThrow(
       'entity is required',
     );

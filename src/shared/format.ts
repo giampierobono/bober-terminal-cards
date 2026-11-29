@@ -34,11 +34,21 @@ export function toStateList(list: unknown): string[] {
   return items.map((v) => (v === true ? 'on' : v === false ? 'off' : String(v)));
 }
 
+/**
+ * Display text of a state or attribute value (any JSON value), or `undefined`
+ * for `null`/`undefined`. It is `String()`, so arrays join with commas.
+ */
+export function valueText(value: unknown): string | undefined {
+  if (value === null || value === undefined) return undefined;
+  // eslint-disable-next-line @typescript-eslint/no-base-to-string -- attributes hold any JSON value; String() is the display the cards have always used (an object shows as `[object Object]`).
+  return String(value);
+}
+
 /** Relative time such as `5M AGO`; unparseable input is returned upper-cased. */
 export function formatAgo(t: string | null | undefined, now: number): string {
   if (t === null || t === undefined) return '--';
   const m = (now - Date.parse(t)) / 60000;
-  if (Number.isNaN(m)) return String(t).toUpperCase();
+  if (Number.isNaN(m)) return t.toUpperCase();
   if (m < 1) return 'JUST NOW';
   if (m < 60) return `${Math.round(m)}M AGO`;
   if (m < 1440) return `${Math.round(m / 60)}H AGO`;
@@ -86,7 +96,7 @@ export function toFixedSafe(n: number, decimals: unknown): string {
 }
 
 /** Locales by Home Assistant `number_format`, as in the HA frontend's `numberFormatToLocale`. */
-const NUMBER_FORMAT_LOCALES: Record<string, string[]> = {
+const NUMBER_FORMAT_LOCALES: Partial<Record<string, string[]>> = {
   comma_decimal: ['en-US', 'en'],
   decimal_comma: ['de', 'es', 'it'],
   space_comma: ['fr', 'sv', 'cs'],
@@ -111,7 +121,8 @@ export function numberLocale(hass: HomeAssistant | undefined): {
   if (!fmt || fmt === 'language') return { locales: language, useGrouping: true };
   if (fmt === 'system') return { locales: undefined, useGrouping: true };
   if (fmt === 'none') return { locales: 'en-US', useGrouping: false };
-  if (NUMBER_FORMAT_LOCALES[fmt]) return { locales: NUMBER_FORMAT_LOCALES[fmt], useGrouping: true };
+  const fixed = NUMBER_FORMAT_LOCALES[fmt];
+  if (fixed) return { locales: fixed, useGrouping: true };
   try {
     return { locales: Intl.getCanonicalLocales(fmt), useGrouping: true };
   } catch {
@@ -142,7 +153,7 @@ export function formatNumber(
 ): string {
   const d = clampDecimals(decimals) ?? ownDecimals(value);
   const { locales, useGrouping } = numberLocale(hass);
-  const key = `${String(locales)}|${useGrouping}|${d}`;
+  const key = [String(locales), useGrouping, d].join('|');
   let f = formatters.get(key);
   if (!f) {
     try {
@@ -168,7 +179,7 @@ export function entityPrecision(
   hass: HomeAssistant | undefined,
   stateObj: HassEntity,
 ): number | undefined {
-  const attr: unknown = stateObj.attributes?.display_precision;
+  const attr = stateObj.attributes.display_precision;
   if (clampDecimals(attr) !== null) return attr as number;
   const reg = hass?.entities?.[stateObj.entity_id]?.display_precision;
   return clampDecimals(reg) !== null ? reg : undefined;

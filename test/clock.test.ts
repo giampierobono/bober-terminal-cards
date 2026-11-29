@@ -1,9 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '../src/cards/kv';
+
 import { html, type TemplateResult } from 'lit';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { BoberKvCard } from '../src/cards/kv';
 import { BoberBaseCard } from '../src/shared/base-card';
 import { CLOCK_MS, subscribeClock } from '../src/shared/clock';
-import '../src/cards/kv';
-import type { BoberKvCard } from '../src/cards/kv';
 import { ent, hass, mountCard } from './helpers';
 
 interface TickConfig {
@@ -56,7 +58,7 @@ describe('ClockController in BoberBaseCard', () => {
   });
 
   it('does not subscribe while not connected', () => {
-    const card = document.createElement('bober-tick-test-card') as TickCard;
+    const card = new TickCard();
     card.setConfig({ type: 'x', tick: true });
     expect(vi.getTimerCount()).toBe(0);
   });

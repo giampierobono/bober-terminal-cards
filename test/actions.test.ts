@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { html, LitElement } from 'lit';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { ActionController, fireAction } from '../src/shared/actions';
 import { pointer } from './helpers';
 
@@ -48,13 +49,13 @@ class Host extends LitElement {
 customElements.define('bober-action-host', Host);
 
 async function mountHost(): Promise<Host> {
-  const host = document.createElement('bober-action-host') as Host;
+  const host = new Host();
   document.body.appendChild(host);
   await host.updateComplete;
   return host;
 }
 
-const target = (h: Host, sel = '#a') => h.shadowRoot!.querySelector(sel) as HTMLElement;
+const target = (h: Host, sel = '#a') => h.shadowRoot!.querySelector(sel)!;
 
 describe('ActionController', () => {
   beforeEach(() => vi.useFakeTimers());

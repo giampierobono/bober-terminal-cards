@@ -4,8 +4,9 @@
 // screenshot and prints one JSON line. Read-only: it never clicks anything.
 // Usage: node tools/perf.mjs <dashboard-path> [--mobile] [--seconds 5] [--out shot.png]
 // Needs HA_URL, HA_TOKEN and CHROMIUM_PATH (e.g. /usr/bin/chromium).
-/* global document, localStorage, performance, requestAnimationFrame -- used only inside page.evaluate callbacks */
+/* global document, requestAnimationFrame -- browser globals used only inside page.evaluate callbacks (localStorage and performance are Node globals too) */
 import { parseArgs } from 'node:util';
+
 import { chromium } from 'playwright-core';
 
 const { HA_URL, HA_TOKEN, CHROMIUM_PATH } = process.env;

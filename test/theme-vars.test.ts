@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
 import '../src/index';
+
 import type { CSSResultGroup } from 'lit';
+import { describe, expect, it } from 'vitest';
 
 /** Variables a theme may set (see the Bober Terminal theme). */
 const THEME = new Set(['green', 'cyan', 'amber', 'red', 'dim', 'text', 'bright', 'font']);
@@ -12,7 +13,7 @@ function cssText(s: CSSResultGroup): string {
   return (s as { cssText?: string }).cssText ?? '';
 }
 
-const cards = window.customCards.map((c) => c.type);
+const cards = window.customCards!.map((c) => c.type);
 
 describe('card theme variables', () => {
   it('discovers every registered card', () => {

@@ -1,4 +1,5 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
+
 import type { ActionConfig } from './types';
 
 export type ActionKind = 'tap' | 'hold';
@@ -7,6 +8,12 @@ export interface ActionsConfig {
   entity?: string;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
+}
+
+/** `detail` of the `hass-action` event that Home Assistant handles. */
+export interface HassActionDetail {
+  config: ActionsConfig;
+  action: ActionKind;
 }
 
 /** Hold threshold in milliseconds. */
@@ -21,7 +28,11 @@ export function fireAction(node: HTMLElement, config: ActionsConfig, action: Act
   const chosen = action === 'tap' ? config.tap_action : config.hold_action;
   if (!chosen || chosen.action === 'none') return;
   node.dispatchEvent(
-    new CustomEvent('hass-action', { bubbles: true, composed: true, detail: { config, action } }),
+    new CustomEvent<HassActionDetail>('hass-action', {
+      bubbles: true,
+      composed: true,
+      detail: { config, action },
+    }),
   );
 }
 
@@ -156,7 +167,7 @@ export class ActionController implements ReactiveController {
     this.captured = null;
     if (id !== null) {
       try {
-        this.target?.releasePointerCapture?.(id);
+        this.target?.releasePointerCapture(id);
       } catch {
         // The pointer may already be gone; nothing to release.
       }
@@ -166,7 +177,7 @@ export class ActionController implements ReactiveController {
   /** Keeps move/up events on the target when a mouse is dragged off it. */
   private capture(ev: PointerEvent): void {
     try {
-      this.target?.setPointerCapture?.(ev.pointerId);
+      this.target?.setPointerCapture(ev.pointerId);
       this.captured = ev.pointerId;
     } catch {
       // Not supported (e.g. synthetic events or test DOMs); fall back to plain listeners.
@@ -174,7 +185,7 @@ export class ActionController implements ReactiveController {
   }
 
   private readonly onDown = (ev: PointerEvent): void => {
-    if (ev.isPrimary === false) return;
+    if (!ev.isPrimary) return;
     this.cancel();
     this.held = false;
     this.suppress = false;
@@ -192,24 +203,25 @@ export class ActionController implements ReactiveController {
     }, HOLD_MS);
   };
 
+  /** Whether the pointer travelled further than {@link MOVE_TOLERANCE_PX} since the press. */
+  private movedTooFar(ev: PointerEvent): boolean {
+    return Math.hypot(ev.clientX - this.startX, ev.clientY - this.startY) > MOVE_TOLERANCE_PX;
+  }
+
   private readonly onMove = (ev: PointerEvent): void => {
-    if (!this.pressed || ev.isPrimary === false) return;
-    const dx = ev.clientX - this.startX;
-    const dy = ev.clientY - this.startY;
-    if (Math.hypot(dx, dy) > MOVE_TOLERANCE_PX) this.cancel();
+    if (!this.pressed || !ev.isPrimary) return;
+    if (this.movedTooFar(ev)) this.cancel();
   };
 
   private readonly onUp = (ev: PointerEvent): void => {
-    if (!this.pressed || ev.isPrimary === false) return;
-    this.onMove(ev);
-    if (!this.pressed) return;
-    const wasHeld = this.held;
+    if (!this.pressed || !ev.isPrimary) return;
+    const tap = !this.held && !this.movedTooFar(ev);
     this.cancel();
-    if (!wasHeld) this.onAction('tap');
+    if (tap) this.onAction('tap');
   };
 
   private readonly onCancel = (ev: PointerEvent): void => {
-    if (ev.isPrimary === false) return;
+    if (!ev.isPrimary) return;
     this.cancel();
   };
 

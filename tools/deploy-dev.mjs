@@ -4,6 +4,7 @@
 import { copyFile, mkdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 import { BUNDLE_NAME } from './resource-plan.mjs';
 
 const target = process.env.BOBER_DEV_TARGET;

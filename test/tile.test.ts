@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { BoberTileCard, resolveLevel, type BoberTileConfig } from '../src/cards/tile';
+
+import { BoberTileCard, type BoberTileConfig, resolveLevel } from '../src/cards/tile';
 import type { HomeAssistant } from '../src/shared/types';
 import { ent, hass, mountCard } from './helpers';
 
@@ -111,7 +112,7 @@ describe('bober-tile', () => {
   });
 
   it('rejects an invalid level with a readable error', () => {
-    const el = document.createElement('bober-tile') as BoberTileCard;
+    const el = new BoberTileCard();
     expect(() => el.setConfig({ type: 'custom:bober-tile', level: 'red' } as never)).toThrow(
       'level must be one of ok, warn, bad, off (got "red")',
     );

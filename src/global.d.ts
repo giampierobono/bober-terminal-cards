@@ -9,5 +9,6 @@ interface CustomCardEntry {
 }
 
 interface Window {
-  customCards: CustomCardEntry[];
+  /** Card picker entries; undefined until the first custom card registers. */
+  customCards?: CustomCardEntry[];
 }

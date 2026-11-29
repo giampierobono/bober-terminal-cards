@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { boberStyles } from '../src/shared/styles';
 
 describe('boberStyles', () => {

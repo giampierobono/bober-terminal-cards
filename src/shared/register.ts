@@ -10,9 +10,9 @@ export function registerCard(info: CardInfo, ctor: CustomElementConstructor): vo
   if (!customElements.get(info.type)) {
     customElements.define(info.type, ctor);
   }
-  window.customCards = window.customCards || [];
-  if (window.customCards.some((c) => c.type === info.type)) return;
-  window.customCards.push({
+  const cards = (window.customCards ??= []);
+  if (cards.some((c) => c.type === info.type)) return;
+  cards.push({
     type: info.type,
     name: info.name,
     description: info.description,

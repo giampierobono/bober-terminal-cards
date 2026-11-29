@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
 import { render } from 'lit';
+import { describe, expect, it } from 'vitest';
+
 import { renderIcon } from '../src/shared/icon';
 import { iconStyles, nameStyles } from '../src/shared/styles';
 

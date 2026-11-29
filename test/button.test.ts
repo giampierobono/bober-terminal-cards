@@ -1,5 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import '../src/cards/button';
+
+import { afterEach, describe, expect, it } from 'vitest';
+
 import type { BoberButtonCard } from '../src/cards/button';
 import { collectActions, ent, hass, mountCard, pointer } from './helpers';
 

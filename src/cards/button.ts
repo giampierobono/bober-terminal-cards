@@ -1,20 +1,20 @@
 import { css, html, type TemplateResult } from 'lit';
+
 import { BoberBaseCard } from '../shared/base-card';
-import { renderIcon } from '../shared/icon';
-import { registerCard } from '../shared/register';
-import { iconStyles, nameStyles } from '../shared/styles';
-import type { ActionConfig } from '../shared/types';
 import {
   actionField,
   computeLabel,
   entityField,
   firstEntity,
+  type HaConfigForm,
   iconField,
   selectField,
   textField,
-  type HaConfigForm,
 } from '../shared/editor';
-import type { HomeAssistant } from '../shared/types';
+import { renderIcon } from '../shared/icon';
+import { registerCard } from '../shared/register';
+import { iconStyles, nameStyles } from '../shared/styles';
+import type { ActionConfig, HomeAssistant } from '../shared/types';
 
 export interface BoberButtonConfig {
   type: string;

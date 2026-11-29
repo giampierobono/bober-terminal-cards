@@ -1,5 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import '../src/index';
+
+import { afterEach, describe, expect, it } from 'vitest';
+
 import { BoberActionCard } from '../src/cards/action';
 import { BoberButtonCard } from '../src/cards/button';
 import { BoberControlCard } from '../src/cards/control';
@@ -21,7 +23,7 @@ const cases: [string, string, Cls, string[]][] = [
   [
     'tile',
     'bober-tile',
-    BoberTileCard as unknown as Cls,
+    BoberTileCard,
     [
       'entity',
       'label',
@@ -39,22 +41,17 @@ const cases: [string, string, Cls, string[]][] = [
   [
     'action',
     'bober-action',
-    BoberActionCard as unknown as Cls,
+    BoberActionCard,
     ['name', 'icon', 'entity', 'tap_action', 'hold_action'],
   ],
-  [
-    'button',
-    'bober-button',
-    BoberButtonCard as unknown as Cls,
-    ['name', 'icon', 'entity', 'size', 'tap_action'],
-  ],
+  ['button', 'bober-button', BoberButtonCard, ['name', 'icon', 'entity', 'size', 'tap_action']],
   [
     'control',
     'bober-control',
-    BoberControlCard as unknown as Cls,
+    BoberControlCard,
     ['entity', 'name', 'icon', 'tap_action', 'hold_action'],
   ],
-  ['kv', 'bober-kv', BoberKvCard as unknown as Cls, ['title', 'source']],
+  ['kv', 'bober-kv', BoberKvCard, ['title', 'source']],
 ];
 
 const full = hass({
@@ -100,18 +97,18 @@ describe.each(cases)('%s editor', (_n, tag, cls, names) => {
 describe('stub choices', () => {
   it('picks fitting domains', () => {
     expect(BoberTileCard.getStubConfig(full).entity).toBe('sensor.t');
-    expect((BoberControlCard as unknown as Cls).getStubConfig(full).entity).toBe('light.k');
-    expect((BoberButtonCard as unknown as Cls).getStubConfig(full).entity).toBe('light.k');
-    expect((BoberActionCard as unknown as Cls).getStubConfig(full).entity).toBe('camera.a');
-    const kv = (BoberKvCard as unknown as Cls).getStubConfig(full);
+    expect(BoberControlCard.getStubConfig(full).entity).toBe('light.k');
+    expect(BoberButtonCard.getStubConfig(full).entity).toBe('light.k');
+    expect(BoberActionCard.getStubConfig(full).entity).toBe('camera.a');
+    const kv = BoberKvCard.getStubConfig(full);
     expect((kv.rows as { entity: string }[])[0].entity).toBe('sensor.t');
   });
   it('empty fallbacks', () => {
     const e = hass({});
-    expect((BoberControlCard as unknown as Cls).getStubConfig(e).entity).toBe('light.example');
-    expect((BoberActionCard as unknown as Cls).getStubConfig(e).tap_action).toEqual({
+    expect(BoberControlCard.getStubConfig(e).entity).toBe('light.example');
+    expect(BoberActionCard.getStubConfig(e).tap_action).toEqual({
       action: 'none',
     });
-    expect((BoberKvCard as unknown as Cls).getStubConfig(e).rows).toEqual([]);
+    expect(BoberKvCard.getStubConfig(e).rows).toEqual([]);
   });
 });

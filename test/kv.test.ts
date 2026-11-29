@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import '../src/cards/kv';
-import { formatKvRow, type BoberKvCard, type KvRow } from '../src/cards/kv';
+
+import { BoberKvCard, formatKvRow, type KvRow } from '../src/cards/kv';
 import type { HassEntity } from '../src/shared/types';
 import { collectActions, ent, hass, mountCard } from './helpers';
 
@@ -136,7 +136,7 @@ describe('bober-kv', () => {
   });
 
   it('rows not a list throws', () => {
-    const card = document.createElement('bober-kv') as BoberKvCard;
+    const card = new BoberKvCard();
     expect(() => card.setConfig({ type: 'bober-kv', rows: 'x' } as never)).toThrow(
       'rows must be a list',
     );

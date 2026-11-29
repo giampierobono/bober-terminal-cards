@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { ent, hass } from './helpers';
+
 import {
   entityPrecision,
   formatAgo,
+  formatDateTime,
   formatEntityNumber,
   formatNumber,
-  numberLocale,
-  toFixedSafe,
-  toStateList,
-  formatDateTime,
   isUnavailable,
   joinValueUnit,
   levelClass,
   levelTag,
+  numberLocale,
   stateClass,
+  toFixedSafe,
+  toStateList,
 } from '../src/shared/format';
+import { ent, hass } from './helpers';
 
 const NOW = Date.parse('2026-11-29T12:00:00Z');
 

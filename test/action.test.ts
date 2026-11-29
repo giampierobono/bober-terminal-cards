@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import '../src/cards/action';
-import type { BoberActionCard } from '../src/cards/action';
+
+import { BoberActionCard } from '../src/cards/action';
 import { hass, mountCard } from './helpers';
 
 afterEach(() => {
@@ -9,7 +9,7 @@ afterEach(() => {
 
 describe('bober-action', () => {
   it('throws without tap_action', () => {
-    const el = document.createElement('bober-action') as BoberActionCard;
+    const el = new BoberActionCard();
     expect(() => el.setConfig({ type: 'custom:bober-action', name: 'X' } as never)).toThrow(
       'tap_action is required',
     );

@@ -1,12 +1,13 @@
 import {
+  type CSSResultGroup,
   html,
   LitElement,
-  type CSSResultGroup,
   type PropertyValues,
   type TemplateResult,
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { ActionController, fireAction, type ActionKind, type ActionsConfig } from './actions';
+
+import { ActionController, type ActionKind, type ActionsConfig, fireAction } from './actions';
 import { ClockController } from './clock';
 import { boberStyles } from './styles';
 import type { ActionConfig, HassEntity, HomeAssistant } from './types';
@@ -44,7 +45,18 @@ export abstract class BoberBaseCard<
   static styles: CSSResultGroup = [boberStyles];
 
   @property({ attribute: false }) hass?: HomeAssistant;
-  @state() protected config!: C;
+
+  /** Unset until `setConfig()`; read it through `config`. */
+  @state() private cardConfig?: C;
+
+  /**
+   * The config given to `setConfig()`. Lit renders nothing before it is set,
+   * so the card hooks (`renderBody()`, `tickMs()`, ...) can always read it.
+   */
+  protected get config(): C {
+    if (!this.cardConfig) throw new Error('setConfig() has not been called yet');
+    return this.cardConfig;
+  }
 
   private readonly actionController = new ActionController(this, {
     getTarget: () => this.shadowRoot?.querySelector<HTMLElement>('ha-card') ?? null,
@@ -53,21 +65,26 @@ export abstract class BoberBaseCard<
     hasHold: () => this.hasHold(),
   });
 
-  private readonly clock = new ClockController(this, () => (this.config ? this.tickMs() : null));
+  private readonly clock = new ClockController(this, () =>
+    this.cardConfig ? this.tickMs() : null,
+  );
 
   setConfig(config: C): void {
     this.validateConfig(config);
-    this.config = { ...config };
+    this.cardConfig = { ...config };
   }
 
-  /** Throws an `Error` for invalid configs. Default: accepts everything. */
-  protected validateConfig(config: C): void {
-    void config;
+  /**
+   * Throws an `Error` for invalid configs. The config comes straight from the
+   * dashboard YAML, so any field may be missing. Default: accepts everything.
+   */
+  protected validateConfig(_config: Partial<C>): void {
+    // Nothing to check by default.
   }
 
   /** Entity ids whose state changes trigger a re-render. */
   protected watchedEntities(): string[] {
-    return this.config?.entity ? [this.config.entity] : [];
+    return this.config.entity ? [this.config.entity] : [];
   }
 
   /**
@@ -85,13 +102,13 @@ export abstract class BoberBaseCard<
    * always renders.
    */
   protected shouldUpdate(changed: PropertyValues<this>): boolean {
-    if (!this.config) return false;
+    if (!this.cardConfig) return false;
     if (changed.size === 0) return true;
     for (const key of changed.keys()) {
       if (key !== 'hass') return true;
     }
     if (!changed.has('hass')) return true;
-    const prev = changed.get('hass') as HomeAssistant | undefined;
+    const prev = changed.get('hass');
     const next = this.hass;
     if (!prev || !next) return true;
     return this.watchedEntities().some((id) => prev.states[id] !== next.states[id]);
@@ -152,19 +169,19 @@ export abstract class BoberBaseCard<
   }
 
   private hasActions(): boolean {
-    if (!this.config) return false;
+    if (!this.cardConfig) return false;
     const { tap_action, hold_action } = this.mergedActions();
     return [tap_action, hold_action].some((a) => !!a && a.action !== 'none');
   }
 
   private hasHold(): boolean {
-    if (!this.config) return false;
+    if (!this.cardConfig) return false;
     const { hold_action } = this.mergedActions();
     return !!hold_action && hold_action.action !== 'none';
   }
 
   private handleAction(action: ActionKind): void {
-    if (!this.config) return;
+    if (!this.cardConfig) return;
     fireAction(this, this.mergedActions(), action);
   }
 }

@@ -1,12 +1,12 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
+
 import { fireAction } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import { CLOCK_MS } from '../shared/clock';
-import { formatAgo, formatDateTime, formatNumber, toStateList } from '../shared/format';
+import { computeLabel, firstEntity, type HaConfigForm, textField } from '../shared/editor';
+import { formatAgo, formatDateTime, formatNumber, toStateList, valueText } from '../shared/format';
 import { registerCard } from '../shared/register';
-import type { ColorClass, HassEntity } from '../shared/types';
-import { computeLabel, firstEntity, textField, type HaConfigForm } from '../shared/editor';
-import type { HomeAssistant } from '../shared/types';
+import type { ColorClass, HassEntity, HomeAssistant } from '../shared/types';
 
 export interface KvRow {
   entity: string;
@@ -37,12 +37,13 @@ export function formatKvRow(
   now: number,
   hass?: HomeAssistant,
 ): { text: string; unit: string; cls: ColorClass } {
-  const v: unknown = row.attribute ? s?.attributes?.[row.attribute] : s?.state;
+  const v = row.attribute ? s?.attributes[row.attribute] : s?.state;
   const missing = !!row.attribute && (v === undefined || v === null || v === '');
-  const raw = missing ? '--' : String(v ?? 'unavailable');
+  const value = valueText(v);
+  const raw = missing ? '--' : (value ?? 'unavailable');
   let text: string;
   if (missing) text = '--';
-  else if (row.format === 'ago') text = formatAgo(v as string, now);
+  else if (row.format === 'ago') text = formatAgo(value, now);
   else if (row.format === 'date') text = formatDateTime(raw);
   else if (row.scale !== undefined || row.decimals !== undefined) {
     const n = parseFloat(raw);
@@ -61,7 +62,7 @@ export function formatKvRow(
     : (row.unit ??
       (row.attribute || row.format === 'ago' || row.format === 'date'
         ? ''
-        : ((s?.attributes?.unit_of_measurement as string | undefined) ?? '')));
+        : ((s?.attributes.unit_of_measurement as string | undefined) ?? '')));
   return { text, unit, cls };
 }
 
@@ -107,15 +108,17 @@ export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
     `,
   ];
 
-  protected validateConfig(config: BoberKvConfig): void {
+  protected validateConfig(config: Partial<BoberKvConfig>): void {
     if (!Array.isArray(config.rows)) throw new Error('rows must be a list');
-    if (config.rows.some((r) => !r || !r.entity || !r.label)) {
+    // An empty YAML list item (`- `) parses as null.
+    const rows: (KvRow | null)[] = config.rows;
+    if (rows.some((r) => !r?.entity || !r.label)) {
       throw new Error('each row needs entity and label');
     }
   }
 
   protected watchedEntities(): string[] {
-    return this.config?.rows?.map((r) => r.entity) ?? [];
+    return this.config.rows.map((r) => r.entity);
   }
 
   /** Relative times (`format: ago`) need a clock to stay current. */
@@ -124,7 +127,7 @@ export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
   }
 
   getCardSize(): number {
-    return 1 + Math.ceil((this.config?.rows?.length ?? 0) / 2);
+    return 1 + Math.ceil(this.config.rows.length / 2);
   }
 
   getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {

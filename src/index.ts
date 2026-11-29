@@ -6,6 +6,7 @@ import './cards/control';
 import './cards/kv';
 import './cards/tile';
 
+// eslint-disable-next-line no-console -- the version banner tells users which build Home Assistant loaded.
 console.info(`BOBER-TERMINAL-CARDS ${__VERSION__}`);
 
 export {};

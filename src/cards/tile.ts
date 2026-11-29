@@ -1,5 +1,18 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
+
 import { BoberBaseCard } from '../shared/base-card';
+import {
+  actionField,
+  boolField,
+  computeLabel,
+  entityField,
+  firstEntity,
+  type HaConfigForm,
+  iconField,
+  numberField,
+  selectField,
+  textField,
+} from '../shared/editor';
 import {
   formatEntityNumber,
   isUnavailable,
@@ -11,20 +24,7 @@ import {
 import { renderIcon } from '../shared/icon';
 import { registerCard } from '../shared/register';
 import { iconStyles } from '../shared/styles';
-import type { ActionConfig, HassEntity, Level } from '../shared/types';
-import {
-  actionField,
-  boolField,
-  computeLabel,
-  entityField,
-  firstEntity,
-  iconField,
-  numberField,
-  selectField,
-  textField,
-  type HaConfigForm,
-} from '../shared/editor';
-import type { HomeAssistant } from '../shared/types';
+import type { ActionConfig, HassEntity, HomeAssistant, Level } from '../shared/types';
 
 export interface BoberTileConfig {
   type: string;
@@ -153,9 +153,9 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
     `,
   ];
 
-  protected validateConfig(config: BoberTileConfig): void {
+  protected validateConfig(config: Partial<BoberTileConfig>): void {
     if (config.level !== undefined && !LEVELS.includes(config.level)) {
-      throw new Error(`level must be one of ${LEVELS.join(', ')} (got "${String(config.level)}")`);
+      throw new Error(`level must be one of ${LEVELS.join(', ')} (got "${config.level}")`);
     }
   }
 

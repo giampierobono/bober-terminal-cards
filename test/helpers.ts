@@ -1,3 +1,4 @@
+import type { HassActionDetail } from '../src/shared/actions';
 import type { HassEntity, HomeAssistant } from '../src/shared/types';
 
 /** A state object; the id defaults to `sensor.x`. */
@@ -13,7 +14,7 @@ export const hass = (
   extra: Partial<HomeAssistant> = {},
 ): HomeAssistant => ({
   states,
-  callService: async () => undefined,
+  callService: () => Promise.resolve(undefined),
   ...extra,
 });
 
@@ -42,13 +43,13 @@ export async function mountCard<T extends TestCard>(
 
 /** The card's `ha-card` element. */
 export function haCard(card: HTMLElement): HTMLElement {
-  return card.shadowRoot!.querySelector('ha-card') as HTMLElement;
+  return card.shadowRoot!.querySelector('ha-card')!;
 }
 
 /** Collects `hass-action` events dispatched on the card. */
-export function collectActions(card: HTMLElement): CustomEvent[] {
-  const events: CustomEvent[] = [];
-  card.addEventListener('hass-action', (e) => events.push(e as CustomEvent));
+export function collectActions(card: HTMLElement): CustomEvent<HassActionDetail>[] {
+  const events: CustomEvent<HassActionDetail>[] = [];
+  card.addEventListener('hass-action', (e) => events.push(e as CustomEvent<HassActionDetail>));
   return events;
 }
 
