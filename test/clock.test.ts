@@ -80,6 +80,18 @@ describe('ClockController in BoberBaseCard', () => {
     expect(a.renders).toBe(before[0] + 1);
   });
 
+  it('a tick coalesced with an unrelated hass update still renders', async () => {
+    const card = await mount(true);
+    const before = card.renders;
+    vi.advanceTimersByTime(CLOCK_MS);
+    card.hass = hass({ 'sensor.z': ent('2', {}, 'sensor.z') });
+    await card.updateComplete;
+    expect(card.renders).toBe(before + 1);
+    card.hass = hass({ 'sensor.z': ent('3', {}, 'sensor.z') });
+    await card.updateComplete;
+    expect(card.renders).toBe(before + 1);
+  });
+
   it('follows config changes', async () => {
     const card = await mount(true);
     expect(vi.getTimerCount()).toBe(1);

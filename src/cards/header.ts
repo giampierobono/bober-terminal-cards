@@ -1,4 +1,4 @@
-import { css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { BoberBaseCard } from '../shared/base-card';
 import {
@@ -228,11 +228,6 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
     this.wantsSweep = config.sweep !== false;
     this.metaSource = config.meta;
     this.syncSweep();
-  }
-
-  /** A template result renders even when it is batched with an unrelated `hass` update. */
-  protected shouldUpdate(changed: PropertyValues<this>): boolean {
-    return super.shouldUpdate(changed) || this.meta.pending;
   }
 
   connectedCallback(): void {

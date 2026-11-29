@@ -121,7 +121,8 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
 
 - `src/shared/base-card.ts`: override `renderBody()` and, as needed,
   `validateConfig()`, `watchedEntities()`, `defaultActions()`, `cardClass()`,
-  `tickMs()` (shared clock, e.g. `CLOCK_MS` for relative times), `fillsCell()`
+  `tickMs()` (shared clock, e.g. `CLOCK_MS` for relative times; a plain
+  `requestUpdate()` from a controller always renders), `fillsCell()`
   (default true: the card fills its sections/layout-card cell), `getCardSize()`
   and `getGridOptions()`.
 - `src/shared/actions.ts`: tap/hold on `ha-card` (`ActionController`; the press
@@ -149,14 +150,20 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
   `isTemplate(value)` is true for a string with `{{` or `{%`.
   `new TemplateController(this, () => ({ hass: this.hass, template }))` renders
   it over the websocket `render_template` subscription (as the markdown card
-  does) and exposes `.value`: the latest result, `''` until the first one or
-  after an error (logged once per error with `console.warn`), or the option
-  itself when it is plain text. It subscribes while the card is connected and
-  `hass.connection` exists, re-subscribes only when the template string
-  changes (never on a `hass` update) and unsubscribes on disconnect; late
-  results and late unsubscribe promises are handled. Each result calls
-  `requestUpdate()` and sets `.pending`; because a result can be batched with
-  an unrelated `hass` change, the card overrides `shouldUpdate()` as
-  `super.shouldUpdate(changed) || this.<controller>.pending` (see
-  `src/cards/header.ts`). Template entities need no `watchedEntities()` entry:
-  Home Assistant re-renders the template when they change.
+  does) and exposes `.value`: the latest result, or the option itself when it
+  is plain text. The value is `''` until the first result and after an `ERROR`
+  event or a rejected subscription. A `WARNING` event (e.g. an undefined
+  variable) keeps the last value. Each distinct message is logged once with
+  `console.warn`. It subscribes while the card is connected and
+  `hass.connection` exists. It re-subscribes only when the template string
+  changes (never on a `hass` update); a replaced `hass.connection` is picked
+  up on the next render. It unsubscribes on disconnect, and a reconnect keeps
+  the last value until the new result arrives. Late results and late
+  unsubscribe promises are handled. Each result calls `requestUpdate()`;
+  `BoberBaseCard` always renders a plain `requestUpdate()` (no property name),
+  so no card overrides `shouldUpdate()`. Home Assistant returns native-typed
+  results: numbers can lose a trailing `.0` (`{{ 21.0 }}` gives `21`), and
+  booleans and lists render as JSON (`true`, `[1, 2]`); keep text around a
+  number (a unit, a label) when the exact digits matter. Template entities need no
+  `watchedEntities()` entry: Home Assistant re-renders the template when they
+  change.

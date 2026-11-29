@@ -92,6 +92,22 @@ describe('TemplateController', () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
+  it('a WARNING keeps the last value and warns once per distinct message', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { connection, subs } = mockConnection();
+    const el = await mount({ hass: hass({}, { connection }), template: '{{ x }}' });
+    subs[0].cb({ result: 'SUNNY' });
+    subs[0].cb({ error: "'x' is undefined", level: 'WARNING' });
+    subs[0].cb({ error: "'x' is undefined", level: 'WARNING' });
+    expect(el.tpl.value).toBe('SUNNY');
+    expect(warn).toHaveBeenCalledTimes(1);
+    subs[0].cb({ error: "'y' is undefined", level: 'WARNING' });
+    expect(warn).toHaveBeenCalledTimes(2);
+    subs[0].cb({ error: 'boom' });
+    expect(el.tpl.value).toBe('');
+    expect(warn).toHaveBeenCalledTimes(3);
+  });
+
   it('a rejected subscription empties the value and warns once', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const connection: HassConnection = {
@@ -112,6 +128,19 @@ describe('TemplateController', () => {
     document.body.appendChild(el);
     await flush();
     expect(subs.length).toBe(2);
+  });
+
+  it('keeps the last value across a reconnect until the new result arrives', async () => {
+    const { connection, subs } = mockConnection();
+    const el = await mount({ hass: hass({}, { connection }), template: '{{ 1 }}' });
+    subs[0].cb({ result: 'ONE' });
+    el.remove();
+    document.body.appendChild(el);
+    await flush();
+    expect(subs.length).toBe(2);
+    expect(el.tpl.value).toBe('ONE');
+    subs[1].cb({ result: 'UNO' });
+    expect(el.tpl.value).toBe('UNO');
   });
 
   it('unsubscribes at once when the subscription resolves after disconnect', async () => {

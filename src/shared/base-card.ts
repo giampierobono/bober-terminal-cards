@@ -97,13 +97,28 @@ export abstract class BoberBaseCard<
   }
 
   /**
-   * Skips renders when only `hass` changed and no watched entity did. A clock
-   * tick (or any other plain `requestUpdate()`) has no changed properties and
-   * always renders.
+   * Set by a plain `requestUpdate()` (no property name), e.g. a clock tick or a
+   * template result. Not initialised as a field: Lit calls `requestUpdate()`
+   * from its constructor, before field initialisers run.
+   */
+  private forcedUpdate?: boolean;
+
+  /** A call without a property name forces the next update past `shouldUpdate()`. */
+  requestUpdate(...args: Parameters<LitElement['requestUpdate']>): void {
+    if (args[0] === undefined) this.forcedUpdate = true;
+    super.requestUpdate(...args);
+  }
+
+  /**
+   * Skips renders when only `hass` changed and no watched entity did. A plain
+   * `requestUpdate()` (a clock tick, a template result, ...) always renders,
+   * even when it is batched with an unrelated `hass` update.
    */
   protected shouldUpdate(changed: PropertyValues<this>): boolean {
+    const forced = this.forcedUpdate === true;
+    this.forcedUpdate = false;
     if (!this.cardConfig) return false;
-    if (changed.size === 0) return true;
+    if (forced || changed.size === 0) return true;
     for (const key of changed.keys()) {
       if (key !== 'hass') return true;
     }

@@ -354,6 +354,17 @@ describe('bober-header', () => {
       expect(warn).toHaveBeenCalledTimes(1);
     });
 
+    it('a WARNING event keeps the rendered meta', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { connection, subs } = mockConnection();
+      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      await flush();
+      subs[0].cb({ result: 'SUNNY' });
+      subs[0].cb({ error: "'x' is undefined", level: 'WARNING' });
+      await card.updateComplete;
+      expect(meta(card)).toBe('SUNNY');
+    });
+
     it('unsubscribes on disconnect', async () => {
       const { connection, subs } = mockConnection();
       const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
