@@ -9,6 +9,19 @@ describe('boberStyles', () => {
     expect(css).toContain('content-visibility: auto');
     expect(css).not.toMatch(/ha-card::after[^}]*animation/);
   });
+  it('stops every animation and transition under reduced motion', () => {
+    const flat = css.replace(/\s+/g, ' ');
+    const block = flat.slice(flat.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(block).toMatch(
+      /^@media \(prefers-reduced-motion: reduce\) \{[^@]*\*, \*::before, \*::after \{ animation: none !important; transition-duration: 0s !important; \}/,
+    );
+  });
+  it('shows a green focus ring and aligns text to the start', () => {
+    const flat = css.replace(/\s+/g, ' ');
+    expect(flat).toMatch(/:focus-visible \{ outline: 1px solid var\(--bober-green, #00ff9c\);/);
+    expect(flat).toContain('text-align: start;');
+    expect(flat).not.toContain('text-align: left');
+  });
   it('defines renamed keyframes and utility classes', () => {
     for (const k of ['blink', 'alarm', 'spin', 'float', 'pulse']) {
       expect(css).toContain(`@keyframes bober-${k}`);

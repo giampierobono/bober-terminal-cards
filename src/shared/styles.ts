@@ -30,7 +30,7 @@ export const boberStyles = css`
     );
     font-size: 12px;
     line-height: 1.45;
-    text-align: left;
+    text-align: start;
     overflow: hidden;
     content-visibility: auto;
     contain-intrinsic-size: auto 120px;
@@ -87,14 +87,21 @@ export const boberStyles = css`
       opacity: 0.55;
     }
   }
+  /* Reduced motion: no animation or transition anywhere in the shadow root
+     (boberStyles is in every card's styles, so this rule is in each root). */
   @media (prefers-reduced-motion: reduce) {
-    .blink,
-    .alarm,
-    .spin,
-    .float,
-    .pulse {
+    *,
+    *::before,
+    *::after {
       animation: none !important;
+      transition-duration: 0s !important;
     }
+  }
+
+  /* Keyboard focus ring, drawn inside the element so overflow: hidden never clips it. */
+  :focus-visible {
+    outline: 1px solid var(--bober-green, #00ff9c);
+    outline-offset: -1px;
   }
 
   /* Glow: tight bright halo + wide soft one. */
