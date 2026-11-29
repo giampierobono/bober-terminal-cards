@@ -7,6 +7,47 @@ npm install
 npm run check   # lint, typecheck, tests, build
 ```
 
+## Code style and lint
+
+`npm run lint` runs ESLint with zero warnings allowed, then `prettier --check`.
+`npm run lint:fix` applies every automatic ESLint fix and formats;
+`npm run format` only formats. Prettier (`.prettierrc`: single quotes, 100
+columns) owns layout; `.editorconfig` gives editors the same basics (UTF-8,
+LF, 2-space indent, final newline, no trailing whitespace except in Markdown).
+
+`eslint.config.js`:
+
+- `src/` and `test/` (and the root `*.ts` configs): typescript-eslint
+  `strictTypeChecked` + `stylisticTypeChecked`, with type information from
+  `tsconfig.json`. Four rule options are tuned, each commented in the config:
+  void arrow shorthands (`@click=${() => this.open()}`), numbers in template
+  literals, `||` for strings (an empty string means "unset"), and `_name` for
+  deliberately unused parameters.
+- `src/`: `eslint-plugin-lit` and `eslint-plugin-lit-a11y` (recommended), and
+  `no-console` (the version banner in `src/index.ts` is the one exception).
+- `test/`: `no-non-null-assertion` is off, since `shadowRoot!.querySelector(...)!`
+  on a rendered card is the natural way to write a query that must match.
+- `tools/*.mjs` and `*.js` configs: plain JavaScript rules with Node globals.
+- Everywhere: sorted imports and exports (`simple-import-sort`), one import per
+  module, and `eslint-config-prettier` last so no rule fights the formatter.
+
+Fix a finding rather than silencing it. When a disable is the honest answer,
+use `// eslint-disable-next-line <rule> -- <reason>`; an unused disable is
+itself an error.
+
+### Pre-commit hook
+
+`npm install` (or `npm ci`) installs a git pre-commit hook through
+`simple-git-hooks` (the `prepare` script). It runs `lint-staged` on the staged
+files: `*.{ts,mjs,js}` get `eslint --fix` then `prettier --write`;
+`*.{json,md,yml,yaml,css}` get `prettier --write`. A commit with an unfixable
+lint error is refused. Typecheck, tests and the build are too slow for a hook
+and run in `npm run check` and CI.
+
+After changing the hook config in `package.json`, run `npx simple-git-hooks`
+to reinstall it. In an emergency, `git commit --no-verify` skips the hook (CI
+still runs the full check).
+
 ## Dev loop against a live Home Assistant
 
 `npm run deploy:dev` builds the bundle, copies it into your Home Assistant
