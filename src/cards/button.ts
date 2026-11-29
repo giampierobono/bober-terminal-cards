@@ -1,6 +1,8 @@
 import { css, html, type TemplateResult } from 'lit';
 import { BoberBaseCard } from '../shared/base-card';
+import { renderIcon } from '../shared/icon';
 import { registerCard } from '../shared/register';
+import { iconStyles, nameStyles } from '../shared/styles';
 import type { ActionConfig } from '../shared/types';
 import {
   actionField,
@@ -10,6 +12,7 @@ import {
   iconField,
   selectField,
   textField,
+  type HaConfigForm,
 } from '../shared/editor';
 import type { HomeAssistant } from '../shared/types';
 
@@ -25,7 +28,7 @@ export interface BoberButtonConfig {
 
 /** Big touch button; lights up while its entity is on. */
 export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
-  static getConfigForm() {
+  static getConfigForm(): HaConfigForm {
     return {
       schema: [
         textField('name'),
@@ -45,6 +48,8 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
 
   static styles = [
     BoberBaseCard.styles,
+    iconStyles,
+    nameStyles,
     css`
       /* Like wall_button: fill the grid cell (sections row span, layout-card
          area). stretch, unlike 100%, leaves room for the margins layout-card
@@ -70,20 +75,12 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
           radial-gradient(120% 140% at 0% 0%, rgba(0, 255, 156, 0.22), transparent 60%), #04080a;
       }
       ha-icon {
-        --mdc-icon-size: 34px;
         color: var(--bober-green, #00ff9c);
-        display: block;
         justify-self: center;
-        width: 34px;
-        height: 34px;
       }
       .name {
-        justify-self: start;
-        max-width: 100%;
         font-size: 18px;
         letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bober-bright, #e6fff3);
       }
       /* wall_button_small: the original's two auto rows share the free height
          equally while the icon adds no height, so the icon row gets half the
@@ -141,7 +138,7 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
 
   protected renderBody(): TemplateResult {
     const c = this.config;
-    return html`${c.icon ? html`<ha-icon .icon=${c.icon}></ha-icon>` : html`<span></span>`}
+    return html`${renderIcon(c.icon, this.small ? 30 : 34, { placeholder: true })}
       <span class="name ${this.small ? '' : 'ell'}">${c.name}</span>`;
   }
 }

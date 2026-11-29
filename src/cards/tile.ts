@@ -7,7 +7,9 @@ import {
   levelClass,
   levelTag,
 } from '../shared/format';
+import { renderIcon } from '../shared/icon';
 import { registerCard } from '../shared/register';
+import { iconStyles } from '../shared/styles';
 import type { ActionConfig, HassEntity, Level } from '../shared/types';
 import {
   actionField,
@@ -19,6 +21,7 @@ import {
   numberField,
   selectField,
   textField,
+  type HaConfigForm,
 } from '../shared/editor';
 import type { HomeAssistant } from '../shared/types';
 
@@ -64,7 +67,7 @@ export function resolveLevel(cfg: BoberTileConfig, s?: HassEntity): Level {
 }
 
 export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
-  static getConfigForm() {
+  static getConfigForm(): HaConfigForm {
     return {
       schema: [
         entityField(),
@@ -90,6 +93,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
 
   static styles = [
     BoberBaseCard.styles,
+    iconStyles,
     css`
       ha-card.bober-card {
         padding: 10px 12px;
@@ -131,11 +135,6 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
         margin-top: 2px;
       }
       ha-icon {
-        --mdc-icon-size: 30px;
-        display: block;
-        flex: none;
-        width: 30px;
-        height: 30px;
         margin: -6px 0 -8px;
       }
     `,
@@ -162,15 +161,13 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
     return joinValueUnit(value, unit);
   }
 
-  private renderIcon(): TemplateResult | typeof nothing {
+  private icon(): TemplateResult | typeof nothing {
     const c = this.config;
-    if (!c.icon) return nothing;
     const colour = c.icon_color || 'currentColor';
-    return html`<ha-icon
-      class=${c.icon_anim ?? ''}
-      .icon=${c.icon}
-      style="color:${colour};filter:drop-shadow(0 0 6px ${colour})"
-    ></ha-icon>`;
+    return renderIcon(c.icon, 30, {
+      cls: c.icon_anim ?? '',
+      style: `color:${colour};filter:drop-shadow(0 0 6px ${colour})`,
+    });
   }
 
   protected renderBody(): TemplateResult {
@@ -186,7 +183,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
       </div>
       <div class="main">
         <div class="value ${missing ? 'd' : cls} ell">${this.valueText(s)}</div>
-        ${this.renderIcon()}
+        ${this.icon()}
       </div>
       <div class="sub d ell">${c.sub ?? ''}</div>`;
   }

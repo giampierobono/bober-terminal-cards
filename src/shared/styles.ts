@@ -235,3 +235,26 @@ export const boberStyles = css`
     cursor: default;
   }
 `;
+
+/** Icons rendered with `renderIcon()` from `./icon`: a block box of `--bober-icon-size`. */
+export const iconStyles = css`
+  ha-icon {
+    --mdc-icon-size: var(--bober-icon-size, 24px);
+    display: block;
+    flex: none;
+    width: var(--bober-icon-size, 24px);
+    height: var(--bober-icon-size, 24px);
+  }
+`;
+
+/** The upper-case card name of action, button and control. Cards override the size. */
+export const nameStyles = css`
+  .name {
+    justify-self: start;
+    max-width: 100%;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bober-bright, #e6fff3);
+  }
+`;

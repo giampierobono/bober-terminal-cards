@@ -5,7 +5,7 @@ import { CLOCK_MS } from '../shared/clock';
 import { formatAgo, formatDateTime, formatNumber } from '../shared/format';
 import { registerCard } from '../shared/register';
 import type { ColorClass, HassEntity } from '../shared/types';
-import { computeLabel, firstEntity, textField } from '../shared/editor';
+import { computeLabel, firstEntity, textField, type HaConfigForm } from '../shared/editor';
 import type { HomeAssistant } from '../shared/types';
 
 export interface KvRow {
@@ -67,7 +67,7 @@ export function formatKvRow(
 
 /** Key/value list; tapping a row opens that entity's more-info dialog. */
 export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
-  static getConfigForm() {
+  static getConfigForm(): HaConfigForm {
     return {
       schema: [textField('title'), textField('source')],
       computeLabel,

@@ -1,6 +1,8 @@
 import { css, html, type TemplateResult } from 'lit';
 import { BoberBaseCard } from '../shared/base-card';
+import { renderIcon } from '../shared/icon';
 import { registerCard } from '../shared/register';
+import { iconStyles, nameStyles } from '../shared/styles';
 import type { ActionConfig } from '../shared/types';
 import {
   actionField,
@@ -9,6 +11,7 @@ import {
   firstEntity,
   iconField,
   textField,
+  type HaConfigForm,
 } from '../shared/editor';
 import type { HomeAssistant } from '../shared/types';
 
@@ -23,7 +26,7 @@ export interface BoberActionConfig {
 
 /** Small command button: icon, name and a required tap action. */
 export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
-  static getConfigForm() {
+  static getConfigForm(): HaConfigForm {
     return {
       schema: [
         textField('name'),
@@ -46,6 +49,8 @@ export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
 
   static styles = [
     BoberBaseCard.styles,
+    iconStyles,
+    nameStyles,
     css`
       ha-card.bober-card {
         padding: 9px 10px;
@@ -58,19 +63,7 @@ export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
         align-items: center;
       }
       ha-icon {
-        --mdc-icon-size: 16px;
         color: var(--bober-red, #ff3b5c);
-        display: block;
-        width: 16px;
-        height: 16px;
-      }
-      .name {
-        justify-self: start;
-        max-width: 100%;
-        font-size: 11px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--bober-bright, #e6fff3);
       }
     `,
   ];
@@ -85,7 +78,7 @@ export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
 
   protected renderBody(): TemplateResult {
     const c = this.config;
-    return html`${c.icon ? html`<ha-icon .icon=${c.icon}></ha-icon>` : html`<span></span>`}
+    return html`${renderIcon(c.icon, 16, { placeholder: true })}
       <span class="name ell">${c.name}</span>`;
   }
 }

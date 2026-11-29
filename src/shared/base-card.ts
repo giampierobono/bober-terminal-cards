@@ -16,7 +16,27 @@ interface CardActions {
   hold_action?: ActionConfig;
 }
 
-/** Base class for every Bober card: config handling, hass diffing, ha-card shell and tap/hold. */
+/**
+ * Base class for every Bober card: config handling, hass diffing, the ha-card
+ * shell, tap/hold actions and an optional clock.
+ *
+ * A card subclass implements `renderBody()` and may override:
+ * - `validateConfig()` — throw a readable `Error` for invalid configs;
+ * - `watchedEntities()` — entities whose changes re-render (default: `entity`);
+ * - `defaultActions()` — tap/hold used when the config has none;
+ * - `cardClass()` — extra classes on `ha-card`;
+ * - `tickMs()` — period of the shared clock (default: none);
+ * - `getCardSize()` / `getGridOptions()` — masonry and sections sizes.
+ *
+ * Styles: start from `BoberBaseCard.styles` (it holds `boberStyles`) and add
+ * `iconStyles` / `nameStyles` from `./styles` and `renderIcon()` from `./icon`
+ * where the card has an icon or a name.
+ *
+ * Inner clickable elements (buttons, rows, sliders) MUST carry the
+ * `data-bober-own-action` attribute. The card's ActionController captures the
+ * pointer on `ha-card`, which retargets a mouse's `click` to `ha-card`; an
+ * unmarked inner element would therefore also fire the card's own tap action.
+ */
 export abstract class BoberBaseCard<
   C extends { type: string; entity?: string },
 > extends LitElement {

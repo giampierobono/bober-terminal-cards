@@ -1,7 +1,9 @@
 import { css, html, type TemplateResult } from 'lit';
 import { BoberBaseCard } from '../shared/base-card';
 import { formatEntityNumber, stateClass } from '../shared/format';
+import { renderIcon } from '../shared/icon';
 import { registerCard } from '../shared/register';
+import { iconStyles, nameStyles } from '../shared/styles';
 import type { ActionConfig } from '../shared/types';
 import {
   actionField,
@@ -10,6 +12,7 @@ import {
   firstEntity,
   iconField,
   textField,
+  type HaConfigForm,
 } from '../shared/editor';
 import type { HomeAssistant } from '../shared/types';
 
@@ -24,7 +27,7 @@ export interface BoberControlConfig {
 
 /** Compact control row: icon, name and the bracketed current state. */
 export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
-  static getConfigForm() {
+  static getConfigForm(): HaConfigForm {
     return {
       schema: [
         entityField(),
@@ -44,6 +47,8 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
 
   static styles = [
     BoberBaseCard.styles,
+    iconStyles,
+    nameStyles,
     css`
       ha-card.bober-card {
         padding: 9px 10px;
@@ -55,12 +60,6 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
         column-gap: 8px;
         align-items: center;
       }
-      ha-icon {
-        --mdc-icon-size: 16px;
-        display: block;
-        width: 16px;
-        height: 16px;
-      }
       ha-icon.g {
         color: var(--bober-green, #00ff9c);
       }
@@ -70,14 +69,6 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
       ha-icon.c,
       ha-icon.r {
         color: var(--bober-cyan, #00e5ff);
-      }
-      .name {
-        justify-self: start;
-        max-width: 100%;
-        font-size: 11px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--bober-bright, #e6fff3);
       }
       .val {
         font-size: 11px;
@@ -106,9 +97,7 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
     const unit = s?.attributes.unit_of_measurement as string | undefined;
     const text = (s ? formatEntityNumber(this.hass, s) : 'unavailable').toUpperCase();
     const cls = stateClass(s?.state);
-    return html`${
-        c.icon ? html`<ha-icon class=${cls} .icon=${c.icon}></ha-icon>` : html`<span></span>`
-      }
+    return html`${renderIcon(c.icon, 16, { cls, placeholder: true })}
       <span class="name ell">${name}</span>
       <span class="val ${cls}">[ ${text}${unit ? ` ${unit}` : ''} ]</span>`;
   }
