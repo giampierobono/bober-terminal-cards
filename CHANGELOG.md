@@ -16,6 +16,9 @@
 - `bober-kv`: key/value list with `ago`, `date`, `raw` and scale/decimals formats and
   `good`/`bad` colouring; tapping a row (or Enter/Space) opens its more-info.
   Relative times refresh every 30 s. 12 columns, auto height.
+- `bober-gallery`: grid of `image.*` snapshots with label and age (refreshed every 30 s);
+  a failed or missing picture shows `NO DATA`; tapping a thumbnail opens that image's
+  more-info. `min` sets the thumbnail width. 12 columns, auto height.
 - `bober-gauges`: row of ring gauges (up to 4 columns, 2 on narrow screens) with
   `warn`/`bad` thresholds (`invert` for low-is-bad), `max` and `unit`, plus a footer of
   values (`text`, `rate` or fixed `decimals`, several entities per entry). 12 columns, auto height.

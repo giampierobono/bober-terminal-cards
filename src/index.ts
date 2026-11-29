@@ -5,6 +5,7 @@ import './cards/button';
 import './cards/camera';
 import './cards/control';
 import './cards/gauges';
+import './cards/gallery';
 import './cards/header';
 import './cards/kv';
 import './cards/tile';
