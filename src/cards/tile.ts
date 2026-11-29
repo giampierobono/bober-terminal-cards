@@ -3,6 +3,18 @@ import { BoberBaseCard } from '../shared/base-card';
 import { isUnavailable, levelClass, levelTag } from '../shared/format';
 import { registerCard } from '../shared/register';
 import type { ActionConfig, HassEntity, Level } from '../shared/types';
+import {
+  actionField,
+  boolField,
+  computeLabel,
+  entityField,
+  firstEntity,
+  iconField,
+  numberField,
+  selectField,
+  textField,
+} from '../shared/editor';
+import type { HomeAssistant } from '../shared/types';
 
 export interface BoberTileConfig {
   type: string;
@@ -45,6 +57,29 @@ export function resolveLevel(cfg: BoberTileConfig, s?: HassEntity): Level {
 }
 
 export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
+  static getConfigForm() {
+    return {
+      schema: [
+        entityField(),
+        textField('label'),
+        textField('sub'),
+        textField('unit'),
+        numberField('warn'),
+        numberField('bad'),
+        boolField('invert'),
+        iconField(),
+        selectField('icon_anim', ['spin', 'float', 'pulse']),
+        actionField('tap_action'),
+      ],
+      computeLabel,
+    };
+  }
+
+  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
+    const entity = firstEntity(hass, ['sensor']);
+    return { type: 'custom:bober-tile', ...(entity ? { entity } : {}), label: 'Tile' };
+  }
+
   static styles = [
     BoberBaseCard.styles,
     css`

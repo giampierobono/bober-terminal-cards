@@ -2,6 +2,16 @@ import { css, html, type TemplateResult } from 'lit';
 import { BoberBaseCard } from '../shared/base-card';
 import { registerCard } from '../shared/register';
 import type { ActionConfig } from '../shared/types';
+import {
+  actionField,
+  computeLabel,
+  entityField,
+  firstEntity,
+  iconField,
+  selectField,
+  textField,
+} from '../shared/editor';
+import type { HomeAssistant } from '../shared/types';
 
 export interface BoberButtonConfig {
   type: string;
@@ -15,6 +25,24 @@ export interface BoberButtonConfig {
 
 /** Big touch button; lights up while its entity is on. */
 export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
+  static getConfigForm() {
+    return {
+      schema: [
+        textField('name'),
+        iconField(),
+        entityField(),
+        selectField('size', ['large', 'small']),
+        actionField('tap_action'),
+      ],
+      computeLabel,
+    };
+  }
+
+  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
+    const entity = firstEntity(hass, ['light', 'switch', 'input_boolean']);
+    return { type: 'custom:bober-button', name: 'Button', ...(entity ? { entity } : {}) };
+  }
+
   static styles = [
     BoberBaseCard.styles,
     css`

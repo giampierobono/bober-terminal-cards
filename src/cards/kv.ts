@@ -4,6 +4,8 @@ import { BoberBaseCard } from '../shared/base-card';
 import { formatAgo, formatDateTime } from '../shared/format';
 import { registerCard } from '../shared/register';
 import type { ColorClass, HassEntity } from '../shared/types';
+import { computeLabel, firstEntity, textField } from '../shared/editor';
+import type { HomeAssistant } from '../shared/types';
 
 export interface KvRow {
   entity: string;
@@ -60,6 +62,24 @@ export function formatKvRow(
 
 /** Key/value list; tapping a row opens that entity's more-info dialog. */
 export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
+  static getConfigForm() {
+    return {
+      schema: [textField('title'), textField('source')],
+      computeLabel,
+      computeHelper: (s: { name: string }) =>
+        s.name === 'title' ? 'Rows are edited in YAML (use the code editor).' : undefined,
+    };
+  }
+
+  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
+    const entity = firstEntity(hass, ['sensor']);
+    return {
+      type: 'custom:bober-kv',
+      title: 'STATUS',
+      rows: entity ? [{ entity, label: 'Value' }] : [],
+    };
+  }
+
   static styles = [
     BoberBaseCard.styles,
     css`

@@ -2,6 +2,15 @@ import { css, html, type TemplateResult } from 'lit';
 import { BoberBaseCard } from '../shared/base-card';
 import { registerCard } from '../shared/register';
 import type { ActionConfig } from '../shared/types';
+import {
+  actionField,
+  computeLabel,
+  entityField,
+  firstEntity,
+  iconField,
+  textField,
+} from '../shared/editor';
+import type { HomeAssistant } from '../shared/types';
 
 export interface BoberActionConfig {
   type: string;
@@ -14,6 +23,27 @@ export interface BoberActionConfig {
 
 /** Small command button: icon, name and a required tap action. */
 export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
+  static getConfigForm() {
+    return {
+      schema: [
+        textField('name'),
+        iconField(),
+        entityField(),
+        actionField('tap_action'),
+        actionField('hold_action'),
+      ],
+      computeLabel,
+    };
+  }
+
+  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
+    const entity = firstEntity(hass);
+    const base = { type: 'custom:bober-action', name: 'Action', icon: 'mdi:console' };
+    return entity
+      ? { ...base, tap_action: { action: 'more-info' }, entity }
+      : { ...base, tap_action: { action: 'none' } };
+  }
+
   static styles = [
     BoberBaseCard.styles,
     css`

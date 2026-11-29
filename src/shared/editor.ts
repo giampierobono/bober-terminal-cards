@@ -1,0 +1,63 @@
+import type { HomeAssistant } from './types';
+
+/** Minimal slice of Home Assistant's ha-form schema item. */
+export interface HaFormSchema {
+  name: string;
+  selector: Record<string, unknown>;
+  required?: boolean;
+}
+
+export interface HaConfigForm {
+  schema: HaFormSchema[];
+  computeLabel?: (s: { name: string }) => string;
+  computeHelper?: (s: { name: string }) => string | undefined;
+}
+
+export const entityField = (name = 'entity'): HaFormSchema => ({
+  name,
+  selector: { entity: {} },
+});
+export const textField = (name: string): HaFormSchema => ({ name, selector: { text: {} } });
+export const iconField = (name = 'icon'): HaFormSchema => ({ name, selector: { icon: {} } });
+export const numberField = (name: string): HaFormSchema => ({
+  name,
+  selector: { number: { mode: 'box' } },
+});
+export const boolField = (name: string): HaFormSchema => ({ name, selector: { boolean: {} } });
+export const selectField = (name: string, options: string[]): HaFormSchema => ({
+  name,
+  selector: { select: { mode: 'dropdown', options } },
+});
+export const actionField = (name: string): HaFormSchema => ({
+  name,
+  selector: { ui_action: {} },
+});
+
+const LABELS: Record<string, string> = {
+  warn: 'Warn threshold',
+  bad: 'Bad threshold',
+  invert: 'Invert thresholds',
+  icon_anim: 'Icon animation',
+  tap_action: 'Tap action',
+  hold_action: 'Hold action',
+};
+
+/** Human-readable English label for a schema field name. */
+export function computeLabel(s: { name: string }): string {
+  if (LABELS[s.name]) return LABELS[s.name];
+  const t = s.name.replace(/_/g, ' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** First entity id in `hass.states` whose domain is in `domains`, else any entity. */
+export function firstEntity(
+  hass: HomeAssistant | undefined,
+  domains?: string[],
+): string | undefined {
+  const ids = Object.keys(hass?.states ?? {});
+  if (domains) {
+    const hit = ids.find((id) => domains.includes(id.split('.')[0]));
+    if (hit) return hit;
+  }
+  return ids[0];
+}

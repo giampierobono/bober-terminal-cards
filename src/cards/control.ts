@@ -3,6 +3,15 @@ import { BoberBaseCard } from '../shared/base-card';
 import { stateClass } from '../shared/format';
 import { registerCard } from '../shared/register';
 import type { ActionConfig } from '../shared/types';
+import {
+  actionField,
+  computeLabel,
+  entityField,
+  firstEntity,
+  iconField,
+  textField,
+} from '../shared/editor';
+import type { HomeAssistant } from '../shared/types';
 
 export interface BoberControlConfig {
   type: string;
@@ -15,6 +24,24 @@ export interface BoberControlConfig {
 
 /** Compact control row: icon, name and the bracketed current state. */
 export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
+  static getConfigForm() {
+    return {
+      schema: [
+        entityField(),
+        textField('name'),
+        iconField(),
+        actionField('tap_action'),
+        actionField('hold_action'),
+      ],
+      computeLabel,
+    };
+  }
+
+  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
+    const entity = firstEntity(hass, ['light', 'switch', 'input_boolean', 'fan']);
+    return { type: 'custom:bober-control', entity: entity ?? 'light.example' };
+  }
+
   static styles = [
     BoberBaseCard.styles,
     css`
