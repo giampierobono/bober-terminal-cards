@@ -127,6 +127,11 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
         font-size: 10px;
         letter-spacing: 0.16em;
       }
+      /* In a narrow cell the label shrinks (ellipsis), never the tag. */
+      .tag {
+        flex: none;
+        white-space: nowrap;
+      }
       .main {
         display: flex;
         align-items: center;
