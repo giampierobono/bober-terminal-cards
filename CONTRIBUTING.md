@@ -72,3 +72,25 @@ download) and prints one JSON line:
   `--out`, default `perf-<path-slug>[-mobile].png` (git-ignored).
 - The harness only reads: it never clicks or toggles anything. It exits 1 if
   navigation, auth or rendering fails.
+
+## Writing a card
+
+Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
+`registerCard()`; import it from `src/index.ts`. The shared pieces:
+
+- `src/shared/base-card.ts`: override `renderBody()` and, as needed,
+  `validateConfig()`, `watchedEntities()`, `defaultActions()`, `cardClass()`,
+  `tickMs()` (shared clock, e.g. `CLOCK_MS` for relative times), `fillsCell()`
+  (default true: the card fills its sections/layout-card cell), `getCardSize()`
+  and `getGridOptions()`.
+- `src/shared/actions.ts`: tap/hold on `ha-card`. Inner clickable elements must
+  carry `data-bober-own-action`, otherwise the captured pointer's click also
+  fires the card's tap.
+- `src/shared/styles.ts`: `boberStyles` (in `BoberBaseCard.styles`), plus
+  `iconStyles` and `nameStyles`; `src/shared/icon.ts`: `renderIcon(icon, sizePx)`.
+  Only use the theme variables `--bober-green|cyan|amber|red|dim|text|bright|font`
+  (checked by `test/theme-vars.test.ts`).
+- `src/shared/format.ts`: state colours, relative times and dates,
+  `formatEntityNumber` / `formatNumber` for numbers in the user's locale, and
+  `toStateList` for state lists from YAML.
+- `src/shared/editor.ts`: `getConfigForm(): HaConfigForm` field helpers.

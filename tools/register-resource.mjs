@@ -33,9 +33,10 @@ try {
   const after = await conn.sendMessagePromise({ type: 'lovelace/resources' });
   const ours = after.filter((r) => r.url.startsWith(RESOURCE_PREFIX));
   if (ours.length !== 1) {
-    console.warn(
+    console.error(
       `register-resource: expected 1 ${RESOURCE_PREFIX} resource, found ${ours.length}.`,
     );
+    process.exitCode = 1;
   }
 } catch (err) {
   console.error('register-resource: failed:', err?.message ?? err);

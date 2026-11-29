@@ -2,7 +2,7 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { fireAction } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import { CLOCK_MS } from '../shared/clock';
-import { formatAgo, formatDateTime, formatNumber } from '../shared/format';
+import { formatAgo, formatDateTime, formatNumber, toStateList } from '../shared/format';
 import { registerCard } from '../shared/register';
 import type { ColorClass, HassEntity } from '../shared/types';
 import { computeLabel, firstEntity, textField, type HaConfigForm } from '../shared/editor';
@@ -49,9 +49,9 @@ export function formatKvRow(
     text = Number.isNaN(n) ? raw : formatNumber(hass, n * (row.scale ?? 1), row.decimals ?? 0);
   } else if (row.format !== 'raw') text = raw.replace(/_/g, ' ').toUpperCase();
   else text = raw;
-  const cls: ColorClass = row.good?.includes(raw)
+  const cls: ColorClass = toStateList(row.good).includes(raw)
     ? 'g'
-    : row.bad?.includes(raw)
+    : toStateList(row.bad).includes(raw)
       ? 'r'
       : ['unavailable', 'unknown', '--'].includes(raw)
         ? 'd'
@@ -140,7 +140,7 @@ export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
   }
 
   private onKey(e: KeyboardEvent, row: KvRow): void {
-    if (e.key !== 'Enter') return;
+    if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     this.open(e, row);
   }

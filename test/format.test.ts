@@ -7,6 +7,7 @@ import {
   formatNumber,
   numberLocale,
   toFixedSafe,
+  toStateList,
   formatDateTime,
   isUnavailable,
   joinValueUnit,
@@ -68,6 +69,14 @@ describe('format helpers', () => {
       isUnavailable('unknown'),
     ]).toEqual([true, true, true]);
     expect(isUnavailable('on')).toBe(false);
+  });
+});
+
+describe('toStateList', () => {
+  it('turns YAML 1.1 booleans into on/off and everything else into strings', () => {
+    expect(toStateList([true, false, 3, 'idle'])).toEqual(['on', 'off', '3', 'idle']);
+    expect(toStateList(undefined)).toEqual([]);
+    expect(toStateList('on')).toEqual(['on']);
   });
 });
 

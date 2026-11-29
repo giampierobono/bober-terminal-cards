@@ -27,6 +27,18 @@ describe('resolveLevel', () => {
     expect(resolveLevel(c, ent(state))).toBe(level);
   });
 
+  it('matches YAML 1.1 booleans and numbers in state lists', () => {
+    const c = {
+      type: 'bober-tile',
+      entity: 'sensor.x',
+      bad_states: [true, 3],
+      good_states: [false],
+    } as unknown as BoberTileConfig;
+    expect(resolveLevel(c, ent('on'))).toBe('bad');
+    expect(resolveLevel(c, ent('3'))).toBe('bad');
+    expect(resolveLevel(c, ent('off'))).toBe('ok');
+  });
+
   it('is ok without entity and off when entity is missing', () => {
     expect(resolveLevel({ type: 'bober-tile' })).toBe('ok');
     expect(resolveLevel({ type: 'bober-tile', entity: 'sensor.x' }, undefined)).toBe('off');
@@ -96,6 +108,14 @@ describe('bober-tile', () => {
       ),
     );
     expect(reg.shadowRoot!.querySelector('.value')!.textContent).toBe('3 kW');
+  });
+
+  it('rejects an invalid level with a readable error', () => {
+    const el = document.createElement('bober-tile') as BoberTileCard;
+    expect(() => el.setConfig({ type: 'custom:bober-tile', level: 'red' } as never)).toThrow(
+      'level must be one of ok, warn, bad, off (got "red")',
+    );
+    expect(() => el.setConfig({ type: 'custom:bober-tile', level: 'bad' })).not.toThrow();
   });
 
   it('bounds decimals in the editor schema', () => {

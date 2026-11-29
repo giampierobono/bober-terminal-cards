@@ -6,6 +6,7 @@ import {
   joinValueUnit,
   levelClass,
   levelTag,
+  toStateList,
 } from '../shared/format';
 import { renderIcon } from '../shared/icon';
 import { registerCard } from '../shared/register';
@@ -46,13 +47,15 @@ export interface BoberTileConfig {
   hold_action?: ActionConfig;
 }
 
+const LEVELS: readonly Level[] = ['ok', 'warn', 'bad', 'off'];
+
 /** Resolves the status level of a tile from its config and entity state. */
 export function resolveLevel(cfg: BoberTileConfig, s?: HassEntity): Level {
   if (cfg.level) return cfg.level;
   if (!cfg.entity) return 'ok';
   if (!s || isUnavailable(s.state)) return 'off';
-  if (cfg.bad_states?.includes(s.state)) return 'bad';
-  if (cfg.good_states?.includes(s.state)) return 'ok';
+  if (toStateList(cfg.bad_states).includes(s.state)) return 'bad';
+  if (toStateList(cfg.good_states).includes(s.state)) return 'ok';
   const v = parseFloat(s.state);
   if (!Number.isNaN(v)) {
     if (cfg.invert) {
@@ -144,6 +147,12 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
       }
     `,
   ];
+
+  protected validateConfig(config: BoberTileConfig): void {
+    if (config.level !== undefined && !LEVELS.includes(config.level)) {
+      throw new Error(`level must be one of ${LEVELS.join(', ')} (got "${String(config.level)}")`);
+    }
+  }
 
   protected cardClass(): string {
     return `level-${resolveLevel(this.config, this.stateObj())}`;

@@ -22,6 +22,18 @@ export function stateClass(state: string | undefined): ColorClass {
   return 'c';
 }
 
+/**
+ * A config list of states as strings. Home Assistant parses YAML dashboards as
+ * YAML 1.1, where unquoted `on`/`off` (and `yes`/`no`) become booleans and `3`
+ * a number, so `true`/`false` map back to `on`/`off` and the rest to `String()`.
+ * A single value becomes a one-item list; anything missing an empty list.
+ */
+export function toStateList(list: unknown): string[] {
+  if (list === undefined || list === null) return [];
+  const items: unknown[] = Array.isArray(list) ? list : [list];
+  return items.map((v) => (v === true ? 'on' : v === false ? 'off' : String(v)));
+}
+
 /** Relative time such as `5M AGO`; unparseable input is returned upper-cased. */
 export function formatAgo(t: string | null | undefined, now: number): string {
   if (t === null || t === undefined) return '--';

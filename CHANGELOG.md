@@ -1,5 +1,41 @@
 # Changelog
 
+## Unreleased
+
+### Cards
+
+- `bober-tile`: status tile with label, level tag (`OK`/`WARN`/`FAIL`/`N/A`), value,
+  sub-line and optional animated icon. Level from `level`, `good_states`/`bad_states`
+  or `warn`/`bad` thresholds (with `invert`); `decimals` and the entity's display
+  precision format the value for the user's locale. Default size 6×2.
+- `bober-action`: small command button (icon, name, required `tap_action`). 6×1.
+- `bober-button`: large or `size: small` touch button that lights up while its entity
+  is on; tap toggles the entity by default. 6×1 (large), 3×2 (small).
+- `bober-control`: compact row with icon, name and the bracketed state
+  (`[ 21.5 °C ]`); tap toggles, hold opens more-info. 6×1.
+- `bober-kv`: key/value list with `ago`, `date`, `raw` and scale/decimals formats and
+  `good`/`bad` colouring; tapping a row (or Enter/Space) opens its more-info.
+  Relative times refresh every 30 s. 12 columns, auto height.
+- Visual editors (`getConfigForm`) and stub configs for every card.
+
+### Shared foundation
+
+- `BoberBaseCard`: config validation, re-render only on watched entity changes,
+  `ha-card` shell, tap/hold actions, the shared clock (`tickMs()`) and filling the
+  grid cell (`fillsCell()`).
+- `ActionController`: tap and 500 ms hold with move tolerance, pointer capture,
+  contextmenu/click suppression, primary pointer only; with no hold action a long
+  press is a tap. Inner clickable elements carry `data-bober-own-action`.
+- Locale-aware numbers (`formatNumber`, `formatEntityNumber`, HA's `number_format`).
+- Terminal look in `boberStyles` (theme variables `--bober-*`), shared icon and name
+  styles, a green focus ring, and no motion under `prefers-reduced-motion`.
+
+### Tooling
+
+- `npm run deploy:dev` (copy the bundle and register the Lovelace resource) and
+  `npm run perf` (headless Chromium fps and screenshot harness).
+- The ES bundle is fully minified.
+
 ## 0.1.0
 
 - Initial project scaffold.

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import '../src/cards/kv';
-import { formatKvRow, type BoberKvCard } from '../src/cards/kv';
+import { formatKvRow, type BoberKvCard, type KvRow } from '../src/cards/kv';
 import type { HassEntity } from '../src/shared/types';
 import { collectActions, ent, hass, mountCard } from './helpers';
 
@@ -28,6 +28,11 @@ describe('formatKvRow', () => {
       cls: 'd',
     });
     expect(formatKvRow({ entity: 's.a', label: 'L', bad: ['off'] }, st('off'), NOW).cls).toBe('r');
+  });
+  it('matches YAML 1.1 booleans in good/bad lists', () => {
+    const row = { entity: 's.a', label: 'L', good: [true], bad: [false] } as unknown as KvRow;
+    expect(formatKvRow(row, st('on'), NOW).cls).toBe('g');
+    expect(formatKvRow(row, st('off'), NOW).cls).toBe('r');
   });
   it('formats numbers with the locale and never throws on odd decimals', () => {
     const it_ = hass({}, { locale: { language: 'it', number_format: 'language' } });
@@ -117,6 +122,10 @@ describe('bober-kv', () => {
     rows[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(events.length).toBe(2);
     expect(events[1].detail.config.entity).toBe('s.a');
+    const space = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+    rows[1].dispatchEvent(space);
+    expect(events.length).toBe(3);
+    expect(space.defaultPrevented).toBe(true);
   });
 
   it('card itself has no tap action', async () => {
