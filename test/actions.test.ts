@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { html, LitElement } from 'lit';
 import { ActionController, fireAction } from '../src/shared/actions';
+import { pointer } from './helpers';
 
 describe('fireAction', () => {
   it('dispatches a bubbling, composed hass-action event', () => {
@@ -28,13 +29,14 @@ describe('fireAction', () => {
 class Host extends LitElement {
   alt = false;
   interactive = true;
+  holdable = true;
   calls: string[] = [];
-  controller = new ActionController(
-    this,
-    () => this.shadowRoot?.querySelector<HTMLElement>(this.alt ? '#b' : '#a') ?? null,
-    (a) => this.calls.push(a),
-    () => this.interactive,
-  );
+  controller = new ActionController(this, {
+    getTarget: () => this.shadowRoot?.querySelector<HTMLElement>(this.alt ? '#b' : '#a') ?? null,
+    onAction: (a) => this.calls.push(a),
+    isInteractive: () => this.interactive,
+    hasHold: () => this.holdable,
+  });
   render() {
     return this.alt
       ? html`<div id="b"></div>`
@@ -53,11 +55,6 @@ async function mountHost(): Promise<Host> {
 }
 
 const target = (h: Host, sel = '#a') => h.shadowRoot!.querySelector(sel) as HTMLElement;
-function pointer(el: Element, type: string, x = 0, y = 0): void {
-  el.dispatchEvent(
-    new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, composed: true }),
-  );
-}
 
 describe('ActionController', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -171,6 +168,66 @@ it('re-attaches after reconnecting', async () => {
   h.remove();
 });
 
+describe('ActionController without a hold action', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = '';
+  });
+
+  it('a long press is a tap', async () => {
+    const h = await mountHost();
+    h.holdable = false;
+    pointer(target(h), 'pointerdown');
+    vi.advanceTimersByTime(2000);
+    pointer(target(h), 'pointerup');
+    expect(h.calls).toEqual(['tap']);
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
+    target(h).dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(false);
+  });
+
+  it('moving and pointercancel still cancel the press', async () => {
+    const h = await mountHost();
+    h.holdable = false;
+    pointer(target(h), 'pointerdown', 0, 0);
+    pointer(target(h), 'pointermove', 20, 0);
+    pointer(target(h), 'pointerup', 20, 0);
+    pointer(target(h), 'pointerdown');
+    vi.advanceTimersByTime(800);
+    pointer(target(h), 'pointercancel');
+    pointer(target(h), 'pointerup');
+    expect(h.calls).toEqual([]);
+  });
+});
+
+describe('ActionController non-primary pointers', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = '';
+  });
+
+  it('ignores a press by a non-primary pointer', async () => {
+    const h = await mountHost();
+    pointer(target(h), 'pointerdown', 0, 0, { isPrimary: false, pointerId: 2 });
+    vi.advanceTimersByTime(600);
+    pointer(target(h), 'pointerup', 0, 0, { isPrimary: false, pointerId: 2 });
+    expect(h.calls).toEqual([]);
+  });
+
+  it('a second finger neither ends nor cancels the primary press', async () => {
+    const h = await mountHost();
+    pointer(target(h), 'pointerdown');
+    pointer(target(h), 'pointerdown', 50, 50, { isPrimary: false, pointerId: 2 });
+    pointer(target(h), 'pointermove', 80, 80, { isPrimary: false, pointerId: 2 });
+    pointer(target(h), 'pointerup', 80, 80, { isPrimary: false, pointerId: 2 });
+    expect(h.calls).toEqual([]);
+    pointer(target(h), 'pointerup');
+    expect(h.calls).toEqual(['tap']);
+  });
+});
+
 describe('ActionController touch hardening', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
@@ -203,16 +260,12 @@ describe('ActionController touch hardening', () => {
     const capture = vi.fn();
     const release = vi.fn();
     Object.assign(t, { setPointerCapture: capture, releasePointerCapture: release });
-    t.dispatchEvent(
-      new PointerEvent('pointerdown', { pointerId: 7, bubbles: true, composed: true }),
-    );
+    pointer(t, 'pointerdown', 0, 0, { pointerId: 7 });
     expect(capture).toHaveBeenCalledWith(7);
-    pointer(t, 'pointerup');
+    pointer(t, 'pointerup', 0, 0, { pointerId: 7 });
     expect(release).toHaveBeenCalledWith(7);
-    t.dispatchEvent(
-      new PointerEvent('pointerdown', { pointerId: 8, bubbles: true, composed: true }),
-    );
-    pointer(t, 'pointercancel');
+    pointer(t, 'pointerdown', 0, 0, { pointerId: 8 });
+    pointer(t, 'pointercancel', 0, 0, { pointerId: 8 });
     expect(release).toHaveBeenCalledWith(8);
     expect(h.calls).toEqual(['tap']);
   });

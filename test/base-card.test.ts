@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { html, type TemplateResult } from 'lit';
 import { BoberBaseCard } from '../src/shared/base-card';
-import type { ActionConfig, HassEntity, HomeAssistant } from '../src/shared/types';
+import type { ActionConfig, HomeAssistant } from '../src/shared/types';
+import { collectActions as collect, ent, haCard, hass, mountCard, pointer } from './helpers';
 
 interface TestConfig {
   type: string;
@@ -27,46 +28,13 @@ class TestCard extends BoberBaseCard<TestConfig> {
 }
 customElements.define('bober-base-test-card', TestCard);
 
-const ent = (id: string, state: string): HassEntity => ({
-  entity_id: id,
-  state,
-  attributes: {},
-  last_changed: '',
-  last_updated: '',
-});
-const on = ent('light.a', 'on');
-const off = ent('light.a', 'off');
-const v1 = ent('sensor.x', '1');
-const v2 = ent('sensor.x', '2');
+const on = ent('on', {}, 'light.a');
+const off = ent('off', {}, 'light.a');
+const v1 = ent('1');
+const v2 = ent('2');
 
-function hass(states: Record<string, HassEntity>): HomeAssistant {
-  return { states, callService: async () => undefined };
-}
-
-async function mount(config: TestConfig, h?: HomeAssistant): Promise<TestCard> {
-  const card = document.createElement('bober-base-test-card') as TestCard;
-  card.setConfig(config);
-  if (h) card.hass = h;
-  document.body.appendChild(card);
-  await card.updateComplete;
-  return card;
-}
-
-function haCard(card: TestCard): HTMLElement {
-  return card.shadowRoot!.querySelector('ha-card') as HTMLElement;
-}
-
-function pointer(el: Element, type: string, x = 0, y = 0): void {
-  el.dispatchEvent(
-    new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, composed: true }),
-  );
-}
-
-function collect(card: TestCard): CustomEvent[] {
-  const events: CustomEvent[] = [];
-  card.addEventListener('hass-action', (e) => events.push(e as CustomEvent));
-  return events;
-}
+const mount = (config: TestConfig, h?: HomeAssistant): Promise<TestCard> =>
+  mountCard<TestCard>('bober-base-test-card', { ...config }, h);
 
 describe('BoberBaseCard', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -159,6 +127,18 @@ describe('BoberBaseCard', () => {
     pointer(haCard(card), 'pointerup');
     expect(events.map((e) => e.detail.action)).toEqual(['hold']);
     expect(events[0].detail.config.hold_action.action).toBe('toggle');
+  });
+
+  it('long press taps when there is no hold action', async () => {
+    const card = await mount(
+      { type: 'custom:test', entity: 'light.a', hold_action: { action: 'none' } },
+      hass({ 'light.a': on }),
+    );
+    const events = collect(card);
+    pointer(haCard(card), 'pointerdown');
+    vi.advanceTimersByTime(1500);
+    pointer(haCard(card), 'pointerup');
+    expect(events.map((e) => e.detail.action)).toEqual(['tap']);
   });
 
   it('moving 20 px cancels the tap', async () => {

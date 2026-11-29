@@ -25,21 +25,42 @@ export function fireAction(node: HTMLElement, config: ActionsConfig, action: Act
   );
 }
 
+/** Options of an {@link ActionController}. */
+export interface ActionControllerOptions {
+  /** The element that receives the press; (re-)bound after every host update. */
+  getTarget: () => HTMLElement | null;
+  /** Called with `tap` or `hold`. */
+  onAction: (a: ActionKind) => void;
+  /** Whether the target gets `tabindex="0"` and `role="button"`. Default: always. */
+  isInteractive?: () => boolean;
+  /**
+   * Whether a hold action exists. When false the hold timer is never armed, so a
+   * press of any length is a tap. Default: always.
+   */
+  hasHold?: () => boolean;
+}
+
 /**
  * Turns pointer and keyboard input on a target element into tap/hold actions.
  *
  * - The target comes from `getTarget()` and is (re-)bound after every host update.
  * - A press held for 500 ms fires `hold` immediately; releasing earlier fires `tap`.
+ *   When `hasHold()` is false there is no timer and any press length is a tap.
  * - Moving more than 10 px (Euclidean distance) or `pointercancel` cancels the press.
+ * - Only the primary pointer counts: events with `isPrimary === false` (a second
+ *   finger, a pen next to a mouse) are ignored.
  * - During a press and after a hold, `contextmenu` is suppressed; after a hold the
  *   following `click` is suppressed too.
  * - The pointer is captured on press (when supported) so a mouse dragged off the
  *   target still delivers move/up; losing capture cancels the press.
  * - Events whose path (inside the target) contains an element with
- *   `data-bober-own-action` are ignored.
+ *   `data-bober-own-action` are ignored. Inner clickable elements (buttons, rows,
+ *   sliders) MUST carry that attribute: pointer capture retargets the mouse's
+ *   `click` to the target, so an unmarked inner element would also fire the
+ *   card's own tap.
  * - Enter/Space on the target itself fires `tap`.
- * - The optional `isInteractive()` decides whether the target gets
- *   `tabindex="0"` and `role="button"` (default: always).
+ * - `isInteractive()` decides whether the target gets `tabindex="0"` and
+ *   `role="button"` (default: always).
  */
 export class ActionController implements ReactiveController {
   private target: HTMLElement | null = null;
@@ -50,13 +71,19 @@ export class ActionController implements ReactiveController {
   private startX = 0;
   private startY = 0;
   private captured: number | null = null;
+  private readonly getTarget: () => HTMLElement | null;
+  private readonly onAction: (a: ActionKind) => void;
+  private readonly isInteractive: () => boolean;
+  private readonly hasHold: () => boolean;
 
   constructor(
-    private readonly host: ReactiveControllerHost & HTMLElement,
-    private readonly getTarget: () => HTMLElement | null,
-    private readonly onAction: (a: ActionKind) => void,
-    private readonly isInteractive: () => boolean = () => true,
+    host: ReactiveControllerHost & HTMLElement,
+    { getTarget, onAction, isInteractive, hasHold }: ActionControllerOptions,
   ) {
+    this.getTarget = getTarget;
+    this.onAction = onAction;
+    this.isInteractive = isInteractive ?? (() => true);
+    this.hasHold = hasHold ?? (() => true);
     host.addController(this);
   }
 
@@ -95,7 +122,7 @@ export class ActionController implements ReactiveController {
       prev.removeEventListener('pointermove', this.onMove);
       prev.removeEventListener('pointerup', this.onUp);
       prev.removeEventListener('pointercancel', this.onCancel);
-      prev.removeEventListener('lostpointercapture', this.onCancel);
+      prev.removeEventListener('lostpointercapture', this.onLostCapture);
       prev.removeEventListener('click', this.onClick, true);
       prev.removeEventListener('contextmenu', this.onContextMenu, true);
       prev.removeEventListener('keydown', this.onKeyDown);
@@ -106,7 +133,7 @@ export class ActionController implements ReactiveController {
       next.addEventListener('pointermove', this.onMove);
       next.addEventListener('pointerup', this.onUp);
       next.addEventListener('pointercancel', this.onCancel);
-      next.addEventListener('lostpointercapture', this.onCancel);
+      next.addEventListener('lostpointercapture', this.onLostCapture);
       next.addEventListener('click', this.onClick, true);
       next.addEventListener('contextmenu', this.onContextMenu, true);
       next.addEventListener('keydown', this.onKeyDown);
@@ -147,6 +174,7 @@ export class ActionController implements ReactiveController {
   }
 
   private readonly onDown = (ev: PointerEvent): void => {
+    if (ev.isPrimary === false) return;
     this.cancel();
     this.held = false;
     this.suppress = false;
@@ -155,6 +183,7 @@ export class ActionController implements ReactiveController {
     this.startX = ev.clientX;
     this.startY = ev.clientY;
     this.capture(ev);
+    if (!this.hasHold()) return;
     this.timer = setTimeout(() => {
       this.timer = null;
       this.held = true;
@@ -164,14 +193,14 @@ export class ActionController implements ReactiveController {
   };
 
   private readonly onMove = (ev: PointerEvent): void => {
-    if (!this.pressed) return;
+    if (!this.pressed || ev.isPrimary === false) return;
     const dx = ev.clientX - this.startX;
     const dy = ev.clientY - this.startY;
     if (Math.hypot(dx, dy) > MOVE_TOLERANCE_PX) this.cancel();
   };
 
   private readonly onUp = (ev: PointerEvent): void => {
-    if (!this.pressed) return;
+    if (!this.pressed || ev.isPrimary === false) return;
     this.onMove(ev);
     if (!this.pressed) return;
     const wasHeld = this.held;
@@ -179,7 +208,12 @@ export class ActionController implements ReactiveController {
     if (!wasHeld) this.onAction('tap');
   };
 
-  private readonly onCancel = (): void => {
+  private readonly onCancel = (ev: PointerEvent): void => {
+    if (ev.isPrimary === false) return;
+    this.cancel();
+  };
+
+  private readonly onLostCapture = (): void => {
     this.cancel();
   };
 

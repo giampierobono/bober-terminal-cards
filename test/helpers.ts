@@ -1,14 +1,20 @@
 import type { HassEntity, HomeAssistant } from '../src/shared/types';
 
+/** A state object; the id defaults to `sensor.x`. */
 export const ent = (
   state: string,
   attributes: Record<string, unknown> = {},
   id = 'sensor.x',
 ): HassEntity => ({ entity_id: id, state, attributes, last_changed: '', last_updated: '' });
 
-export const hass = (states: Record<string, HassEntity>): HomeAssistant => ({
+/** A minimal `hass` object; `extra` adds e.g. `locale` or `entities`. */
+export const hass = (
+  states: Record<string, HassEntity>,
+  extra: Partial<HomeAssistant> = {},
+): HomeAssistant => ({
   states,
   callService: async () => undefined,
+  ...extra,
 });
 
 interface TestCard extends HTMLElement {
@@ -17,18 +23,26 @@ interface TestCard extends HTMLElement {
   updateComplete: Promise<boolean>;
 }
 
-/** Creates `<tag>`, applies config and hass, attaches it and waits for the first render. */
+/**
+ * Creates `<tag>`, applies config (with `type: tag` unless the config sets one) and the
+ * optional hass, attaches it and waits for the first render.
+ */
 export async function mountCard<T extends TestCard>(
   tag: string,
   config: Record<string, unknown>,
-  h: HomeAssistant,
+  h?: HomeAssistant,
 ): Promise<T> {
   const card = document.createElement(tag) as T;
   card.setConfig({ type: tag, ...config });
-  card.hass = h;
+  if (h) card.hass = h;
   document.body.appendChild(card);
   await card.updateComplete;
   return card;
+}
+
+/** The card's `ha-card` element. */
+export function haCard(card: HTMLElement): HTMLElement {
+  return card.shadowRoot!.querySelector('ha-card') as HTMLElement;
 }
 
 /** Collects `hass-action` events dispatched on the card. */
@@ -38,6 +52,26 @@ export function collectActions(card: HTMLElement): CustomEvent[] {
   return events;
 }
 
-export function pointer(el: Element, type: string): void {
-  el.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true }));
+/**
+ * Dispatches a bubbling, composed pointer event of the primary pointer (id 1) at (x, y).
+ * `init` overrides any field, e.g. `{ isPrimary: false }` or `{ pointerId: 7 }`.
+ */
+export function pointer(
+  el: Element,
+  type: string,
+  x = 0,
+  y = 0,
+  init: PointerEventInit = {},
+): void {
+  el.dispatchEvent(
+    new PointerEvent(type, {
+      clientX: x,
+      clientY: y,
+      pointerId: 1,
+      isPrimary: true,
+      bubbles: true,
+      composed: true,
+      ...init,
+    }),
+  );
 }

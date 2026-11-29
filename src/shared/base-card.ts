@@ -24,12 +24,12 @@ export abstract class BoberBaseCard<
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() protected config!: C;
 
-  private readonly actionController = new ActionController(
-    this,
-    () => this.shadowRoot?.querySelector<HTMLElement>('ha-card') ?? null,
-    (a) => this.handleAction(a),
-    () => this.hasActions(),
-  );
+  private readonly actionController = new ActionController(this, {
+    getTarget: () => this.shadowRoot?.querySelector<HTMLElement>('ha-card') ?? null,
+    onAction: (a) => this.handleAction(a),
+    isInteractive: () => this.hasActions(),
+    hasHold: () => this.hasHold(),
+  });
 
   setConfig(config: C): void {
     this.validateConfig(config);
@@ -100,6 +100,12 @@ export abstract class BoberBaseCard<
     if (!this.config) return false;
     const { tap_action, hold_action } = this.mergedActions();
     return [tap_action, hold_action].some((a) => !!a && a.action !== 'none');
+  }
+
+  private hasHold(): boolean {
+    if (!this.config) return false;
+    const { hold_action } = this.mergedActions();
+    return !!hold_action && hold_action.action !== 'none';
   }
 
   private handleAction(action: ActionKind): void {
