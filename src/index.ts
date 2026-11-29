@@ -3,6 +3,7 @@
 import './cards/action';
 import './cards/button';
 import './cards/control';
+import './cards/header';
 import './cards/kv';
 import './cards/tile';
 

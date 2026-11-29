@@ -22,6 +22,7 @@ describe('card theme variables', () => {
         'bober-action',
         'bober-button',
         'bober-control',
+        'bober-header',
         'bober-kv',
         'bober-tile',
       ]),
