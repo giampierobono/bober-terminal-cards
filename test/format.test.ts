@@ -3,6 +3,7 @@ import {
   formatAgo,
   formatDateTime,
   isUnavailable,
+  joinValueUnit,
   levelClass,
   levelTag,
   stateClass,
@@ -11,6 +12,13 @@ import {
 const NOW = Date.parse('2026-11-29T12:00:00Z');
 
 describe('format helpers', () => {
+  it('joinValueUnit', () => {
+    expect(joinValueUnit('42', '%')).toBe('42%');
+    expect(joinValueUnit('72', '°C')).toBe('72°C');
+    expect(joinValueUnit('20', '°')).toBe('20°');
+    expect(joinValueUnit('3.2', 'kW')).toBe('3.2 kW');
+    expect(joinValueUnit('5', '')).toBe('5');
+  });
   it('formatAgo', () => {
     expect(formatAgo('2026-11-29T11:59:40Z', NOW)).toBe('JUST NOW');
     expect(formatAgo('2026-11-29T11:55:00Z', NOW)).toBe('5M AGO');

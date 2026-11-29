@@ -1,6 +1,6 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { BoberBaseCard } from '../shared/base-card';
-import { isUnavailable, levelClass, levelTag } from '../shared/format';
+import { isUnavailable, joinValueUnit, levelClass, levelTag } from '../shared/format';
 import { registerCard } from '../shared/register';
 import type { ActionConfig, HassEntity, Level } from '../shared/types';
 import {
@@ -23,6 +23,7 @@ export interface BoberTileConfig {
   value?: string;
   sub?: string;
   unit?: string;
+  decimals?: number;
   level?: Level;
   warn?: number;
   bad?: number;
@@ -64,6 +65,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
         textField('label'),
         textField('sub'),
         textField('unit'),
+        numberField('decimals'),
         numberField('warn'),
         numberField('bad'),
         boolField('invert'),
@@ -149,8 +151,11 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
     const c = this.config;
     if (c.value !== undefined) return c.value;
     if (!s || isUnavailable(s.state)) return '--';
-    const unit = c.unit ?? (s.attributes.unit_of_measurement as string | undefined);
-    return unit ? `${s.state} ${unit}` : s.state;
+    const unit = c.unit ?? (s.attributes.unit_of_measurement as string | undefined) ?? '';
+    const n = Number(s.state);
+    const numeric = s.state.trim() !== '' && Number.isFinite(n);
+    const value = c.decimals !== undefined && numeric ? n.toFixed(c.decimals) : s.state;
+    return joinValueUnit(value, unit);
   }
 
   private renderIcon(): TemplateResult | typeof nothing {

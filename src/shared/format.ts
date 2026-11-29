@@ -42,3 +42,9 @@ export function formatDateTime(raw: string): string {
   if (Number.isNaN(d.getTime())) return raw.toUpperCase();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+/** Joins a value and its unit: no space before `%` or `°` units (`42%`, `72°C`), one otherwise (`3.2 kW`). */
+export function joinValueUnit(value: string, unit: string): string {
+  if (!unit) return value;
+  return /^[%°]/.test(unit) ? `${value}${unit}` : `${value} ${unit}`;
+}

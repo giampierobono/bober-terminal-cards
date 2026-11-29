@@ -49,9 +49,24 @@ describe('bober-tile', () => {
     );
     const root = card.shadowRoot!;
     expect(root.querySelector('.label')!.textContent).toBe('CPU');
-    expect(root.querySelector('.value')!.textContent).toBe('42 %');
+    expect(root.querySelector('.value')!.textContent).toBe('42%');
     expect(root.querySelector('.sub')!.textContent).toBe('last hour');
     expect(root.querySelector('ha-card')!.classList.contains('level-ok')).toBe(true);
+  });
+
+  it('rounds numeric states with decimals and leaves other states alone', async () => {
+    const card = await mount(
+      { entity: 'sensor.x', decimals: 0, unit: '°C' },
+      hass({ 'sensor.x': ent('67.34') }),
+    );
+    expect(card.shadowRoot!.querySelector('.value')!.textContent).toBe('67°C');
+    card.hass = hass({ 'sensor.x': ent('3.25', { unit_of_measurement: 'kW' }) });
+    card.setConfig({ type: 'custom:bober-tile', entity: 'sensor.x', decimals: 1 });
+    await card.updateComplete;
+    expect(card.shadowRoot!.querySelector('.value')!.textContent).toBe('3.3 kW');
+    card.hass = hass({ 'sensor.x': ent('heating') });
+    await card.updateComplete;
+    expect(card.shadowRoot!.querySelector('.value')!.textContent).toBe('heating');
   });
 
   it('keeps the same icon element when only the value changes', async () => {

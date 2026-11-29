@@ -46,6 +46,14 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
   static styles = [
     BoberBaseCard.styles,
     css`
+      /* Like wall_button: fill the grid cell (sections row span, layout-card
+         area). stretch, unlike 100%, leaves room for the margins layout-card
+         puts around each card; 100% is the fallback. */
+      :host {
+        height: 100%;
+        height: -webkit-fill-available;
+        height: stretch;
+      }
       ha-card.bober-card {
         height: 100%;
         box-sizing: border-box;
@@ -65,6 +73,7 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
         --mdc-icon-size: 34px;
         color: var(--bober-green, #00ff9c);
         display: block;
+        justify-self: center;
         width: 34px;
         height: 34px;
       }
@@ -76,16 +85,26 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
         text-transform: uppercase;
         color: var(--bober-bright, #e6fff3);
       }
+      /* wall_button_small: the two auto rows share the free height equally and
+         the icon adds no height of its own, so the icon sits in the upper part
+         and the name below the middle. min-height keeps the icon visible
+         where the cell has no fixed height. */
       ha-card.small {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto auto;
         row-gap: 6px;
         justify-items: center;
+        min-height: 102px;
       }
       ha-card.small ha-icon {
         --mdc-icon-size: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        align-self: stretch;
+        contain: size;
         width: 30px;
-        height: 30px;
+        height: auto;
       }
       ha-card.small .name {
         justify-self: center;

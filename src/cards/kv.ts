@@ -83,9 +83,6 @@ export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
   static styles = [
     BoberBaseCard.styles,
     css`
-      ha-card.bober-card {
-        padding: 12px;
-      }
       .kv-row {
         grid-template-columns: minmax(0, 1fr) auto;
         cursor: pointer;
