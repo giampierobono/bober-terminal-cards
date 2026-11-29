@@ -2,6 +2,7 @@
 // import './cards/<name>';
 import './cards/action';
 import './cards/button';
+import './cards/camera';
 import './cards/control';
 import './cards/gauges';
 import './cards/header';

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 /** Variables a theme may set (see the Bober Terminal theme). */
 const THEME = new Set(['green', 'cyan', 'amber', 'red', 'dim', 'text', 'bright', 'font']);
 /** Variables the cards set on their own elements (not theme variables). */
-const INTERNAL = new Set(['icon-size', 'n']);
+const INTERNAL = new Set(['icon-size', 'n', 'seg-min']);
 
 function cssText(s: CSSResultGroup): string {
   if (Array.isArray(s)) return s.map(cssText).join('\n');
