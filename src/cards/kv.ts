@@ -1,0 +1,156 @@
+import { css, html, nothing, type TemplateResult } from 'lit';
+import { fireAction } from '../shared/actions';
+import { BoberBaseCard } from '../shared/base-card';
+import { formatAgo, formatDateTime } from '../shared/format';
+import { registerCard } from '../shared/register';
+import type { ColorClass, HassEntity } from '../shared/types';
+
+export interface KvRow {
+  entity: string;
+  label: string;
+  attribute?: string;
+  format?: 'ago' | 'date' | 'raw';
+  scale?: number;
+  decimals?: number;
+  unit?: string;
+  good?: string[];
+  bad?: string[];
+}
+
+export interface BoberKvConfig {
+  type: string;
+  title?: string;
+  source?: string;
+  rows: KvRow[];
+}
+
+/** Formats one key/value row: display text, unit and colour class. */
+export function formatKvRow(
+  row: KvRow,
+  s: HassEntity | undefined,
+  now: number,
+): { text: string; unit: string; cls: ColorClass } {
+  const v: unknown = row.attribute ? s?.attributes?.[row.attribute] : s?.state;
+  const missing = !!row.attribute && (v === undefined || v === null || v === '');
+  const raw = missing ? '--' : String(v ?? 'unavailable');
+  let text: string;
+  if (missing) text = '--';
+  else if (row.format === 'ago') text = formatAgo(v as string, now);
+  else if (row.format === 'date') text = formatDateTime(raw);
+  else if (row.scale !== undefined || row.decimals !== undefined) {
+    const n = parseFloat(raw);
+    text = Number.isNaN(n) ? raw : (n * (row.scale ?? 1)).toFixed(row.decimals ?? 0);
+  } else if (row.format !== 'raw') text = raw.replace(/_/g, ' ').toUpperCase();
+  else text = raw;
+  const cls: ColorClass = row.good?.includes(raw)
+    ? 'g'
+    : row.bad?.includes(raw)
+      ? 'r'
+      : ['unavailable', 'unknown', '--'].includes(raw)
+        ? 'd'
+        : 'w';
+  const unit = missing
+    ? ''
+    : (row.unit ??
+      (row.attribute || row.format === 'ago' || row.format === 'date'
+        ? ''
+        : ((s?.attributes?.unit_of_measurement as string | undefined) ?? '')));
+  return { text, unit, cls };
+}
+
+/** Key/value list; tapping a row opens that entity's more-info dialog. */
+export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
+  static styles = [
+    BoberBaseCard.styles,
+    css`
+      ha-card.bober-card {
+        padding: 12px;
+      }
+      .kv-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        cursor: pointer;
+      }
+      .kv-row:hover {
+        background: rgba(0, 255, 156, 0.05);
+      }
+      .kv-row.bad:hover {
+        background: rgba(255, 59, 92, 0.08);
+      }
+      .lbl {
+        letter-spacing: 0.12em;
+      }
+      .val {
+        text-align: right;
+      }
+    `,
+  ];
+
+  protected validateConfig(config: BoberKvConfig): void {
+    if (!Array.isArray(config.rows)) throw new Error('rows must be a list');
+    if (config.rows.some((r) => !r || !r.entity || !r.label)) {
+      throw new Error('each row needs entity and label');
+    }
+  }
+
+  protected watchedEntities(): string[] {
+    return this.config?.rows?.map((r) => r.entity) ?? [];
+  }
+
+  getCardSize(): number {
+    return 1 + Math.ceil((this.config?.rows?.length ?? 0) / 2);
+  }
+
+  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
+    return { columns: 6, rows: 'auto' };
+  }
+
+  private open(e: Event, row: KvRow): void {
+    fireAction(
+      e.currentTarget as HTMLElement,
+      { entity: row.entity, tap_action: { action: 'more-info' } },
+      'tap',
+    );
+  }
+
+  private onKey(e: KeyboardEvent, row: KvRow): void {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    this.open(e, row);
+  }
+
+  private renderRow(row: KvRow, now: number): TemplateResult {
+    const { text, unit, cls } = formatKvRow(row, this.hass?.states[row.entity], now);
+    return html`<div
+      class="row kv-row ${cls === 'r' ? 'bad' : ''}"
+      data-bober-own-action
+      tabindex="0"
+      role="button"
+      @click=${(e: Event) => this.open(e, row)}
+      @keydown=${(e: KeyboardEvent) => this.onKey(e, row)}
+    >
+      <span class="lbl d ell">${row.label}</span>
+      <span class="val ${cls} ell"
+        >${text}${unit ? html` <span class="d">${unit}</span>` : nothing}</span
+      >
+    </div>`;
+  }
+
+  protected renderBody(): TemplateResult {
+    const c = this.config;
+    const now = Date.now();
+    return html`<div class="title">
+        <span><b>&gt; ${c.title ?? 'STATUS'}</b></span
+        ><span>${c.source ?? ''}</span>
+      </div>
+      ${c.rows.map((r) => this.renderRow(r, now))}`;
+  }
+}
+
+registerCard(
+  {
+    type: 'bober-kv',
+    name: 'Bober Key/Value',
+    description: 'Key/value list; tap a row to open its entity',
+  },
+  BoberKvCard,
+);

@@ -1,0 +1,125 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import '../src/cards/kv';
+import { formatKvRow, type BoberKvCard } from '../src/cards/kv';
+import type { HassEntity } from '../src/shared/types';
+import { collectActions, ent, hass, mountCard } from './helpers';
+
+const NOW = Date.parse('2026-11-29T12:00:00Z');
+const st = (state: string, attrs: Record<string, unknown> = {}): HassEntity =>
+  ent(state, attrs, 's.a');
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('formatKvRow', () => {
+  it('formats ago, date, scale/decimals and plain states', () => {
+    expect(
+      formatKvRow({ entity: 's.a', label: 'L', format: 'ago' }, st('2026-11-29T11:55:00Z'), NOW)
+        .text,
+    ).toBe('5M AGO');
+    expect(
+      formatKvRow({ entity: 's.a', label: 'L', scale: 0.001, decimals: 1 }, st('2500'), NOW).text,
+    ).toBe('2.5');
+    expect(formatKvRow({ entity: 's.a', label: 'L' }, st('not_home'), NOW).text).toBe('NOT HOME');
+    expect(formatKvRow({ entity: 's.a', label: 'L', attribute: 'x' }, st('1'), NOW)).toEqual({
+      text: '--',
+      unit: '',
+      cls: 'd',
+    });
+    expect(formatKvRow({ entity: 's.a', label: 'L', bad: ['off'] }, st('off'), NOW).cls).toBe('r');
+  });
+  it('handles raw, good, missing entity, date and units', () => {
+    expect(
+      formatKvRow({ entity: 's.a', label: 'L', format: 'raw' }, st('not_home'), NOW).text,
+    ).toBe('not_home');
+    expect(formatKvRow({ entity: 's.a', label: 'L', good: ['on'] }, st('on'), NOW).cls).toBe('g');
+    expect(formatKvRow({ entity: 's.a', label: 'L' }, undefined, NOW)).toEqual({
+      text: 'UNAVAILABLE',
+      unit: '',
+      cls: 'd',
+    });
+    expect(
+      formatKvRow({ entity: 's.a', label: 'L' }, st('1', { unit_of_measurement: 'W' }), NOW).unit,
+    ).toBe('W');
+    expect(
+      formatKvRow(
+        { entity: 's.a', label: 'L', unit: 'V' },
+        st('1', { unit_of_measurement: 'W' }),
+        NOW,
+      ).unit,
+    ).toBe('V');
+    expect(
+      formatKvRow(
+        { entity: 's.a', label: 'L', format: 'ago' },
+        st('2026-11-29T11:55:00Z', { unit_of_measurement: 'W' }),
+        NOW,
+      ).unit,
+    ).toBe('');
+    expect(
+      formatKvRow({ entity: 's.a', label: 'L', format: 'date' }, st('garbage'), NOW).text,
+    ).toBe('GARBAGE');
+    expect(formatKvRow({ entity: 's.a', label: 'L', format: 'date' }, st('0'), NOW).text).toMatch(
+      /^19(69|70)-\d\d-\d\d \d\d:\d\d$/,
+    );
+  });
+});
+
+describe('bober-kv', () => {
+  const cfg = {
+    title: 'SYS',
+    source: 'src',
+    rows: [
+      { entity: 's.a', label: 'A' },
+      { entity: 's.b', label: 'B', bad: ['off'] },
+    ],
+  };
+  const h = () => hass({ 's.a': ent('on', {}, 's.a'), 's.b': ent('off', {}, 's.b') });
+
+  it('renders title, source and rows', async () => {
+    const card = await mountCard<BoberKvCard>('bober-kv', cfg, h());
+    const r = card.shadowRoot!;
+    expect(r.querySelector('.title b')!.textContent).toBe('> SYS');
+    expect(r.querySelectorAll('.kv-row').length).toBe(2);
+    expect(r.querySelectorAll('.kv-row')[1].classList.contains('bad')).toBe(true);
+    expect(card.getCardSize()).toBe(2);
+  });
+
+  it('row click opens more-info for that row only', async () => {
+    const card = await mountCard<BoberKvCard>('bober-kv', cfg, h());
+    const events = collectActions(card);
+    const rows = card.shadowRoot!.querySelectorAll<HTMLElement>('.kv-row');
+    expect(rows[1].hasAttribute('data-bober-own-action')).toBe(true);
+    rows[1].click();
+    expect(events.length).toBe(1);
+    expect(events[0].detail.config.entity).toBe('s.b');
+    expect(events[0].detail.config.tap_action).toEqual({ action: 'more-info' });
+    rows[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(events.length).toBe(2);
+    expect(events[1].detail.config.entity).toBe('s.a');
+  });
+
+  it('card itself has no tap action', async () => {
+    const card = await mountCard<BoberKvCard>('bober-kv', cfg, h());
+    const events = collectActions(card);
+    card.shadowRoot!.querySelector<HTMLElement>('.title')!.click();
+    expect(events.length).toBe(0);
+  });
+
+  it('rows not a list throws', () => {
+    const card = document.createElement('bober-kv') as BoberKvCard;
+    expect(() => card.setConfig({ type: 'bober-kv', rows: 'x' } as never)).toThrow(
+      'rows must be a list',
+    );
+    expect(() => card.setConfig({ type: 'bober-kv', rows: [{ entity: 'a' }] } as never)).toThrow(
+      'each row needs entity and label',
+    );
+  });
+
+  it('re-renders when any row entity changes', async () => {
+    const card = await mountCard<BoberKvCard>('bober-kv', cfg, h());
+    card.hass = hass({ 's.a': ent('on', {}, 's.a'), 's.b': ent('on', {}, 's.b') });
+    await card.updateComplete;
+    expect(card.shadowRoot!.querySelectorAll('.kv-row')[1].classList.contains('bad')).toBe(false);
+  });
+});

@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import '../src/cards/action';
 import '../src/cards/button';
 import '../src/cards/control';
+import '../src/cards/kv';
 import '../src/cards/tile';
 import { BoberActionCard } from '../src/cards/action';
 import { BoberButtonCard } from '../src/cards/button';
 import { BoberControlCard } from '../src/cards/control';
+import { BoberKvCard } from '../src/cards/kv';
 import { BoberTileCard } from '../src/cards/tile';
 import type { CSSResultGroup } from 'lit';
 
@@ -21,6 +23,7 @@ describe('card theme variables', () => {
     ['action', BoberActionCard],
     ['button', BoberButtonCard],
     ['control', BoberControlCard],
+    ['kv', BoberKvCard],
     ['tile', BoberTileCard],
   ])('%s only uses defined --bober-* variables', (_n, ctor) => {
     const used = [...cssText(ctor.styles).matchAll(/var\(--bober-([a-z-]+)/g)].map((m) => m[1]);
