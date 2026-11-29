@@ -39,3 +39,36 @@ npm run check   # lint, typecheck, tests, build
 
 The resource needs Lovelace `resource_mode: storage` (the default), since YAML
 resource mode cannot be changed over the websocket API.
+
+## Perf and screenshot harness
+
+`npm run perf -- <dashboard-path> [--mobile] [--seconds 5] [--out shot.png]`
+opens a dashboard in headless Chromium (via `playwright-core`, no browser
+download) and prints one JSON line:
+
+```json
+{
+  "path": "/my-dashboard/sandbox",
+  "mobile": true,
+  "fps": 56.4,
+  "loadMs": 2198,
+  "banner": true,
+  "consoleErrors": [],
+  "screenshot": "perf-my-dashboard-sandbox-mobile.png"
+}
+```
+
+- Needs `HA_URL`, `HA_TOKEN` and `CHROMIUM_PATH` (e.g. `/usr/bin/chromium`).
+  The token is written into `localStorage.hassTokens` before navigation, so no
+  login form is involved.
+- `loadMs` is the time from navigation start until the first `ha-card` exists
+  (searched through the nested shadow roots). After a 1.5 s settle, CPU is
+  throttled 4x over CDP and `fps` counts `requestAnimationFrame` frames over
+  `--seconds`.
+- `banner` says whether `BOBER-TERMINAL-CARDS` was logged; `consoleErrors`
+  lists console errors, warnings and uncaught page errors.
+- `--mobile` emulates a 390×844 touch phone at device scale factor 3;
+  otherwise the viewport is 1440×900. The full-page screenshot goes to
+  `--out`, default `perf-<path-slug>[-mobile].png` (git-ignored).
+- The harness only reads: it never clicks or toggles anything. It exits 1 if
+  navigation, auth or rendering fails.
