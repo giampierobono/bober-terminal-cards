@@ -34,4 +34,32 @@ describe('callService', () => {
     });
     expect(warn.mock.calls[0]).toContain(error);
   });
+
+  it('logs a synchronous throw and never throws', () => {
+    const error = new Error('sync');
+    const h = hass(
+      {},
+      {
+        callService: () => {
+          throw error;
+        },
+      },
+    );
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(() => {
+      callService(h, 'fan', 'turn_on', { entity_id: 'fan.x' });
+    }).not.toThrow();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]).toContain(error);
+  });
+
+  it('accepts a callService that returns a non-promise', async () => {
+    const h = hass({}, { callService: () => undefined as unknown as Promise<unknown> });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(() => {
+      callService(h, 'fan', 'turn_on', { entity_id: 'fan.x' });
+    }).not.toThrow();
+    await Promise.resolve();
+    expect(warn).not.toHaveBeenCalled();
+  });
 });

@@ -245,7 +245,7 @@ export const nameStyles = css`
  * Building blocks of the control panels (fan, setpoint, timer, vacuum, select,
  * switchboard, covers), ported from the source's `hk-*` rules:
  *
- * - `.btn` with `.on` (selected), `.pwr` (power; red until `.on`) and `[disabled]`.
+ * - `.btn` with `.on` (selected), `.pwr` (power; red until `.on`) and `:disabled`.
  * - `.seg`: a wrapping grid of buttons, each at least `--bober-seg-min` (52px) wide.
  * - `.scale`: a 0–100% track with `.fill`, a target `.band`, a `.mark` and its
  *   `.tgt` label above, all positioned with inline `left`/`width`.
@@ -282,7 +282,7 @@ export const panelStyles = css`
     background: var(--bober-green, #00ff9c);
     border-color: var(--bober-green, #00ff9c);
   }
-  .btn[disabled] {
+  .btn:disabled {
     opacity: 0.35;
     cursor: default;
   }

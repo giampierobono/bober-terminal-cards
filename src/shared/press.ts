@@ -10,6 +10,20 @@ export interface PressHandlers {
   hold?: () => void;
 }
 
+/** Elements that are focusable and announced as controls without help. */
+const NATIVELY_FOCUSABLE = 'button, a[href], input, select, textarea';
+
+/**
+ * Gives a plain element (a row, a thumbnail) `tabindex="0"` and `role="button"`
+ * unless it already has them, so Enter/Space reach it and assistive technology
+ * announces it as a button.
+ */
+function makeFocusable(el: HTMLElement): void {
+  if (el.matches(NATIVELY_FOCUSABLE)) return;
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+  if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+}
+
 class PressDirective extends AsyncDirective {
   private handlers: PressHandlers = {};
   private element: HTMLElement | null = null;
@@ -37,7 +51,9 @@ class PressDirective extends AsyncDirective {
     if (part.element !== this.element) {
       this.element = part.element as HTMLElement;
       this.element.setAttribute(OWN_ACTION_ATTR, '');
+      makeFocusable(this.element);
     }
+    this.element.classList.toggle('hold', handlers.hold !== undefined);
     if (this.isConnected) this.tracker.attach(this.element);
     return noChange;
   }
@@ -62,6 +78,10 @@ class PressDirective extends AsyncDirective {
  * ```
  *
  * It sets `data-bober-own-action` on the element, so the card's own tap or hold
- * never fires as well. Listeners are removed when the element leaves the DOM.
+ * never fires as well. A plain element (not a button, link or form control)
+ * also gets `tabindex="0"` and `role="button"` when it has none. With a `hold`
+ * handler the element gets the `hold` class (no iOS callout or text selection,
+ * see `boberStyles`); with a dynamic `class` binding, put `press` after it.
+ * Listeners are removed when the element leaves the DOM.
  */
 export const press = directive(PressDirective);

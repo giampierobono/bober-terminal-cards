@@ -2,7 +2,7 @@ import { html, render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { LEVEL_COLOR, renderRing, renderTitle } from '../src/shared/panel';
-import { panelStyles } from '../src/shared/styles';
+import { boberStyles, panelStyles } from '../src/shared/styles';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -127,12 +127,23 @@ describe('panelStyles', () => {
       '.btn.on {',
       '.btn.pwr {',
       '.btn.pwr.on {',
-      '.btn[disabled] {',
+      '.btn:disabled {',
     ]) {
       expect(css).toContain(sel);
     }
     expect(css).toContain(
       '.panel { display: grid; grid-template-columns: minmax(96px, 168px) minmax(0, 1fr); gap: 12px 16px; align-items: center; }',
+    );
+  });
+
+  it('disables buttons by :disabled, as PressTracker does', () => {
+    expect(css).toContain('.btn:disabled {');
+    expect(css).not.toContain('[disabled]');
+  });
+
+  it('pairs with the .hold rules of boberStyles (press() adds the class)', () => {
+    expect(flat(boberStyles.cssText)).toContain(
+      '.hold { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }',
     );
   });
 

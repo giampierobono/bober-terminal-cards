@@ -41,6 +41,15 @@ class CardHost extends LitElement {
 }
 customElements.define('bober-press-card-host', CardHost);
 
+/** A `press` on a plain <div> (a row or thumbnail), which is not focusable by itself. */
+class DivHost extends LitElement {
+  calls: string[] = [];
+  render() {
+    return html`<div id="d" class="row" ${press({ tap: () => this.calls.push('tap') })}>ROW</div>`;
+  }
+}
+customElements.define('bober-press-div-host', DivHost);
+
 async function mount<T extends LitElement>(el: T): Promise<T> {
   document.body.appendChild(el);
   await el.updateComplete;
@@ -158,6 +167,44 @@ describe('press directive', () => {
     document.body.appendChild(h);
     pressFor(b, 100);
     expect(h.calls).toEqual(['tap']);
+  });
+
+  it('pointercancel mid-press fires nothing', async () => {
+    const h = await mount(new PressHost());
+    const b = button(h);
+    pointer(b, 'pointerdown');
+    vi.advanceTimersByTime(200);
+    pointer(b, 'pointercancel');
+    vi.advanceTimersByTime(600);
+    pointer(b, 'pointerup');
+    expect(h.calls).toEqual([]);
+  });
+
+  it('makes a plain element focusable as a button, and Enter taps', async () => {
+    const h = await mount(new DivHost());
+    const d = button(h, '#d');
+    expect(d.getAttribute('tabindex')).toBe('0');
+    expect(d.getAttribute('role')).toBe('button');
+    expect(d.classList.contains('row')).toBe(true);
+    d.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    );
+    expect(h.calls).toEqual(['tap']);
+  });
+
+  it('leaves a natively focusable element without tabindex and role', async () => {
+    const h = await mount(new PressHost());
+    expect(button(h).hasAttribute('tabindex')).toBe(false);
+    expect(button(h).hasAttribute('role')).toBe(false);
+  });
+
+  it('adds the hold class only while a hold handler is set', async () => {
+    const h = await mount(new PressHost());
+    expect(button(h).classList.contains('hold')).toBe(true);
+    h.withHold = false;
+    h.requestUpdate();
+    await h.updateComplete;
+    expect(button(h).classList.contains('hold')).toBe(false);
   });
 
   it('only works in element position', () => {
