@@ -24,6 +24,20 @@ describe('bober-control', () => {
     expect(card.shadowRoot!.querySelector('.name')!.textContent).toBe('Temp');
   });
 
+  it('formats a numeric state with the entity precision and locale', async () => {
+    const card = await mount(
+      { entity: 'sensor.t' },
+      hass(
+        { 'sensor.t': ent('21.46', { unit_of_measurement: '°C' }, 'sensor.t') },
+        {
+          locale: { language: 'it', number_format: 'language' },
+          entities: { 'sensor.t': { entity_id: 'sensor.t', display_precision: 1 } },
+        },
+      ),
+    );
+    expect(card.shadowRoot!.querySelector('.val')!.textContent).toBe('[ 21,5 °C ]');
+  });
+
   it('uses green for on and dim for off, uppercase state', async () => {
     const card = await mount({ entity: 'light.a' }, hass({ 'light.a': ent('on', {}, 'light.a') }));
     const val = card.shadowRoot!.querySelector('.val')!;

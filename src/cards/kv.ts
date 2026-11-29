@@ -2,7 +2,7 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { fireAction } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import { CLOCK_MS } from '../shared/clock';
-import { formatAgo, formatDateTime } from '../shared/format';
+import { formatAgo, formatDateTime, formatNumber } from '../shared/format';
 import { registerCard } from '../shared/register';
 import type { ColorClass, HassEntity } from '../shared/types';
 import { computeLabel, firstEntity, textField } from '../shared/editor';
@@ -27,11 +27,15 @@ export interface BoberKvConfig {
   rows: KvRow[];
 }
 
-/** Formats one key/value row: display text, unit and colour class. */
+/**
+ * Formats one key/value row: display text, unit and colour class. Numbers on the
+ * scale/decimals path use the locale of `hass` (see `formatNumber`).
+ */
 export function formatKvRow(
   row: KvRow,
   s: HassEntity | undefined,
   now: number,
+  hass?: HomeAssistant,
 ): { text: string; unit: string; cls: ColorClass } {
   const v: unknown = row.attribute ? s?.attributes?.[row.attribute] : s?.state;
   const missing = !!row.attribute && (v === undefined || v === null || v === '');
@@ -42,7 +46,7 @@ export function formatKvRow(
   else if (row.format === 'date') text = formatDateTime(raw);
   else if (row.scale !== undefined || row.decimals !== undefined) {
     const n = parseFloat(raw);
-    text = Number.isNaN(n) ? raw : (n * (row.scale ?? 1)).toFixed(row.decimals ?? 0);
+    text = Number.isNaN(n) ? raw : formatNumber(hass, n * (row.scale ?? 1), row.decimals ?? 0);
   } else if (row.format !== 'raw') text = raw.replace(/_/g, ' ').toUpperCase();
   else text = raw;
   const cls: ColorClass = row.good?.includes(raw)
@@ -142,7 +146,7 @@ export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
   }
 
   private renderRow(row: KvRow, now: number): TemplateResult {
-    const { text, unit, cls } = formatKvRow(row, this.hass?.states[row.entity], now);
+    const { text, unit, cls } = formatKvRow(row, this.hass?.states[row.entity], now, this.hass);
     return html`<div
       class="row kv-row ${cls === 'r' ? 'bad' : ''}"
       data-bober-own-action

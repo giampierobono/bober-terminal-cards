@@ -1,6 +1,6 @@
 import { css, html, type TemplateResult } from 'lit';
 import { BoberBaseCard } from '../shared/base-card';
-import { stateClass } from '../shared/format';
+import { formatEntityNumber, stateClass } from '../shared/format';
 import { registerCard } from '../shared/register';
 import type { ActionConfig } from '../shared/types';
 import {
@@ -104,7 +104,7 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
     const s = this.stateObj();
     const name = c.name ?? (s?.attributes.friendly_name as string | undefined) ?? c.entity;
     const unit = s?.attributes.unit_of_measurement as string | undefined;
-    const text = (s?.state ?? 'unavailable').toUpperCase();
+    const text = (s ? formatEntityNumber(this.hass, s) : 'unavailable').toUpperCase();
     const cls = stateClass(s?.state);
     return html`${
         c.icon ? html`<ha-icon class=${cls} .icon=${c.icon}></ha-icon>` : html`<span></span>`

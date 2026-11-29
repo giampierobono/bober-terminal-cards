@@ -1,6 +1,12 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { BoberBaseCard } from '../shared/base-card';
-import { isUnavailable, joinValueUnit, levelClass, levelTag } from '../shared/format';
+import {
+  formatEntityNumber,
+  isUnavailable,
+  joinValueUnit,
+  levelClass,
+  levelTag,
+} from '../shared/format';
 import { registerCard } from '../shared/register';
 import type { ActionConfig, HassEntity, Level } from '../shared/types';
 import {
@@ -152,13 +158,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
     if (c.value !== undefined) return c.value;
     if (!s || isUnavailable(s.state)) return '--';
     const unit = c.unit ?? (s.attributes.unit_of_measurement as string | undefined) ?? '';
-    const n = Number(s.state);
-    const numeric = s.state.trim() !== '' && Number.isFinite(n);
-    const digits = Number(c.decimals);
-    const value =
-      c.decimals !== undefined && c.decimals !== null && !Number.isNaN(digits) && numeric
-        ? n.toFixed(Math.min(20, Math.max(0, Math.trunc(digits))))
-        : s.state;
+    const value = formatEntityNumber(this.hass, s, c.decimals);
     return joinValueUnit(value, unit);
   }
 

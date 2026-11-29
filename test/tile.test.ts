@@ -72,11 +72,30 @@ describe('bober-tile', () => {
   it.each([
     [-1, '67'],
     [1.5, '67.3'],
-    [200, '67.34000000000000341061'],
+    [200, '67.34000000000000000000'],
     [NaN, '67.34'],
   ])('clamps decimals %s without throwing', async (decimals, text) => {
     const card = await mount({ entity: 'sensor.x', decimals }, hass({ 'sensor.x': ent('67.34') }));
     expect(card.shadowRoot!.querySelector('.value')!.textContent).toBe(text);
+  });
+
+  it('formats with the locale and the entity precision', async () => {
+    const card = await mount(
+      { entity: 'sensor.x', decimals: 1 },
+      hass(
+        { 'sensor.x': ent('3.25', { unit_of_measurement: 'kW' }) },
+        { locale: { language: 'it', number_format: 'language' } },
+      ),
+    );
+    expect(card.shadowRoot!.querySelector('.value')!.textContent).toBe('3,3 kW');
+    const reg = await mount(
+      { entity: 'sensor.x' },
+      hass(
+        { 'sensor.x': ent('3.25', { unit_of_measurement: 'kW' }) },
+        { entities: { 'sensor.x': { entity_id: 'sensor.x', display_precision: 0 } } },
+      ),
+    );
+    expect(reg.shadowRoot!.querySelector('.value')!.textContent).toBe('3 kW');
   });
 
   it('bounds decimals in the editor schema', () => {

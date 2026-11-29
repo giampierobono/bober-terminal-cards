@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { ent, hass } from './helpers';
 import {
+  entityPrecision,
   formatAgo,
+  formatEntityNumber,
+  formatNumber,
+  numberLocale,
+  toFixedSafe,
   formatDateTime,
   isUnavailable,
   joinValueUnit,
@@ -62,5 +68,74 @@ describe('format helpers', () => {
       isUnavailable('unknown'),
     ]).toEqual([true, true, true]);
     expect(isUnavailable('on')).toBe(false);
+  });
+});
+
+describe('number formatting', () => {
+  const en = hass({}, { locale: { language: 'en', number_format: 'language' } });
+  const it_ = hass({}, { locale: { language: 'it', number_format: 'language' } });
+
+  it('toFixedSafe clamps, truncates and ignores invalid decimals', () => {
+    expect(toFixedSafe(67.34, 0)).toBe('67');
+    expect(toFixedSafe(67.34, -1)).toBe('67');
+    expect(toFixedSafe(67.34, 1.5)).toBe('67.3');
+    expect(toFixedSafe(67.34, 200)).toBe('67.34000000000000341061');
+    expect(toFixedSafe(67.34, NaN)).toBe('67.34');
+    expect(toFixedSafe(67.34, undefined)).toBe('67.34');
+    expect(toFixedSafe(67.34, 'x')).toBe('67.34');
+    expect(toFixedSafe(67.34, '1')).toBe('67.3');
+  });
+
+  it('formatNumber uses the locale and fixed decimals', () => {
+    expect(formatNumber(en, 12345.6, 2)).toBe('12,345.60');
+    expect(formatNumber(it_, 12345.6, 2)).toBe('12.345,60');
+    expect(formatNumber(it_, 3.25, 1)).toBe('3,3');
+    expect(formatNumber(undefined, 2.5, 0)).toBe('3');
+    expect(formatNumber(en, 67.34, -1)).toBe('67');
+    expect(formatNumber(en, 67.34, 200)).toBe('67.34000000000000000000');
+  });
+
+  it('formatNumber without decimals keeps the digits of the value', () => {
+    expect(formatNumber(it_, 1.2345)).toBe('1,2345');
+    expect(formatNumber(en, 12000)).toBe('12,000');
+  });
+
+  it('follows number_format like Home Assistant', () => {
+    const fmt = (number_format: string, language = 'en') =>
+      formatNumber(hass({}, { locale: { language, number_format } }), 12345.6, 1);
+    expect(fmt('none', 'it')).toBe('12345.6');
+    expect(fmt('decimal_comma')).toBe('12.345,6');
+    expect(fmt('comma_decimal', 'it')).toBe('12,345.6');
+    expect(fmt('space_comma')).toBe('12\u202f345,6');
+    expect(fmt('it')).toBe('12.345,6');
+    expect(fmt('not a locale!')).toBe('12,345.6');
+    expect(numberLocale(hass({}, { locale: { language: 'it', number_format: 'system' } }))).toEqual(
+      { locales: undefined, useGrouping: true },
+    );
+  });
+
+  it('entityPrecision reads the attribute, then the entity registry', () => {
+    expect(entityPrecision(en, ent('1', { display_precision: 2 }))).toBe(2);
+    const reg = hass(
+      {},
+      { entities: { 'sensor.x': { entity_id: 'sensor.x', display_precision: 1 } } },
+    );
+    expect(entityPrecision(reg, ent('1'))).toBe(1);
+    expect(entityPrecision(en, ent('1'))).toBeUndefined();
+  });
+
+  it('formatEntityNumber: decimals, then precision, then the raw state', () => {
+    const reg = hass(
+      {},
+      {
+        locale: { language: 'it', number_format: 'language' },
+        entities: { 'sensor.x': { entity_id: 'sensor.x', display_precision: 1 } },
+      },
+    );
+    expect(formatEntityNumber(reg, ent('21.46'), 0)).toBe('21');
+    expect(formatEntityNumber(reg, ent('21.46'))).toBe('21,5');
+    expect(formatEntityNumber(en, ent('21.46'))).toBe('21.46');
+    expect(formatEntityNumber(reg, ent('heating'), 1)).toBe('heating');
+    expect(formatEntityNumber(en, ent('21.46'), NaN)).toBe('21.46');
   });
 });

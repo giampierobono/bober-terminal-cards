@@ -1,4 +1,4 @@
-import type { ColorClass, Level } from './types';
+import type { ColorClass, HassEntity, HomeAssistant, Level } from './types';
 
 const LEVEL_CLASS: Record<Level, ColorClass> = { ok: 'g', warn: 'a', bad: 'r', off: 'd' };
 const LEVEL_TAG: Record<Level, string> = { ok: 'OK', warn: 'WARN', bad: 'FAIL', off: 'N/A' };
@@ -47,4 +47,138 @@ export function formatDateTime(raw: string): string {
 export function joinValueUnit(value: string, unit: string): string {
   if (!unit) return value;
   return /^[%°]/.test(unit) ? `${value}${unit}` : `${value} ${unit}`;
+}
+
+/* ── Numbers ─────────────────────────────────────────────────────────────
+   Decimals from YAML or the editor can be anything (-1, 200, "2", null), and
+   Number#toFixed throws a RangeError outside 0..100. Everything below clamps
+   them to 0..20 (truncated); a value that is not a finite number means "no
+   decimals given". */
+
+/** Clamps a decimals setting to an integer in 0..20; `null` when it is not a finite number. */
+export function clampDecimals(decimals: unknown): number | null {
+  const d =
+    typeof decimals === 'number'
+      ? decimals
+      : typeof decimals === 'string' && decimals.trim() !== ''
+        ? Number(decimals)
+        : NaN;
+  if (!Number.isFinite(d)) return null;
+  return Math.min(20, Math.max(0, Math.trunc(d)));
+}
+
+/** `n.toFixed(decimals)` that never throws: decimals are clamped, invalid ones give `String(n)`. */
+export function toFixedSafe(n: number, decimals: unknown): string {
+  const d = clampDecimals(decimals);
+  return d === null ? String(n) : n.toFixed(d);
+}
+
+/** Locales by Home Assistant `number_format`, as in the HA frontend's `numberFormatToLocale`. */
+const NUMBER_FORMAT_LOCALES: Record<string, string[]> = {
+  comma_decimal: ['en-US', 'en'],
+  decimal_comma: ['de', 'es', 'it'],
+  space_comma: ['fr', 'sv', 'cs'],
+  quote_decimal: ['de-CH'],
+};
+
+/**
+ * Locale and grouping for numbers, following the user's profile like HA does:
+ *
+ * - `language` (default): the UI language (`hass.locale.language`, else `en`).
+ * - `system`: the browser's own locale (`undefined`).
+ * - `none`: `en-US` without grouping (`12345.6`).
+ * - `comma_decimal` / `decimal_comma` / `space_comma` / `quote_decimal`: HA's fixed locales.
+ * - any other value is tried as a BCP 47 tag (e.g. `it`), falling back to the language.
+ */
+export function numberLocale(hass: HomeAssistant | undefined): {
+  locales: string | string[] | undefined;
+  useGrouping: boolean;
+} {
+  const language = hass?.locale?.language || 'en';
+  const fmt = hass?.locale?.number_format;
+  if (!fmt || fmt === 'language') return { locales: language, useGrouping: true };
+  if (fmt === 'system') return { locales: undefined, useGrouping: true };
+  if (fmt === 'none') return { locales: 'en-US', useGrouping: false };
+  if (NUMBER_FORMAT_LOCALES[fmt]) return { locales: NUMBER_FORMAT_LOCALES[fmt], useGrouping: true };
+  try {
+    return { locales: Intl.getCanonicalLocales(fmt), useGrouping: true };
+  } catch {
+    return { locales: language, useGrouping: true };
+  }
+}
+
+/** Fraction digits of a number's shortest string form (`1.25` → 2), at most 20. */
+function ownDecimals(n: number): number {
+  const s = String(Math.abs(n));
+  if (s.includes('e')) return 20;
+  const dot = s.indexOf('.');
+  return dot < 0 ? 0 : Math.min(20, s.length - dot - 1);
+}
+
+const formatters = new Map<string, Intl.NumberFormat>();
+
+/**
+ * Formats a number for the user's locale (see {@link numberLocale}) with exactly
+ * `decimals` fraction digits (clamped to 0..20). Without valid decimals it keeps
+ * the value's own digits. Formatters are cached, so this is cheap to call on
+ * every render.
+ */
+export function formatNumber(
+  hass: HomeAssistant | undefined,
+  value: number,
+  decimals?: number,
+): string {
+  const d = clampDecimals(decimals) ?? ownDecimals(value);
+  const { locales, useGrouping } = numberLocale(hass);
+  const key = `${String(locales)}|${useGrouping}|${d}`;
+  let f = formatters.get(key);
+  if (!f) {
+    try {
+      f = new Intl.NumberFormat(locales, {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d,
+        useGrouping,
+      });
+    } catch {
+      return value.toFixed(d);
+    }
+    formatters.set(key, f);
+  }
+  return f.format(value);
+}
+
+/**
+ * The entity's display precision: the `display_precision` attribute, else the
+ * entity registry's (`hass.entities[id].display_precision`, set in the entity's
+ * settings dialog), else `undefined`.
+ */
+export function entityPrecision(
+  hass: HomeAssistant | undefined,
+  stateObj: HassEntity,
+): number | undefined {
+  const attr: unknown = stateObj.attributes?.display_precision;
+  if (clampDecimals(attr) !== null) return attr as number;
+  const reg = hass?.entities?.[stateObj.entity_id]?.display_precision;
+  return clampDecimals(reg) !== null ? reg : undefined;
+}
+
+/** Whether a state string is a plain finite number (`"21.5"`, not `""` or `"on"`). */
+export function isNumericState(state: string): boolean {
+  return state.trim() !== '' && Number.isFinite(Number(state));
+}
+
+/**
+ * A numeric state formatted for display: with explicit `decimals` when they are
+ * valid, else with the entity's precision, else the raw state string unchanged.
+ * Non-numeric states are always returned unchanged.
+ */
+export function formatEntityNumber(
+  hass: HomeAssistant | undefined,
+  stateObj: HassEntity,
+  decimals?: number,
+): string {
+  const state = stateObj.state;
+  if (!isNumericState(state)) return state;
+  const d = clampDecimals(decimals) ?? entityPrecision(hass, stateObj);
+  return d === undefined ? state : formatNumber(hass, Number(state), d);
 }

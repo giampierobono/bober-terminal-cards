@@ -29,6 +29,17 @@ describe('formatKvRow', () => {
     });
     expect(formatKvRow({ entity: 's.a', label: 'L', bad: ['off'] }, st('off'), NOW).cls).toBe('r');
   });
+  it('formats numbers with the locale and never throws on odd decimals', () => {
+    const it_ = hass({}, { locale: { language: 'it', number_format: 'language' } });
+    expect(
+      formatKvRow({ entity: 's.a', label: 'L', scale: 0.001, decimals: 1 }, st('2500'), NOW, it_)
+        .text,
+    ).toBe('2,5');
+    expect(formatKvRow({ entity: 's.a', label: 'L', decimals: -1 }, st('2.5'), NOW).text).toBe('3');
+    expect(formatKvRow({ entity: 's.a', label: 'L', decimals: 200 }, st('2'), NOW).text).toBe(
+      '2.00000000000000000000',
+    );
+  });
   it('handles decimal epoch dates and missing attribute with ago', () => {
     expect(
       formatKvRow({ entity: 's.a', label: 'L', format: 'date' }, st('1700000000.5'), NOW).text,
