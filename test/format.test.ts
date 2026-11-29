@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   entityPrecision,
   formatAgo,
+  formatAgoShort,
   formatDateTime,
   formatEntityNumber,
+  formatMinutes,
   formatNumber,
+  formatRate,
   isUnavailable,
   joinValueUnit,
   levelClass,
@@ -147,5 +150,32 @@ describe('number formatting', () => {
     expect(formatEntityNumber(en, ent('21.46'))).toBe('21.46');
     expect(formatEntityNumber(reg, ent('heating'), 1)).toBe('heating');
     expect(formatEntityNumber(en, ent('21.46'), NaN)).toBe('21.46');
+  });
+});
+
+describe('panel value formats', () => {
+  it('formatRate scales bytes per second by 1024', () => {
+    expect(formatRate(null)).toBe('--');
+    expect(formatRate(0)).toBe('0 B/s');
+    expect(formatRate(1536)).toBe('1.5 KB/s');
+    expect(formatRate(1048576)).toBe('1.0 MB/s');
+    expect(formatRate(5e12)).toBe('4656.6 GB/s');
+  });
+
+  it('formatMinutes shows minutes, or H:MM from an hour up', () => {
+    expect(formatMinutes(null)).toBe('--');
+    expect(formatMinutes(45)).toBe('45');
+    expect(formatMinutes(125)).toBe('2:05');
+    expect(formatMinutes(60)).toBe('1:00');
+  });
+
+  it('formatAgoShort uses the lower-case gallery wording', () => {
+    const MIN = 60000;
+    const at = (ms: number) => new Date(NOW - ms).toISOString();
+    expect(formatAgoShort(at(5 * MIN), NOW)).toBe('5m ago');
+    expect(formatAgoShort(at(120 * MIN), NOW)).toBe('2h ago');
+    expect(formatAgoShort(at(2 * 1440 * MIN), NOW)).toBe('2d ago');
+    expect(formatAgoShort('garbage', NOW)).toBe('no data');
+    expect(formatAgoShort(undefined, NOW)).toBe('no data');
   });
 });

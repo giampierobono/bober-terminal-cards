@@ -5,6 +5,7 @@ import { BoberBaseCard } from '../shared/base-card';
 import { CLOCK_MS } from '../shared/clock';
 import { computeLabel, firstEntity, type HaConfigForm, textField } from '../shared/editor';
 import { formatAgo, formatDateTime, formatNumber, toStateList, valueText } from '../shared/format';
+import { renderTitle } from '../shared/panel';
 import { registerCard } from '../shared/register';
 import type { ColorClass, HassEntity, HomeAssistant } from '../shared/types';
 
@@ -168,11 +169,8 @@ export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
   protected renderBody(): TemplateResult {
     const c = this.config;
     const now = Date.now();
-    return html`<div class="title">
-        <span><b>&gt; ${c.title ?? 'STATUS'}</b></span
-        ><span>${c.source ?? ''}</span>
-      </div>
-      ${c.rows.map((r) => this.renderRow(r, now))}`;
+    return html`${renderTitle(c.title ?? 'STATUS', c.source)}
+    ${c.rows.map((r) => this.renderRow(r, now))}`;
   }
 }
 

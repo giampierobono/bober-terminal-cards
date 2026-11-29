@@ -124,14 +124,24 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
   `tickMs()` (shared clock, e.g. `CLOCK_MS` for relative times), `fillsCell()`
   (default true: the card fills its sections/layout-card cell), `getCardSize()`
   and `getGridOptions()`.
-- `src/shared/actions.ts`: tap/hold on `ha-card`. Inner clickable elements must
-  carry `data-bober-own-action`, otherwise the captured pointer's click also
-  fires the card's tap.
+- `src/shared/actions.ts`: tap/hold on `ha-card` (`ActionController`; the press
+  rules live in `PressTracker`). Inner clickable elements must carry
+  `data-bober-own-action`, otherwise the captured pointer's click also fires
+  the card's tap.
+- `src/shared/press.ts`: `press({ tap, hold })`, the element directive for inner
+  buttons (`<button ${press({ tap })}>`): the same press rules, sets
+  `data-bober-own-action`, never fires on a disabled element.
+- `src/shared/services.ts`: `callService(hass, domain, service, data)` for every
+  service call (no-op without `hass`, logs rejections).
+- `src/shared/panel.ts`: `renderTitle(title, source)` (the `> TITLE` header),
+  `renderRing({ pct, color, big, sub })` and `LEVEL_COLOR` for SVG colours.
 - `src/shared/styles.ts`: `boberStyles` (in `BoberBaseCard.styles`), plus
-  `iconStyles` and `nameStyles`; `src/shared/icon.ts`: `renderIcon(icon, sizePx)`.
+  `iconStyles`, `nameStyles` and `panelStyles` (`.btn`, `.seg`, `.scale`,
+  `.bars`, `.panel`); `src/shared/icon.ts`: `renderIcon(icon, sizePx)`.
   Only use the theme variables `--bober-green|cyan|amber|red|dim|text|bright|font`
   (checked by `test/theme-vars.test.ts`).
 - `src/shared/format.ts`: state colours, relative times and dates,
-  `formatEntityNumber` / `formatNumber` for numbers in the user's locale, and
+  `formatEntityNumber` / `formatNumber` for numbers in the user's locale,
+  `formatRate` / `formatMinutes` / `formatAgoShort` for panel values, and
   `toStateList` for state lists from YAML.
 - `src/shared/editor.ts`: `getConfigForm(): HaConfigForm` field helpers.

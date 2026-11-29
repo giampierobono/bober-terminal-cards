@@ -210,44 +210,11 @@ export const boberStyles = css`
     background: rgba(255, 59, 92, 0.08);
   }
 
-  .btn {
-    font: inherit;
-    color: var(--bober-green, #00ff9c);
-    background: rgba(0, 255, 156, 0.06);
-    border: 1px solid rgba(0, 255, 156, 0.3);
-    border-radius: 4px;
-    padding: 8px 0;
-    cursor: pointer;
-  }
-  .btn:active {
-    background: rgba(0, 255, 156, 0.25);
-  }
   .hold {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
     touch-action: manipulation;
-  }
-  .btn.on {
-    color: #020504;
-    background: var(--bober-green, #00ff9c);
-    border-color: var(--bober-green, #00ff9c);
-    box-shadow: 0 0 10px rgba(0, 255, 156, 0.55);
-    font-weight: 700;
-  }
-  .btn.pwr {
-    color: var(--bober-red, #ff3b5c);
-    border-color: rgba(255, 59, 92, 0.45);
-    background: rgba(255, 59, 92, 0.06);
-  }
-  .btn.pwr.on {
-    color: #020504;
-    background: var(--bober-green, #00ff9c);
-    border-color: var(--bober-green, #00ff9c);
-  }
-  .btn:disabled {
-    opacity: 0.35;
-    cursor: default;
   }
 `;
 
@@ -271,5 +238,144 @@ export const nameStyles = css`
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--bober-bright, #e6fff3);
+  }
+`;
+
+/**
+ * Building blocks of the control panels (fan, setpoint, timer, vacuum, select,
+ * switchboard, covers), ported from the source's `hk-*` rules:
+ *
+ * - `.btn` with `.on` (selected), `.pwr` (power; red until `.on`) and `[disabled]`.
+ * - `.seg`: a wrapping grid of buttons, each at least `--bober-seg-min` (52px) wide.
+ * - `.scale`: a 0–100% track with `.fill`, a target `.band`, a `.mark` and its
+ *   `.tgt` label above, all positioned with inline `left`/`width`.
+ * - `.bars > i`: a row of level bars, lit with `.on`.
+ * - `.panel`: a visual (ring, rotor, radar) beside its details; stacked under 520px.
+ */
+export const panelStyles = css`
+  .btn {
+    font: inherit;
+    color: var(--bober-green, #00ff9c);
+    background: rgba(0, 255, 156, 0.06);
+    border: 1px solid rgba(0, 255, 156, 0.3);
+    border-radius: 4px;
+    padding: 8px 0;
+    cursor: pointer;
+  }
+  .btn:active {
+    background: rgba(0, 255, 156, 0.25);
+  }
+  .btn.on {
+    color: #020504;
+    background: var(--bober-green, #00ff9c);
+    border-color: var(--bober-green, #00ff9c);
+    box-shadow: 0 0 10px rgba(0, 255, 156, 0.55);
+    font-weight: 700;
+  }
+  .btn.pwr {
+    color: var(--bober-red, #ff3b5c);
+    border-color: rgba(255, 59, 92, 0.45);
+    background: rgba(255, 59, 92, 0.06);
+  }
+  .btn.pwr.on {
+    color: #020504;
+    background: var(--bober-green, #00ff9c);
+    border-color: var(--bober-green, #00ff9c);
+  }
+  .btn[disabled] {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bober-seg-min, 52px)), 1fr));
+    gap: 6px;
+  }
+  .seg .btn {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 9px 4px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .scale {
+    position: relative;
+    height: 14px;
+    margin: 18px 0 6px;
+    border: 1px solid rgba(0, 255, 156, 0.25);
+    border-radius: 2px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(0, 255, 156, 0.12) 0 1px,
+      transparent 1px 10%
+    );
+  }
+  .scale .band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(0, 229, 255, 0.18);
+    border-left: 1px dashed var(--bober-cyan, #00e5ff);
+    border-right: 1px dashed var(--bober-cyan, #00e5ff);
+  }
+  .scale .fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    opacity: 0.35;
+  }
+  .scale .mark {
+    position: absolute;
+    top: -9px;
+    bottom: -4px;
+    width: 2px;
+    margin-left: -1px;
+  }
+  .scale .tgt {
+    position: absolute;
+    top: -16px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .bars {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .bars i {
+    flex: 1 1 0;
+    height: 8px;
+    max-width: 34px;
+    border: 1px solid rgba(0, 255, 156, 0.35);
+    border-radius: 1px;
+  }
+  .bars i.on {
+    background: var(--bober-green, #00ff9c);
+    box-shadow: 0 0 6px rgba(0, 255, 156, 0.6);
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(96px, 168px) minmax(0, 1fr);
+    gap: 12px 16px;
+    align-items: center;
+  }
+  /* Phones: the visual on top (at its desktop width at most), details below. */
+  @media (max-width: 520px) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .panel > :first-child {
+      justify-self: center;
+      width: min(100%, 168px);
+    }
   }
 `;

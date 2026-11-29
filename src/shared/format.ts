@@ -57,6 +57,18 @@ export function formatAgo(t: string | null | undefined, now: number): string {
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
+/**
+ * Short relative time in the gallery's lower-case wording: `5m ago`, `2h ago`,
+ * `2d ago`. A missing or unparseable timestamp is `no data`.
+ */
+export function formatAgoShort(t: string | undefined, now: number): string {
+  const m = (now - Date.parse(t ?? '')) / 60000;
+  if (Number.isNaN(m)) return 'no data';
+  if (m < 60) return `${Math.round(m)}m ago`;
+  if (m < 1440) return `${Math.round(m / 60)}h ago`;
+  return `${Math.round(m / 1440)}d ago`;
+}
+
 /** `YYYY-MM-DD HH:MM` in local time. All-digit input is epoch seconds. */
 export function formatDateTime(raw: string): string {
   const ms = /^\d+(\.\d+)?$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw);
@@ -204,4 +216,33 @@ export function formatEntityNumber(
   if (!isNumericState(state)) return state;
   const d = clampDecimals(decimals) ?? entityPrecision(hass, stateObj);
   return d === undefined ? state : formatNumber(hass, Number(state), d);
+}
+
+const RATE_UNITS = ['B/s', 'KB/s', 'MB/s', 'GB/s'] as const;
+
+/**
+ * A transfer rate in bytes per second, scaled by 1024 up to GB/s: `0 B/s`,
+ * `1.5 KB/s`, `1.0 MB/s` (one decimal from KB/s up). `null` (or a non-finite
+ * value) is `--`.
+ */
+export function formatRate(bytesPerSecond: number | null): string {
+  if (bytesPerSecond === null || !Number.isFinite(bytesPerSecond)) return '--';
+  let value = bytesPerSecond;
+  let unit = 0;
+  while (value >= 1024 && unit < RATE_UNITS.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return `${value.toFixed(unit ? 1 : 0)} ${RATE_UNITS[unit]}`;
+}
+
+/**
+ * A duration in minutes, rounded: `45` below an hour, `H:MM` from an hour up
+ * (`125` is `2:05`). `null` (or a non-finite value) is `--`.
+ */
+export function formatMinutes(m: number | null): string {
+  if (m === null || !Number.isFinite(m)) return '--';
+  const total = Math.round(m);
+  if (total < 60) return String(total);
+  return `${Math.floor(total / 60)}:${pad(total % 60)}`;
 }

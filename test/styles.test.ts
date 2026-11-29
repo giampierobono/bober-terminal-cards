@@ -27,7 +27,7 @@ describe('boberStyles', () => {
     for (const k of ['blink', 'alarm', 'spin', 'float', 'pulse']) {
       expect(css).toContain(`@keyframes bober-${k}`);
     }
-    for (const c of ['.title', '.row.head', '.btn.pwr.on', '.hold', '.spin', '.ell']) {
+    for (const c of ['.title', '.row.head', '.hold', '.spin', '.ell']) {
       expect(css).toContain(c);
     }
     expect(css).not.toContain('hk-');
