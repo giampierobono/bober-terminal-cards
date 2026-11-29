@@ -31,7 +31,10 @@ export function fireAction(node: HTMLElement, config: ActionsConfig, action: Act
  * - The target comes from `getTarget()` and is (re-)bound after every host update.
  * - A press held for 500 ms fires `hold` immediately; releasing earlier fires `tap`.
  * - Moving more than 10 px (Euclidean distance) or `pointercancel` cancels the press.
- * - After a hold, the following `click` and any `contextmenu` are suppressed.
+ * - During a press and after a hold, `contextmenu` is suppressed; after a hold the
+ *   following `click` is suppressed too.
+ * - The pointer is captured on press (when supported) so a mouse dragged off the
+ *   target still delivers move/up; losing capture cancels the press.
  * - Events whose path (inside the target) contains an element with
  *   `data-bober-own-action` are ignored.
  * - Enter/Space on the target itself fires `tap`.
@@ -46,6 +49,7 @@ export class ActionController implements ReactiveController {
   private suppress = false;
   private startX = 0;
   private startY = 0;
+  private captured: number | null = null;
 
   constructor(
     private readonly host: ReactiveControllerHost & HTMLElement,
@@ -91,6 +95,7 @@ export class ActionController implements ReactiveController {
       prev.removeEventListener('pointermove', this.onMove);
       prev.removeEventListener('pointerup', this.onUp);
       prev.removeEventListener('pointercancel', this.onCancel);
+      prev.removeEventListener('lostpointercapture', this.onCancel);
       prev.removeEventListener('click', this.onClick, true);
       prev.removeEventListener('contextmenu', this.onContextMenu, true);
       prev.removeEventListener('keydown', this.onKeyDown);
@@ -101,6 +106,7 @@ export class ActionController implements ReactiveController {
       next.addEventListener('pointermove', this.onMove);
       next.addEventListener('pointerup', this.onUp);
       next.addEventListener('pointercancel', this.onCancel);
+      next.addEventListener('lostpointercapture', this.onCancel);
       next.addEventListener('click', this.onClick, true);
       next.addEventListener('contextmenu', this.onContextMenu, true);
       next.addEventListener('keydown', this.onKeyDown);
@@ -119,6 +125,25 @@ export class ActionController implements ReactiveController {
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
     this.pressed = false;
+    const id = this.captured;
+    this.captured = null;
+    if (id !== null) {
+      try {
+        this.target?.releasePointerCapture?.(id);
+      } catch {
+        // The pointer may already be gone; nothing to release.
+      }
+    }
+  }
+
+  /** Keeps move/up events on the target when a mouse is dragged off it. */
+  private capture(ev: PointerEvent): void {
+    try {
+      this.target?.setPointerCapture?.(ev.pointerId);
+      this.captured = ev.pointerId;
+    } catch {
+      // Not supported (e.g. synthetic events or test DOMs); fall back to plain listeners.
+    }
   }
 
   private readonly onDown = (ev: PointerEvent): void => {
@@ -129,6 +154,7 @@ export class ActionController implements ReactiveController {
     this.pressed = true;
     this.startX = ev.clientX;
     this.startY = ev.clientY;
+    this.capture(ev);
     this.timer = setTimeout(() => {
       this.timer = null;
       this.held = true;
@@ -165,7 +191,8 @@ export class ActionController implements ReactiveController {
   };
 
   private readonly onContextMenu = (ev: MouseEvent): void => {
-    if (!this.held) return;
+    // Touch browsers fire contextmenu (~400 ms) before the hold timer; block it during a press too.
+    if (!this.held && !this.pressed) return;
     ev.preventDefault();
     ev.stopPropagation();
   };

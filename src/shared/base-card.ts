@@ -69,7 +69,10 @@ export abstract class BoberBaseCard<
   }
 
   protected render(): TemplateResult {
-    return html`<ha-card class="bober-card ${this.cardClass()}">${this.renderBody()}</ha-card>`;
+    const hold = this.hasActions() ? 'hold' : '';
+    return html`<ha-card class="bober-card ${hold} ${this.cardClass()}"
+      >${this.renderBody()}</ha-card
+    >`;
   }
 
   /** Card-specific default actions; the config's own tap/hold actions override them. */

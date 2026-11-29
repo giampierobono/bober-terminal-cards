@@ -170,3 +170,60 @@ it('re-attaches after reconnecting', async () => {
   vi.useRealTimers();
   h.remove();
 });
+
+describe('ActionController touch hardening', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = '';
+  });
+
+  it('prevents contextmenu during an active press and still holds at 500 ms', async () => {
+    const h = await mountHost();
+    pointer(target(h), 'pointerdown');
+    vi.advanceTimersByTime(400);
+    const ctx = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, composed: true });
+    target(h).dispatchEvent(ctx);
+    expect(ctx.defaultPrevented).toBe(true);
+    vi.advanceTimersByTime(100);
+    pointer(target(h), 'pointerup');
+    expect(h.calls).toEqual(['hold']);
+  });
+
+  it('does not prevent contextmenu without a press', async () => {
+    const h = await mountHost();
+    const ctx = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, composed: true });
+    target(h).dispatchEvent(ctx);
+    expect(ctx.defaultPrevented).toBe(false);
+  });
+
+  it('captures the pointer on press and releases it on up and cancel', async () => {
+    const h = await mountHost();
+    const t = target(h);
+    const capture = vi.fn();
+    const release = vi.fn();
+    Object.assign(t, { setPointerCapture: capture, releasePointerCapture: release });
+    t.dispatchEvent(
+      new PointerEvent('pointerdown', { pointerId: 7, bubbles: true, composed: true }),
+    );
+    expect(capture).toHaveBeenCalledWith(7);
+    pointer(t, 'pointerup');
+    expect(release).toHaveBeenCalledWith(7);
+    t.dispatchEvent(
+      new PointerEvent('pointerdown', { pointerId: 8, bubbles: true, composed: true }),
+    );
+    pointer(t, 'pointercancel');
+    expect(release).toHaveBeenCalledWith(8);
+    expect(h.calls).toEqual(['tap']);
+  });
+
+  it('cancels the press when pointer capture is lost', async () => {
+    const h = await mountHost();
+    pointer(target(h), 'pointerdown');
+    target(h).dispatchEvent(
+      new PointerEvent('lostpointercapture', { bubbles: true, composed: true }),
+    );
+    vi.advanceTimersByTime(600);
+    expect(h.calls).toEqual([]);
+  });
+});

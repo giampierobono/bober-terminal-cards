@@ -201,6 +201,13 @@ describe('BoberBaseCard', () => {
     expect(events).toHaveLength(0);
     expect(haCard(card).hasAttribute('tabindex')).toBe(false);
     expect(haCard(card).hasAttribute('role')).toBe(false);
+    expect(haCard(card).classList.contains('hold')).toBe(false);
+  });
+
+  it('adds the hold class when the card has an action', async () => {
+    const card = await mount({ type: 'custom:test', entity: 'light.a' }, hass({ 'light.a': on }));
+    expect(haCard(card).classList.contains('hold')).toBe(true);
+    expect(haCard(card).classList.contains('bober-card')).toBe(true);
   });
 
   it('makes the card focusable when it has an action', async () => {
