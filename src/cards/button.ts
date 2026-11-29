@@ -85,28 +85,34 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
         text-transform: uppercase;
         color: var(--bober-bright, #e6fff3);
       }
-      /* wall_button_small: the two auto rows share the free height equally and
-         the icon adds no height of its own, so the icon sits in the upper part
-         and the name below the middle. min-height keeps the icon visible
-         where the cell has no fixed height. */
+      /* wall_button_small: the original's two auto rows share the free height
+         equally while the icon adds no height, so the icon row gets half the
+         free space and the name is centred in the rest. The same split as
+         fr rows: icon 2fr, 6px gap, 1fr, name, 1fr. In a fixed-height cell
+         the rows can shrink to 0 and the glyph shrinks with its row (it is
+         sized from the row height, at most 30px); with no fixed height the
+         icon's 30px intrinsic height sizes the rows, so it stays visible. */
       ha-card.small {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto auto;
-        row-gap: 6px;
+        grid-template-rows: minmax(0, 2fr) 6px minmax(0, 1fr) auto minmax(0, 1fr);
         justify-items: center;
-        min-height: 102px;
+      }
+      ha-card.small > :first-child {
+        grid-row: 1;
       }
       ha-card.small ha-icon {
-        --mdc-icon-size: 30px;
+        --mdc-icon-size: min(30px, 100%);
         display: flex;
         align-items: center;
         justify-content: center;
         align-self: stretch;
         contain: size;
+        contain-intrinsic-size: 30px 30px;
         width: 30px;
         height: auto;
       }
       ha-card.small .name {
+        grid-row: 4;
         justify-self: center;
         font-size: 15px;
         white-space: normal;

@@ -19,9 +19,12 @@ export const entityField = (name = 'entity'): HaFormSchema => ({
 });
 export const textField = (name: string): HaFormSchema => ({ name, selector: { text: {} } });
 export const iconField = (name = 'icon'): HaFormSchema => ({ name, selector: { icon: {} } });
-export const numberField = (name: string): HaFormSchema => ({
+export const numberField = (
+  name: string,
+  bounds: { min?: number; max?: number; step?: number } = {},
+): HaFormSchema => ({
   name,
-  selector: { number: { mode: 'box' } },
+  selector: { number: { mode: 'box', ...bounds } },
 });
 export const boolField = (name: string): HaFormSchema => ({ name, selector: { boolean: {} } });
 export const selectField = (name: string, options: string[]): HaFormSchema => ({

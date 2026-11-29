@@ -65,7 +65,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
         textField('label'),
         textField('sub'),
         textField('unit'),
-        numberField('decimals'),
+        numberField('decimals', { min: 0, max: 6, step: 1 }),
         numberField('warn'),
         numberField('bad'),
         boolField('invert'),
@@ -154,7 +154,11 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
     const unit = c.unit ?? (s.attributes.unit_of_measurement as string | undefined) ?? '';
     const n = Number(s.state);
     const numeric = s.state.trim() !== '' && Number.isFinite(n);
-    const value = c.decimals !== undefined && numeric ? n.toFixed(c.decimals) : s.state;
+    const digits = Number(c.decimals);
+    const value =
+      c.decimals !== undefined && c.decimals !== null && !Number.isNaN(digits) && numeric
+        ? n.toFixed(Math.min(20, Math.max(0, Math.trunc(digits))))
+        : s.state;
     return joinValueUnit(value, unit);
   }
 

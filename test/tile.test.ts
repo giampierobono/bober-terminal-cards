@@ -69,6 +69,21 @@ describe('bober-tile', () => {
     expect(card.shadowRoot!.querySelector('.value')!.textContent).toBe('heating');
   });
 
+  it.each([
+    [-1, '67'],
+    [1.5, '67.3'],
+    [200, '67.34000000000000341061'],
+    [NaN, '67.34'],
+  ])('clamps decimals %s without throwing', async (decimals, text) => {
+    const card = await mount({ entity: 'sensor.x', decimals }, hass({ 'sensor.x': ent('67.34') }));
+    expect(card.shadowRoot!.querySelector('.value')!.textContent).toBe(text);
+  });
+
+  it('bounds decimals in the editor schema', () => {
+    const field = BoberTileCard.getConfigForm().schema.find((f) => f.name === 'decimals');
+    expect(field!.selector).toEqual({ number: { mode: 'box', min: 0, max: 6, step: 1 } });
+  });
+
   it('keeps the same icon element when only the value changes', async () => {
     const card = await mount(
       { entity: 'sensor.x', icon: 'mdi:fan', icon_anim: 'spin' },
