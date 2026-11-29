@@ -12,8 +12,8 @@ export interface GaugeItem {
   label?: string;
   max?: number;
   unit?: string;
-  warn?: number;
-  bad?: number;
+  warn?: number | null;
+  bad?: number | null;
   invert?: boolean;
 }
 
@@ -38,8 +38,9 @@ export interface BoberGaugesConfig {
 /** Level of a gauge value: `off` without a value, else `bad`/`warn` at or past the thresholds. */
 export function gaugeLevel(val: number | null, it: GaugeItem): Level {
   if (val === null) return 'off';
-  const hit = (t: number | undefined): boolean =>
-    t !== undefined && (it.invert ? val <= t : val >= t);
+  // A blank YAML value (`warn:`) is null: no threshold.
+  const hit = (t: number | null | undefined): boolean =>
+    t != null && (it.invert ? val <= t : val >= t);
   if (hit(it.bad)) return 'bad';
   if (hit(it.warn)) return 'warn';
   return 'ok';
@@ -117,6 +118,9 @@ export class BoberGaugesCard extends BoberBaseCard<BoberGaugesConfig> {
     if (!Array.isArray(config.items)) throw new Error('items must be a list');
     const items: (GaugeItem | null)[] = config.items;
     if (items.some((i) => !i?.entity)) throw new Error('each item needs an entity');
+    if (config.footer !== undefined && !Array.isArray(config.footer)) {
+      throw new Error('footer must be a list');
+    }
   }
 
   protected watchedEntities(): string[] {

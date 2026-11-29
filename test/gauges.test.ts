@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberGaugesCard, gaugeLevel, gaugePct } from '../src/cards/gauges';
 import { collectActions, ent, hass, mountCard } from './helpers';
@@ -25,6 +25,11 @@ describe('gaugeLevel / gaugePct', () => {
     expect(gaugeLevel(15, it_)).toBe('warn');
     expect(gaugeLevel(10, it_)).toBe('bad');
     expect(gaugeLevel(50, it_)).toBe('ok');
+  });
+  it('ignores blank (null) thresholds', () => {
+    const it_ = item({ warn: null, bad: null });
+    expect(gaugeLevel(50, it_)).toBe('ok');
+    expect(gaugeLevel(50, { ...it_, invert: true })).toBe('ok');
   });
   it('is off without a value', () => {
     expect(gaugeLevel(null, item({ warn: 1 }))).toBe('off');
@@ -124,18 +129,49 @@ describe('bober-gauges', () => {
     );
     const watched = (c as unknown as { watchedEntities(): string[] }).watchedEntities();
     expect(watched).toEqual(['sensor.a', 'sensor.f', 'sensor.g']);
-    const text = () => root(c).textContent;
+    const spy = vi.spyOn(c as unknown as { renderBody(): unknown }, 'renderBody');
+    c.hass = hass({ ...h.states, 'sensor.o': ent('9', {}, 'sensor.o') });
+    await c.updateComplete;
+    expect(spy).toHaveBeenCalledTimes(0);
     c.hass = hass({ ...h.states, 'sensor.f': ent('2', {}, 'sensor.f') });
     await c.updateComplete;
-    expect(text()).toContain('2');
-    const before = root(c).querySelector('.footer')!.textContent;
-    c.hass = hass({
-      ...h.states,
-      'sensor.f': ent('2', {}, 'sensor.f'),
-      'sensor.o': ent('9', {}, 'sensor.o'),
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(root(c).querySelector('.footer')!.textContent).toContain('2');
+  });
+
+  it('colours the ring by level', async () => {
+    const h = hass({
+      'sensor.a': ent('75', {}, 'sensor.a'),
+      'sensor.b': ent('95', {}, 'sensor.b'),
+      'sensor.c': ent('10', {}, 'sensor.c'),
     });
-    await c.updateComplete;
-    expect(root(c).querySelector('.footer')!.textContent).toBe(before);
+    const t = { warn: 70, bad: 90 };
+    const c = await mountCard(
+      'bober-gauges',
+      {
+        items: [item(t), item({ entity: 'sensor.b', ...t }), item({ entity: 'sensor.c', ...t })],
+      },
+      h,
+    );
+    const colors = [...root(c).querySelectorAll('svg text')]
+      .filter((_, i) => i % 2 === 0)
+      .map((t) => t.getAttribute('style'));
+    expect(colors[0]).toContain('--bober-amber');
+    expect(colors[1]).toContain('--bober-red');
+    expect(colors[2]).toContain('--bober-green');
+  });
+
+  it('has an editor schema and a stub config', () => {
+    const form = BoberGaugesCard.getConfigForm();
+    expect(form.schema.map((f) => f.name)).toEqual(['title', 'source']);
+    expect(form.computeHelper?.({ name: 'title' })).toMatch(/YAML/);
+    expect(form.computeHelper?.({ name: 'source' })).toBeUndefined();
+    const stub = BoberGaugesCard.getStubConfig(
+      hass({ 'light.k': ent('on', {}, 'light.k'), 'sensor.t': ent('1', {}, 'sensor.t') }),
+    );
+    expect(stub).toMatchObject({ type: 'custom:bober-gauges', items: [{ entity: 'sensor.t' }] });
+    const empty = BoberGaugesCard.getStubConfig(hass({}));
+    expect(empty).toMatchObject({ items: [{ entity: 'sensor.example' }] });
   });
 
   it('rejects a missing items list and tolerates empty items', async () => {
@@ -144,6 +180,9 @@ describe('bober-gauges', () => {
     expect(() => card.setConfig({ type: 'bober-gauges', items: [null] } as never)).toThrow(
       /entity/,
     );
+    expect(() =>
+      card.setConfig({ type: 'bober-gauges', items: [item()], footer: 'x' } as never),
+    ).toThrow(/footer/);
     const c = await mountCard('bober-gauges', { items: [item()] });
     expect(collectActions(c)).toEqual([]);
   });
