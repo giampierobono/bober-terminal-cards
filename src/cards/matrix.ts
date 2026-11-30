@@ -80,6 +80,11 @@ export class BoberMatrixCard extends BoberBaseCard<BoberMatrixConfig> {
         font-size: 10px;
         font-weight: 400;
       }
+      @media (max-width: 760px) {
+        .row.head {
+          display: none;
+        }
+      }
     `,
   ];
 

@@ -76,6 +76,11 @@ describe('bober-matrix', () => {
     ).toBe('1');
   });
 
+  it('hides the column header under 760px like the original', () => {
+    const css = BoberMatrixCard.styles.map((s) => (s as { cssText: string }).cssText).join('');
+    expect(css).toMatch(/@media \(max-width: 760px\)\s*\{\s*\.row\.head\s*\{\s*display: none;/);
+  });
+
   it('watchedEntities covers every cell, skipping empty ids', async () => {
     const card = await mountCard<BoberMatrixCard>('bober-matrix', cfg, h());
     expect((card as unknown as { watchedEntities(): string[] }).watchedEntities()).toEqual([
