@@ -37,6 +37,11 @@
   with the device status beside it and tappable detail `rows` (more-info). `idle` lists the
   states that mean nothing is running (default `off`, `idle`, `standby`); an unavailable
   status shows `OFF` / `NO SIGNAL` / `OFFLINE`. 12 columns, auto height.
+- `bober-vacuum`: robot vacuum panel with a radar (sweep and blips while cleaning or
+  returning, dock view when docked), status, battery bars (`battery_entity`, else the
+  `battery_level` attribute), optional `charging_entity` line and start / pause / dock /
+  stop buttons (`locate: true` adds LOCATE). Tapping the source opens more-info.
+  12 columns, auto height.
 - `bober-gauges`: row of ring gauges (up to 4 columns, 2 on narrow screens) with
   `warn`/`bad` thresholds (`invert` for low-is-bad), `max` and `unit`, plus a footer of
   values (`text`, `rate` or fixed `decimals`, several entities per entry). 12 columns, auto height.
