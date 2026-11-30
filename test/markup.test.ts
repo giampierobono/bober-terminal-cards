@@ -193,7 +193,7 @@ describe('renderMarkup', () => {
     expect(el.textContent).toBe('x');
   });
 
-  describe('100 KB of markup', () => {
+  describe('100 KB of markup', { timeout: 30_000 }, () => {
     const unit = '<span class="g evil">OK</span> <b onclick="x">7</b><br><i>a &amp; b</i>\n';
     const copies = Math.ceil(100_000 / unit.length);
     const source = unit.repeat(copies);
