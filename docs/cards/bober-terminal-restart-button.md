@@ -18,7 +18,7 @@ Container restart button with a live line of state, cpu, memory and uptime.
 | `tap_action`        | action | none                               | The restart action; see below.                                                             |
 | `hold_action`       | action | more-info of the containers sensor | Optional action on a press held for 500 ms.                                                |
 
-The state line shows `● STATE` (green when running, red and blinking when restarting or unhealthy, dim otherwise), then cpu, memory and uptime. A container that is not found shows `● UNKNOWN` and `--`. The list shapes are in [data-formats.md](../data-formats.md#bober-terminal-restart-button).
+The state line shows `● STATE` (green when running, red and blinking when restarting or unhealthy, dim otherwise), then cpu, memory and uptime (numbers in the profile's number format). A container that is not found shows `● UNKNOWN` and `--`. The list shapes are in [data-formats.md](../data-formats.md#bober-terminal-restart-button).
 
 The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
 

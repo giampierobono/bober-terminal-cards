@@ -227,6 +227,15 @@ options the editor does not show.
   Text options of `bober-terminal-panel` and `bober-terminal-clock` go through the
   [markup vocabulary](#markup-vocabulary) below.
 
+## Numbers and dates
+
+Numbers and dates follow the Home Assistant user profile (your profile page, language and
+region settings): the decimal separator and grouping come from the language and the
+**number format** (`1.234,5` or `1,234.5`, or none), and dates from the **date format** and
+**time format** (`30/11/2026 14:05` or `11/30/2026, 2:05 PM`). The elapsed-time texts
+(`5M AGO`, `5m ago`), the `bober-terminal-clock` card (it has its own `time_format` and
+`date_format`) and the `--bober-*` styling are not affected.
+
 ## Markup vocabulary
 
 `source` and `body` of `bober-terminal-panel`, and `body` of `bober-terminal-clock`, accept plain text or a Home

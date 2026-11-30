@@ -7,6 +7,10 @@ template sensor that produces these shapes works; for example
 `infra-exporter` is one possible source of the Docker and
 WireGuard sensors.
 
+Numbers (cpu, memory, bytes) are written in the Home Assistant user profile's
+number format, so `1234.5` reads `1.234,5` with an Italian profile; dates use its
+date and time format. See [Numbers and dates](../README.md#numbers-and-dates).
+
 Advanced cards have no default entity. A missing required option makes the
 card show a readable error that names it.
 
@@ -65,7 +69,8 @@ containers_entity: sensor.docker_containers
 stats_entity: sensor.docker_container_stats
 ```
 
-Faults (restarting or unhealthy) sort first, then running, then by CPU.
+Faults (restarting or unhealthy) sort first, then running, then by CPU. Cpu (one decimal),
+memory in MiB and the totals follow the profile's number format (`3,4%`, `1.234M`).
 Empty state: `no container data`.
 
 ## bober-terminal-wg-peers

@@ -33,9 +33,11 @@ Each item of `footer`:
 | `entity`   | entity           | —       | Entity whose state is shown.                                          |
 | `entities` | list of entities | —       | Several entities, shown side by side; takes precedence over `entity`. |
 | `unit`     | string           | —       | Text after the value.                                                 |
-| `format`   | `text` or `rate` | `text`  | `rate` formats a number as a data rate.                               |
+| `format`   | `text` or `rate` | `text`  | `rate` formats a number as a data rate (`1,5 KB/s`).                  |
 | `cls`      | colour class     | `w`     | One of `g` `c` `a` `r` `d` `w`.                                       |
 | `decimals` | number           | —       | Decimals of the value, for `text`.                                    |
+
+Numbers (the ring value, the footer) follow the Home Assistant profile's number format; see [Numbers and dates](../../README.md#numbers-and-dates).
 
 The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
 

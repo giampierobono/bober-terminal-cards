@@ -4,6 +4,8 @@ Route trace between two nodes, with an animated wire that breaks when the route 
 
 ![bober-terminal-uplink](../images/uplink.png)
 
+Numeric states and attributes follow the Home Assistant profile's number format; see [Numbers and dates](../../README.md#numbers-and-dates).
+
 ## Options
 
 | Option   | Type   | Default        | Description                                                       |

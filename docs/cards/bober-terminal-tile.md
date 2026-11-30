@@ -13,7 +13,7 @@ Status tile with a level, a value and an optional animated icon.
 | `value`       | string, template                     | entity state    | Replaces the value text.                                                        |
 | `sub`         | string, template                     | none            | Dim line under the value.                                                       |
 | `unit`        | string                               | entity unit     | Text after the value.                                                           |
-| `decimals`    | number                               | locale default  | Decimals of a numeric state.                                                    |
+| `decimals`    | number                               | locale default  | Decimals of a numeric state, written in the profile's number format.            |
 | `level`       | `ok`, `warn`, `bad`, `off`, template | from the entity | Forces the level. Without it the level comes from the options below.            |
 | `warn`        | number                               | none            | Numeric state at which the level becomes amber.                                 |
 | `bad`         | number                               | none            | Numeric state at which the level becomes red.                                   |
