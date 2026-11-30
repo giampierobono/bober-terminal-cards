@@ -7,7 +7,7 @@ import {
   headerIssues,
 } from '../src/cards/header';
 import type { HassConnection, HassEntity } from '../src/shared/types';
-import { collectActions, ent, haCard, hass, mountCard } from './helpers';
+import { collectActions, ent, flush, haCard, hass, mountCard } from './helpers';
 
 const cfg = (c: Partial<BoberHeaderConfig>): BoberHeaderConfig => ({ type: 'bober-header', ...c });
 const states = (s: Record<string, string>): Record<string, HassEntity> =>
@@ -41,8 +41,6 @@ function mockConnection() {
   };
   return { connection, subs };
 }
-
-const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('headerIssues', () => {
   it('checks: entity must be in state ok (default on)', () => {
@@ -423,6 +421,8 @@ describe('bober-header', () => {
     });
 
     it('ten hass updates leave one subscription and do not re-render', async () => {
+      // The 1 s clock must not tick into the render count.
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
       const { connection, subs } = mockConnection();
       const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
       await flush();

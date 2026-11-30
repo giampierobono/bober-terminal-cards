@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberUplinkCard, nodeSub, nodeText } from '../src/cards/uplink';
-import { collectActions, ent, hass, mountCard } from './helpers';
+import { collectActions, ent, hass, mountCard, root } from './helpers';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -39,7 +39,6 @@ describe('nodeText / nodeSub', () => {
 });
 
 describe('bober-uplink', () => {
-  const root = (c: HTMLElement) => c.shadowRoot!;
   const route = (extra: Record<string, unknown> = {}) => ({
     ok_entity: 'binary_sensor.up',
     label: 'CLEARNET',

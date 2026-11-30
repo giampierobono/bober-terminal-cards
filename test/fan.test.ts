@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberFanCard, fanModel, speedPercent } from '../src/cards/fan';
-import { collectActions, ent, hass, mountCard, pointer } from './helpers';
+import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 const ID = 'fan.air';
 const fan = (state: string, attrs: Record<string, unknown> = {}, id = ID) => ({
@@ -13,13 +13,8 @@ const fan = (state: string, attrs: Record<string, unknown> = {}, id = ID) => ({
 });
 const mount = (cfg: Record<string, unknown> = {}, h = hass(fan('on'))) =>
   mountCard<BoberFanCard>('bober-fan', { entity: ID, ...cfg }, h);
-const root = (c: HTMLElement) => c.shadowRoot!;
 const btns = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLButtonElement>('.btn')];
 const rotor = (c: HTMLElement) => root(c).querySelector<HTMLElement>('.rotor')!;
-const tap = (el: Element) => {
-  pointer(el, 'pointerdown');
-  pointer(el, 'pointerup');
-};
 
 afterEach(() => {
   document.body.innerHTML = '';

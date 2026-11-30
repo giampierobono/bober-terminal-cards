@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { isTemplate, TemplateController } from '../src/shared/template';
 import type { HassConnection, HomeAssistant } from '../src/shared/types';
-import { hass } from './helpers';
+import { flush, hass } from './helpers';
 
 type Callback = (msg: unknown) => void;
 
@@ -26,8 +26,6 @@ class TemplateHost extends LitElement {
   readonly tpl = new TemplateController(this, () => this.source);
 }
 customElements.define('template-host', TemplateHost);
-
-const flush = () => new Promise((r) => setTimeout(r, 0));
 
 async function mount(source: TemplateHost['source']): Promise<TemplateHost> {
   const el = new TemplateHost();

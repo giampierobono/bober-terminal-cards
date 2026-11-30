@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberGaugesCard, gaugeLevel, gaugePct } from '../src/cards/gauges';
-import { collectActions, ent, hass, mountCard } from './helpers';
+import { collectActions, ent, hass, mountCard, root } from './helpers';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -43,8 +43,6 @@ describe('gaugeLevel / gaugePct', () => {
 });
 
 describe('bober-gauges', () => {
-  const root = (c: HTMLElement) => c.shadowRoot!;
-
   it('renders rings with rounded value and default unit', async () => {
     const h = hass({ 'sensor.a': ent('41.6', {}, 'sensor.a') });
     const c = await mountCard(

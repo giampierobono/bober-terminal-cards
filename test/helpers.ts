@@ -76,3 +76,19 @@ export function pointer(
     }),
   );
 }
+
+/** The card's shadow root. */
+export const root = (card: HTMLElement): ShadowRoot => card.shadowRoot!;
+
+/**
+ * A primary-pointer tap on `el`: down then up. `dx` moves the pointer that far
+ * before the release (past 10 px it is a scroll, which presses nothing).
+ */
+export function tap(el: Element, dx = 0): void {
+  pointer(el, 'pointerdown', 0, 0);
+  if (dx) pointer(el, 'pointermove', 0, dx);
+  pointer(el, 'pointerup', 0, dx);
+}
+
+/** Lets pending promise callbacks and zero-delay timers run. */
+export const flush = (): Promise<unknown> => new Promise((r) => setTimeout(r, 0));

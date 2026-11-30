@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberCoversCard, coverModel } from '../src/cards/covers';
-import { collectActions, ent, hass, mountCard, pointer } from './helpers';
+import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 const COV = 'cover.living';
 const AUTO = 'input_boolean.follow';
@@ -23,13 +23,8 @@ const rows = [
 ];
 const mount = (cfg: Record<string, unknown> = {}, h = states()) =>
   mountCard<BoberCoversCard>('bober-covers', { rows, ...cfg }, h);
-const root = (c: HTMLElement) => c.shadowRoot!;
 const rowEls = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLElement>('.cv-row')];
 const btns = (r: Element) => [...r.querySelectorAll<HTMLButtonElement>('.btn')];
-const tap = (el: Element) => {
-  pointer(el, 'pointerdown');
-  pointer(el, 'pointerup');
-};
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -248,6 +243,36 @@ describe('bober-covers', () => {
       for (const x of b) tap(x);
       expect(spy).not.toHaveBeenCalled();
     }
+  });
+
+  it('AUTO stays enabled and toggles while locked or offline', async () => {
+    const cases: Record<string, ReturnType<typeof ent>>[] = [
+      { [LOCK]: ent('on', {}, LOCK) },
+      { [COV]: ent('unavailable', {}, COV) },
+    ];
+    for (const extra of cases) {
+      const h = states(extra);
+      const spy = vi.spyOn(h, 'callService');
+      const c = await mount({}, h);
+      const auto = btns(rowEls(c)[0])[3];
+      expect(auto.textContent.trim()).toBe('AUTO');
+      expect(auto.disabled).toBe(false);
+      tap(auto);
+      expect(spy).toHaveBeenCalledExactlyOnceWith('homeassistant', 'toggle', { entity_id: AUTO });
+    }
+  });
+
+  it('a partial position draws a cyan bar, amber while moving', async () => {
+    const fill = async (state: string) => {
+      const c = await mount({}, states({ [COV]: ent(state, { current_position: 40 }, COV) }));
+      return rowEls(c)[0].querySelector<HTMLElement>('.fill')!;
+    };
+    const still = await fill('open');
+    expect(still.style.width).toBe('40%');
+    expect(still.getAttribute('style')).toContain('var(--bober-cyan, #00e5ff)');
+    const moving = await fill('closing');
+    expect(moving.style.width).toBe('40%');
+    expect(moving.getAttribute('style')).toContain('var(--bober-amber, #ffb000)');
   });
 
   it('row header opens more-info, without hass-action', async () => {

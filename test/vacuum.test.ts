@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberVacuumCard, vacuumModel } from '../src/cards/vacuum';
-import { collectActions, ent, hass, mountCard, pointer } from './helpers';
+import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 const ID = 'vacuum.robot';
 const BAT = 'sensor.robot_battery';
@@ -12,13 +12,8 @@ const vac = (state: string, attrs: Record<string, unknown> = {}) => ({
 });
 const mount = (cfg: Record<string, unknown> = {}, h = hass(vac('cleaning'))) =>
   mountCard<BoberVacuumCard>('bober-vacuum', { entity: ID, ...cfg }, h);
-const root = (c: HTMLElement) => c.shadowRoot!;
 const btns = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLButtonElement>('.btn')];
 const label = (b: HTMLElement) => b.textContent.trim();
-const tap = (el: Element) => {
-  pointer(el, 'pointerdown');
-  pointer(el, 'pointerup');
-};
 
 afterEach(() => {
   document.body.innerHTML = '';

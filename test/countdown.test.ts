@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberCountdownCard, countdownModel } from '../src/cards/countdown';
 import { LEVEL_COLOR } from '../src/shared/panel';
-import { collectActions, ent, hass, mountCard, pointer } from './helpers';
+import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 const REM = 'sensor.rem';
 const TOT = 'number.tot';
@@ -21,12 +21,7 @@ const st = (status: string, rem: string | null = '30', tot: string | null = '60'
 const CFG = { remaining_entity: REM, total_entity: TOT, status_entity: STA };
 const mount = (cfg: Record<string, unknown> = {}, h = hass(st('cooking'))) =>
   mountCard<BoberCountdownCard>('bober-countdown', { ...CFG, ...cfg }, h);
-const root = (c: HTMLElement) => c.shadowRoot!;
 const q = (c: HTMLElement, sel: string) => root(c).querySelector<HTMLElement>(sel);
-const tap = (el: Element) => {
-  pointer(el, 'pointerdown');
-  pointer(el, 'pointerup');
-};
 
 afterEach(() => {
   document.body.innerHTML = '';

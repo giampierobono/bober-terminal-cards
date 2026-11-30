@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberNumberCard, nextValue } from '../src/cards/number';
-import { collectActions, ent, hass, mountCard, pointer } from './helpers';
+import { collectActions, ent, hass, mountCard, tap } from './helpers';
 
 const ID = 'number.target';
 const st = (state: string, attrs: Record<string, unknown> = {}, id = ID) => ({
@@ -11,10 +11,6 @@ const mount = (cfg: Record<string, unknown> = {}, h = hass(st('20.5'))) =>
   mountCard<BoberNumberCard>('bober-number', { entity: ID, ...cfg }, h);
 const btns = (c: HTMLElement) => [...c.shadowRoot!.querySelectorAll<HTMLButtonElement>('.btn')];
 const val = (c: HTMLElement) => c.shadowRoot!.querySelector<HTMLElement>('.step-val')!;
-const tap = (el: Element) => {
-  pointer(el, 'pointerdown');
-  pointer(el, 'pointerup');
-};
 
 afterEach(() => {
   document.body.innerHTML = '';

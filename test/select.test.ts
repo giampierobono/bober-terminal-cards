@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberSelectCard } from '../src/cards/select';
-import { collectActions, ent, hass, mountCard, pointer } from './helpers';
+import { collectActions, ent, hass, mountCard, tap } from './helpers';
 
 const ID = 'input_select.x';
 const OPTS = ['low', 'high_speed', 'off'];
@@ -13,10 +13,6 @@ const mount = (cfg: Record<string, unknown> = {}, h = hass(st('high_speed'))) =>
 const btns = (c: HTMLElement) => [
   ...c.shadowRoot!.querySelectorAll<HTMLButtonElement>('.seg .btn'),
 ];
-const tap = (el: Element) => {
-  pointer(el, 'pointerdown');
-  pointer(el, 'pointerup');
-};
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -29,6 +25,14 @@ describe('bober-select', () => {
     const b = await mount({}, hass({}));
     expect(b.shadowRoot!.querySelector('.r')!.textContent).toBe('NO ENTITY');
     expect(btns(b)).toEqual([]);
+  });
+
+  it('renders without option buttons when the options attribute is not a list', async () => {
+    for (const options of ['low,high', 3, { a: 1 }, null]) {
+      const c = await mount({}, hass(st('low', { options })));
+      expect(c.shadowRoot!.querySelector('.head')!.textContent).toContain('[ LOW ]');
+      expect(btns(c)).toEqual([]);
+    }
   });
 
   it('follows attributes.options and lights the current one', async () => {

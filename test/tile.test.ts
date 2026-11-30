@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberTileCard, type BoberTileConfig, resolveLevel } from '../src/cards/tile';
 import type { HassConnection, HomeAssistant } from '../src/shared/types';
-import { ent, hass, mountCard } from './helpers';
+import { ent, flush, hass, mountCard } from './helpers';
 
 async function mount(config: Partial<BoberTileConfig>, h: HomeAssistant): Promise<BoberTileCard> {
   return mountCard<BoberTileCard>('bober-tile', config, h);
@@ -26,8 +26,6 @@ function mockConnection() {
   };
   return { connection, subs };
 }
-
-const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('before setConfig', () => {
   it('connects without throwing', () => {

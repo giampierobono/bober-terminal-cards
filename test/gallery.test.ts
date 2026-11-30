@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberGalleryCard } from '../src/cards/gallery';
-import { collectActions, ent, hass, mountCard, pointer } from './helpers';
+import { collectActions, ent, hass, mountCard, tap } from './helpers';
 
 const A = 'image.a';
 const B = 'image.b';
@@ -18,11 +18,6 @@ const states = () => ({
 const mount = (cfg: Record<string, unknown> = {}) =>
   mountCard<BoberGalleryCard>('bober-gallery', { images: IMAGES, ...cfg }, hass(states()));
 const shots = (c: HTMLElement) => [...c.shadowRoot!.querySelectorAll<HTMLElement>('.shot')];
-const tap = (el: Element, dx = 0) => {
-  pointer(el, 'pointerdown', 0, 0);
-  if (dx) pointer(el, 'pointermove', 0, dx);
-  pointer(el, 'pointerup', 0, dx);
-};
 
 afterEach(() => {
   vi.useRealTimers();

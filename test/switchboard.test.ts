@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberSwitchboardCard, lightExtra, toggleService } from '../src/cards/switchboard';
-import { collectActions, ent, hass, mountCard, pointer } from './helpers';
+import { collectActions, ent, hass, mountCard, pointer, root, tap } from './helpers';
 
 const LIGHT = 'light.lamp';
 const SW = 'switch.plug';
@@ -30,12 +30,7 @@ const rows = [
 ];
 const mount = (cfg: Record<string, unknown> = {}, h = states()) =>
   mountCard<BoberSwitchboardCard>('bober-switchboard', { rows, ...cfg }, h);
-const root = (c: HTMLElement) => c.shadowRoot!;
 const btns = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLButtonElement>('.btn')];
-const tap = (el: Element) => {
-  pointer(el, 'pointerdown');
-  pointer(el, 'pointerup');
-};
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -191,6 +186,36 @@ describe('bober-switchboard', () => {
       const out = info(c);
       tap(btns(c)[2]);
       expect(out).toEqual([BS]);
+    });
+
+    it('holding a read-only button opens more-info exactly once', async () => {
+      const c = await mount();
+      const out = info(c);
+      const events = collectActions(c);
+      const b = btns(c)[2];
+      pointer(b, 'pointerdown');
+      vi.advanceTimersByTime(600);
+      pointer(b, 'pointerup');
+      b.click();
+      expect(out).toEqual([BS]);
+      expect(events).toEqual([]);
+    });
+
+    it('holding or tapping an unavailable button does nothing', async () => {
+      const h = states({ [SW]: ent('unavailable', {}, SW) });
+      const spy = vi.spyOn(h, 'callService');
+      const c = await mount({}, h);
+      const out = info(c);
+      const events = collectActions(c);
+      const b = btns(c)[1];
+      expect(b.disabled).toBe(true);
+      pointer(b, 'pointerdown');
+      vi.advanceTimersByTime(600);
+      pointer(b, 'pointerup');
+      tap(b);
+      expect(out).toEqual([]);
+      expect(spy).not.toHaveBeenCalled();
+      expect(events).toEqual([]);
     });
 
     it('a pointer moving past the slop cancels the press', async () => {

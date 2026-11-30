@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberCameraCard, cameraLive, INNER_CARD_MOD } from '../src/cards/camera';
 import type { HomeAssistant } from '../src/shared/types';
-import { collectActions, ent, hass, mountCard, pointer } from './helpers';
+import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 /** Stand-in for hui-picture-entity-card: records its config and every `hass` set. */
 class FakePictureCard extends HTMLElement {
@@ -53,14 +53,7 @@ const states = (camState: string | null, extra: Record<string, string> = {}) => 
   return s;
 };
 
-const root = (c: HTMLElement) => c.shadowRoot!;
 const last = <T>(l: T[]): T | undefined => l[l.length - 1];
-/** A primary-pointer tap; `dx` moves the pointer before release (a scroll past 10 px). */
-const tap = (el: Element, dx = 0) => {
-  pointer(el, 'pointerdown', 0, 0);
-  if (dx) pointer(el, 'pointermove', 0, dx);
-  pointer(el, 'pointerup', 0, dx);
-};
 const text = (c: HTMLElement, sel: string) =>
   root(c).querySelector(sel)!.textContent.replace(/\s+/g, ' ').trim();
 
@@ -277,6 +270,8 @@ describe('bober-camera', () => {
   });
 
   it('watches the camera and the PTZ entities, and re-renders only for them', async () => {
+    // The 1 s HUD clock must not tick into the render count.
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const c = await mount({ ptz: PTZ });
     const watched = (c as unknown as { watchedEntities(): string[] }).watchedEntities();
     expect(watched).toEqual([CAM, PTZ.left, PTZ.right, PTZ.up, PTZ.down]);
