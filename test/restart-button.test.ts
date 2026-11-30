@@ -211,7 +211,14 @@ describe('editor', () => {
       containers_entity: 'sensor.docker_containers',
       stats_entity: 'sensor.docker_container_stats',
     });
-    const withSensor = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });
-    expect(BoberRestartButtonCard.getStubConfig(withSensor).containers_entity).toBe('sensor.t');
+    const plain = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });
+    expect(BoberRestartButtonCard.getStubConfig(plain).containers_entity).toBe(
+      'sensor.docker_containers',
+    );
+    const withAttr = hass({
+      'sensor.t': ent('1', {}, 'sensor.t'),
+      'sensor.u': ent('1', { containers: [] }, 'sensor.u'),
+    });
+    expect(BoberRestartButtonCard.getStubConfig(withAttr).containers_entity).toBe('sensor.u');
   });
 });

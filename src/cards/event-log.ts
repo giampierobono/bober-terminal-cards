@@ -4,7 +4,7 @@ import { BoberBaseCard } from '../shared/base-card';
 import {
   computeLabel,
   entityField,
-  firstEntityOf,
+  firstEntityWithAttribute,
   type HaConfigForm,
   numberField,
   textField,
@@ -122,7 +122,7 @@ export class BoberEventLogCard extends BoberBaseCard<BoberEventLogConfig> {
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     return {
       type: 'custom:bober-event-log',
-      entity: firstEntityOf(hass, ['sensor']) ?? 'sensor.event_log',
+      entity: firstEntityWithAttribute(hass, 'sensor', 'events') ?? 'sensor.event_log',
     };
   }
 

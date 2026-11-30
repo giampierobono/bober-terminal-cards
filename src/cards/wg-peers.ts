@@ -4,7 +4,7 @@ import { BoberBaseCard } from '../shared/base-card';
 import {
   computeLabel,
   entityField,
-  firstEntityOf,
+  firstEntityWithAttribute,
   type HaConfigForm,
   textField,
 } from '../shared/editor';
@@ -74,7 +74,7 @@ export class BoberWgPeersCard extends BoberBaseCard<BoberWgPeersConfig> {
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     return {
       type: 'custom:bober-wg-peers',
-      entity: firstEntityOf(hass, ['sensor']) ?? 'sensor.wireguard_peers',
+      entity: firstEntityWithAttribute(hass, 'sensor', 'interfaces') ?? 'sensor.wireguard_peers',
     };
   }
 

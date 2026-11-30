@@ -296,7 +296,12 @@ describe('editor', () => {
       type: 'custom:bober-event-log',
       entity: 'sensor.event_log',
     });
-    const withSensor = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });
-    expect(BoberEventLogCard.getStubConfig(withSensor).entity).toBe('sensor.t');
+    const plain = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });
+    expect(BoberEventLogCard.getStubConfig(plain).entity).toBe('sensor.event_log');
+    const withAttr = hass({
+      'sensor.t': ent('1', {}, 'sensor.t'),
+      'sensor.u': ent('1', { events: [] }, 'sensor.u'),
+    });
+    expect(BoberEventLogCard.getStubConfig(withAttr).entity).toBe('sensor.u');
   });
 });

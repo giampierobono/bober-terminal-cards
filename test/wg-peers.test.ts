@@ -266,7 +266,12 @@ describe('editor', () => {
       type: 'custom:bober-wg-peers',
       entity: 'sensor.wireguard_peers',
     });
-    const withSensor = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });
-    expect(BoberWgPeersCard.getStubConfig(withSensor).entity).toBe('sensor.t');
+    const plain = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });
+    expect(BoberWgPeersCard.getStubConfig(plain).entity).toBe('sensor.wireguard_peers');
+    const withAttr = hass({
+      'sensor.t': ent('1', {}, 'sensor.t'),
+      'sensor.u': ent('1', { interfaces: [] }, 'sensor.u'),
+    });
+    expect(BoberWgPeersCard.getStubConfig(withAttr).entity).toBe('sensor.u');
   });
 });

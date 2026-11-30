@@ -5,7 +5,7 @@ import {
   actionField,
   computeLabel,
   entityField,
-  firstEntityOf,
+  firstEntityWithAttribute,
   type HaConfigForm,
   iconField,
   textField,
@@ -115,13 +115,13 @@ export class BoberRestartButtonCard extends BoberBaseCard<BoberRestartButtonConf
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const sensor = firstEntityOf(hass, ['sensor']);
     return {
       type: 'custom:bober-restart-button',
       name: 'Restart',
       container_name: 'my-container',
-      containers_entity: sensor ?? 'sensor.docker_containers',
-      stats_entity: sensor ?? 'sensor.docker_container_stats',
+      containers_entity:
+        firstEntityWithAttribute(hass, 'sensor', 'containers') ?? 'sensor.docker_containers',
+      stats_entity: 'sensor.docker_container_stats',
     };
   }
 

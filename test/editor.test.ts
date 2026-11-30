@@ -22,7 +22,7 @@ import { BoberTileCard } from '../src/cards/tile';
 import { BoberUplinkCard } from '../src/cards/uplink';
 import { BoberVacuumCard } from '../src/cards/vacuum';
 import { BoberWgPeersCard } from '../src/cards/wg-peers';
-import { firstEntityOf } from '../src/shared/editor';
+import { firstEntityOf, firstEntityWithAttribute } from '../src/shared/editor';
 import type { HomeAssistant } from '../src/shared/types';
 import { ent, hass } from './helpers';
 
@@ -234,5 +234,23 @@ describe('every card before setConfig', () => {
     card.hass = full;
     await card.updateComplete;
     expect(() => card.remove()).not.toThrow();
+  });
+});
+
+describe('firstEntityWithAttribute', () => {
+  const states = hass({
+    'sensor.plain': ent('1', {}, 'sensor.plain'),
+    'sensor.nul': ent('1', { containers: null }, 'sensor.nul'),
+    'light.l': ent('on', { containers: [] }, 'light.l'),
+    'sensor.docker': ent('1', { containers: [] }, 'sensor.docker'),
+  });
+  it('returns the first entity of the domain that has the attribute', () => {
+    expect(firstEntityWithAttribute(states, 'sensor', 'containers')).toBe('sensor.docker');
+    expect(firstEntityWithAttribute(states, 'light', 'containers')).toBe('light.l');
+  });
+  it('is undefined without a match or without hass', () => {
+    expect(firstEntityWithAttribute(states, 'sensor', 'events')).toBeUndefined();
+    expect(firstEntityWithAttribute(states, 'fan', 'containers')).toBeUndefined();
+    expect(firstEntityWithAttribute(undefined, 'sensor', 'containers')).toBeUndefined();
   });
 });

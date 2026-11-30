@@ -83,3 +83,24 @@ export function firstEntityOf(
 ): string | undefined {
   return Object.keys(hass?.states ?? {}).find((id) => domains.includes(id.split('.')[0]));
 }
+
+/**
+ * First entity id of `domain` whose attributes include `attr`, else
+ * `undefined`. For attribute-shape cards (docker table, peers, event log):
+ * the stub then falls back to an example id instead of an arbitrary sensor.
+ */
+export function firstEntityWithAttribute(
+  hass: HomeAssistant | undefined,
+  domain: string,
+  attr: string,
+): string | undefined {
+  return Object.entries(hass?.states ?? {}).find(([id, state]) => {
+    const attrs = (state as { attributes?: unknown } | undefined)?.attributes;
+    return (
+      id.startsWith(`${domain}.`) &&
+      typeof attrs === 'object' &&
+      attrs !== null &&
+      (attrs as Record<string, unknown>)[attr] != null
+    );
+  })?.[0];
+}

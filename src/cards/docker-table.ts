@@ -4,7 +4,7 @@ import { BoberBaseCard } from '../shared/base-card';
 import {
   computeLabel,
   entityField,
-  firstEntityOf,
+  firstEntityWithAttribute,
   type HaConfigForm,
   textField,
 } from '../shared/editor';
@@ -118,7 +118,7 @@ export class BoberDockerTableCard extends BoberBaseCard<BoberDockerTableConfig> 
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const first = firstEntityOf(hass, ['sensor']);
+    const first = firstEntityWithAttribute(hass, 'sensor', 'containers');
     return {
       type: 'custom:bober-docker-table',
       containers_entity: first ?? 'sensor.docker_containers',
