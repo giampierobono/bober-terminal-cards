@@ -18,6 +18,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const FALLBACK_IMAGE = 'ghcr.io/home-assistant/home-assistant:stable';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIR = join(tmpdir(), NAME);
+const MARKER = '.bober-demo';
 const THEME = 'Bober Terminal';
 const CLIENT_ID = `${BASE}/`;
 
@@ -125,14 +126,12 @@ async function addAreas(conn) {
     const area = await conn.sendMessagePromise({ type: 'config/area_registry/create', name });
     ids[name] = area.area_id;
   }
-  // The demo integration registers entities gradually: wait until the count stops growing.
-  let last = -1;
+  // The demo integration registers entities gradually: wait for known demo entities.
   await waitFor(
     async () => {
-      const count = (await conn.sendMessagePromise({ type: 'config/entity_registry/list' })).length;
-      const stable = count > 0 && count === last;
-      last = count;
-      return stable;
+      const states = await conn.sendMessagePromise({ type: 'get_states' });
+      const ids = states.map((st) => st.entity_id);
+      return ['vacuum.', 'cover.', 'light.'].every((p) => ids.some((id) => id.startsWith(p)));
     },
     'demo entities',
     120_000,
@@ -205,6 +204,9 @@ async function configure(accessToken) {
 async function up() {
   const state = containerState();
   if (state === 'running') {
+    if (!existsSync(join(DIR, 'token'))) {
+      throw new Error('a previous demo did not finish; run npm run demo:down');
+    }
     console.log(`demo already running: ${BASE}/bober-terminal`);
     return;
   }
@@ -216,33 +218,55 @@ async function up() {
     throw new Error('dist/bober-terminal-cards.js missing, run npm run build.');
   if (!existsSync(themes)) throw new Error(`theme folder not found: ${themes}`);
 
+  if (existsSync(DIR) && !existsSync(join(DIR, MARKER))) {
+    throw new Error(`${DIR} exists and is not a demo directory, refusing.`);
+  }
   removeDir();
-  mkdirSync(join(DIR, 'config', 'www'), { recursive: true });
+  mkdirSync(join(DIR, 'config', 'www'), { recursive: true, mode: 0o700 });
+  writeFileSync(join(DIR, MARKER), 'bober-demo\n');
   cpSync(bundle, join(DIR, 'config', 'www', 'bober-terminal-cards.js'));
   cpSync(themes, join(DIR, 'config', 'themes'), { recursive: true });
   let yaml = readFileSync(join(ROOT, 'tools', 'demo', 'configuration.yaml'), 'utf8');
-  if (process.env.DEMO_EMPTY === '1') yaml = yaml.replace(/^demo:\n\n?/m, '');
+  if (process.env.DEMO_EMPTY === '1') {
+    const without = yaml.replace(/^demo:\n\n?/m, '');
+    if (without === yaml) throw new Error('could not remove demo: from configuration.yaml');
+    yaml = without;
+  }
   writeFileSync(join(DIR, 'config', 'configuration.yaml'), yaml);
 
-  docker(
-    'run',
-    '-d',
-    '--name',
-    NAME,
-    '--restart',
-    'no',
-    '-p',
-    `127.0.0.1:${PORT}:8123`,
-    '-v',
-    `${join(DIR, 'config')}:/config`,
-    '-e',
-    'TZ=UTC',
-    haImage(),
-  );
-  console.log('container started, waiting for Home Assistant (can take minutes)...');
-  await waitFor(async () => (await fetch(`${BASE}/api/onboarding`)).ok, 'Home Assistant');
-  await configure(await onboard());
-  console.log(`demo ready: ${BASE}/bober-terminal (token in ${join(DIR, 'token')})`);
+  const abort = () => {
+    down();
+    process.exit(130);
+  };
+  process.once('SIGINT', abort);
+  process.once('SIGTERM', abort);
+  try {
+    docker(
+      'run',
+      '-d',
+      '--name',
+      NAME,
+      '--restart',
+      'no',
+      '-p',
+      `127.0.0.1:${PORT}:8123`,
+      '-v',
+      `${join(DIR, 'config')}:/config`,
+      '-e',
+      'TZ=UTC',
+      haImage(),
+    );
+    console.log('container started, waiting for Home Assistant (can take minutes)...');
+    await waitFor(async () => (await fetch(`${BASE}/api/onboarding`)).ok, 'Home Assistant');
+    await configure(await onboard());
+    console.log(`demo ready: ${BASE}/bober-terminal (token in ${join(DIR, 'token')})`);
+  } catch (err) {
+    down();
+    throw err;
+  } finally {
+    process.off('SIGINT', abort);
+    process.off('SIGTERM', abort);
+  }
 }
 
 function removeDir() {
@@ -267,7 +291,11 @@ function removeDir() {
 
 function down() {
   if (containerState()) docker('rm', '-f', NAME);
-  removeDir();
+  if (existsSync(DIR) && !existsSync(join(DIR, MARKER))) {
+    console.error(`demo: ${DIR} is not a demo directory, left untouched.`);
+  } else {
+    removeDir();
+  }
   console.log('demo removed.');
 }
 

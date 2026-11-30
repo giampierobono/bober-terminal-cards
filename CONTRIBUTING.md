@@ -136,6 +136,12 @@ strategy, adds a few areas, and sets the Bober Terminal theme (user data plus
 strategy on an almost empty instance. `npm run demo:down` removes the
 container and the temp directory. It refuses to start if port 8124 is taken.
 
+The first `up` can take several minutes (image start, onboarding). The temp
+directory `<tmp>/bober-demo` (mode 700) holds the demo user's `password` and
+`token` files, so run `demo:down` when you are done. If `up` fails or is
+interrupted it cleans up after itself; if a half-started demo is left anyway
+(for example after a crash), `up` tells you to run `npm run demo:down` first.
+
 ## Writing a card
 
 Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
