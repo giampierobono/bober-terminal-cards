@@ -295,7 +295,7 @@ describe('editor', () => {
     expect(field('hold_action')).toEqual({ ui_action: {} });
     const form = BoberPanelCard.getConfigForm();
     for (const name of ['source', 'body']) {
-      expect(form.computeHelper!({ name })).toContain('t-xs t-s t-m t-l t-xl t-row t-line');
+      expect(form.computeHelper!({ name })).toContain('t-xs t-s t-m t-l t-xl t-row t-line t-gap');
     }
     expect(form.computeHelper!({ name: 'title' })).toBeUndefined();
   });

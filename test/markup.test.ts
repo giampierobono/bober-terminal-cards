@@ -250,6 +250,7 @@ describe('markup vocabulary', () => {
       't-xl',
       't-row',
       't-line',
+      't-gap',
     ]);
   });
   it('styles every class in boberStyles', () => {
@@ -263,5 +264,6 @@ describe('markup vocabulary', () => {
     expect(flat).toContain('.t-xl { font-size: 2.2em; }');
     expect(flat).toContain('.t-row { display: flex; flex-wrap: wrap; column-gap: 1.2em; }');
     expect(flat).toContain('.t-line { display: block; }');
+    expect(flat).toContain('.t-gap { margin-top: 6px; }');
   });
 });

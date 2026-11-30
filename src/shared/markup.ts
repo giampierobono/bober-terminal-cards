@@ -19,6 +19,7 @@ export const MARKUP_CLASSES: readonly string[] = [
   't-xl',
   't-row',
   't-line',
+  't-gap',
 ];
 
 /** Nesting deeper than this is flattened to its text, so a hostile string
@@ -27,7 +28,7 @@ export const MARKUP_MAX_DEPTH = 32;
 
 /** Editor help for a markup option (a panel's `source` and `body`, a clock's `body`). */
 export const MARKUP_HELP =
-  'Text or a template. Markup: span, b, i, div, br, small with the classes g c a r d w alarm blink ell t-xs t-s t-m t-l t-xl t-row t-line.';
+  'Text or a template. Markup: span, b, i, div, br, small with the classes g c a r d w alarm blink ell t-xs t-s t-m t-l t-xl t-row t-line t-gap.';
 
 const ALLOWED_CLASSES = new Set(MARKUP_CLASSES);
 const XHTML_NS = 'http://www.w3.org/1999/xhtml';

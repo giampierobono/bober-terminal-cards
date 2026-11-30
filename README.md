@@ -20,7 +20,7 @@ whitelist, so only these survive:
 
 - tags `span`, `b`, `i`, `div`, `br`, `small`;
 - the `class` attribute, limited to `g c a r d w` (colours), `alarm blink` (effects), `ell`
-  (ellipsis) and `t-xs t-s t-m t-l t-xl t-row t-line` (size and layout).
+  (ellipsis) and `t-xs t-s t-m t-l t-xl t-row t-line t-gap` (size and layout).
 
 Everything else (`script`, `style`, `href`, `on*`) shows as text or is dropped. `size` is `s`,
 `m` (default) or `l`.

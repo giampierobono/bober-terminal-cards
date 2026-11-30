@@ -198,6 +198,9 @@ export const boberStyles = css`
   .t-line {
     display: block;
   }
+  .t-gap {
+    margin-top: 6px;
+  }
 
   .title {
     display: flex;

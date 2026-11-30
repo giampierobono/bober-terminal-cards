@@ -224,6 +224,7 @@ goes through a whitelist renderer:
 | `t-xs` `t-s` `t-m` `t-l` `t-xl` | font size 0.8, 0.9, 1.15, 1.5, 2.2 em  |
 | `t-row`                         | flex row with wrapping and a 1.2em gap |
 | `t-line`                        | block line                             |
+| `t-gap`                         | 6px space above the element            |
 
 `size` sets the base font: `s` 10px, `m` 12px (default), `l` 16px.
 At least one of `title`, `source`, `body` is required.
