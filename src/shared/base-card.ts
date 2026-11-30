@@ -6,6 +6,7 @@ import {
   type TemplateResult,
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { styleMap } from 'lit/directives/style-map.js';
 
 import { ActionController, type ActionKind, type ActionsConfig, fireAction } from './actions';
 import { ClockController } from './clock';
@@ -25,7 +26,7 @@ interface CardActions {
  * - `validateConfig()` — throw a readable `Error` for invalid configs;
  * - `watchedEntities()` — entities whose changes re-render (default: `entity`);
  * - `defaultActions()` — tap/hold used when the config has none;
- * - `cardClass()` — extra classes on `ha-card`;
+ * - `cardClass()` / `cardStyle()` — extra classes / inline style on `ha-card`;
  * - `tickMs()` — period of the shared clock (default: none);
  * - `fillsCell()` — stretch to the grid cell's height (default: yes);
  * - `getCardSize()` / `getGridOptions()` — masonry and sections sizes.
@@ -176,11 +177,19 @@ export abstract class BoberBaseCard<
     return '';
   }
 
+  /** Inline style properties of `ha-card` (applied with `styleMap`), e.g. a border colour. */
+  protected cardStyle(): Readonly<Record<string, string>> {
+    return {};
+  }
+
   protected render(): TemplateResult {
     const hold = this.hasActions() ? 'hold' : '';
-    return html`<ha-card class="bober-card ${hold} ${this.cardClass()}"
-      >${this.renderBody()}</ha-card
-    >`;
+    const cls = `bober-card ${hold} ${this.cardClass()}`;
+    const style = this.cardStyle();
+    // No `style` attribute at all unless a card sets some.
+    return Object.keys(style).length
+      ? html`<ha-card class=${cls} style=${styleMap(style)}>${this.renderBody()}</ha-card>`
+      : html`<ha-card class=${cls}>${this.renderBody()}</ha-card>`;
   }
 
   /** Card-specific default actions; the config's own tap/hold actions override them. */

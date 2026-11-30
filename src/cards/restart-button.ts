@@ -1,0 +1,233 @@
+import { css, html, type TemplateResult } from 'lit';
+
+import { BoberBaseCard } from '../shared/base-card';
+import {
+  actionField,
+  computeLabel,
+  entityField,
+  firstEntityOf,
+  type HaConfigForm,
+  iconField,
+  textField,
+} from '../shared/editor';
+import { renderIcon } from '../shared/icon';
+import { attributeOf, isItem, namedItems } from '../shared/lists';
+import { registerCard } from '../shared/register';
+import { iconStyles, nameStyles } from '../shared/styles';
+import type { ActionConfig, HomeAssistant } from '../shared/types';
+
+export interface BoberRestartButtonConfig {
+  type: string;
+  name?: string;
+  icon?: string;
+  container_name?: string;
+  containers_entity: string;
+  stats_entity: string;
+  icon_color?: string;
+  border_color?: string;
+  tap_action?: ActionConfig;
+  hold_action?: ActionConfig;
+}
+
+/** The details line of a container: `cls` and `text` are the state, `sub` the dim rest. */
+export interface ContainerDetails {
+  cls: string;
+  text: string;
+  sub: string;
+}
+
+/** Non-empty string, else undefined. */
+const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);
+
+/** `fmt(n)` of a numeric value (a number or numeric string), `--` for anything else. */
+function numeric(v: unknown, fmt: (n: number) => string): string {
+  if (v == null || v === '' || typeof v === 'object' || typeof v === 'boolean') return '--';
+  const n = Number(v);
+  return Number.isFinite(n) ? fmt(n) : '--';
+}
+
+/**
+ * `● STATE / HEALTH · cpu X% · NM · uptime` of the container `name`, from the `containers`
+ * lists of the two sensors. The state is red and blinking while restarting or unhealthy,
+ * green when running, dim otherwise. Malformed lists give `● UNKNOWN` and `--`; never throws.
+ */
+export function containerDetails(
+  name: string,
+  containers: unknown,
+  stats: unknown,
+): ContainerDetails {
+  const stat = namedItems(stats).find((c) => c.name === name) ?? {};
+  const info = namedItems(containers).find((c) => c.name === name) ?? {};
+  const state = (str(info.state) ?? str(stat.state) ?? 'unknown').toLowerCase();
+  const health = (str(info.health) ?? '').toLowerCase();
+  const bad = state === 'restarting' || health === 'unhealthy';
+  const cls = bad ? 'r alarm' : state === 'running' ? 'g' : 'd';
+  const cpu = numeric(stat.cpu_percent, (n) => `${n.toFixed(1)}%`);
+  const mem = numeric(stat.memory_usage_mib, (n) => `${Math.round(n)}M`);
+  const up = (str(info.status) ?? '').replace(/^Up /, '');
+  const healthText = health && health !== 'none' ? ` / ${health.toUpperCase()}` : '';
+  return {
+    cls,
+    text: `● ${state.toUpperCase()}${healthText}`,
+    sub: ` · cpu ${cpu} · ${mem}${up ? ` · ${up}` : ''}`,
+  };
+}
+
+const TAP_HELP =
+  'No default: the card never calls a service itself. Choose "Perform action" and add a ' +
+  'confirmation in YAML, e.g. `tap_action: {action: perform-action, perform_action: ' +
+  'rest_command.docker_restart, data: {name: vpn}, confirmation: {text: "Restart vpn?"}}`. ' +
+  'Home Assistant asks first and runs it.';
+
+/** Container restart button: icon, name and a live `● STATE · cpu · mem · uptime` line. */
+export class BoberRestartButtonCard extends BoberBaseCard<BoberRestartButtonConfig> {
+  static getConfigForm(): HaConfigForm {
+    return {
+      schema: [
+        textField('name'),
+        iconField(),
+        textField('container_name'),
+        entityField('containers_entity'),
+        entityField('stats_entity'),
+        textField('icon_color'),
+        textField('border_color'),
+        actionField('tap_action'),
+        actionField('hold_action'),
+      ],
+      computeLabel,
+      computeHelper: (s: { name: string }) => {
+        switch (s.name) {
+          case 'container_name':
+            return 'Container to show; defaults to `tap_action.data.name`.';
+          case 'containers_entity':
+            return 'Sensor with a `containers` attribute: [{name, state, health, status}].';
+          case 'stats_entity':
+            return 'Sensor with a `containers` attribute: [{name, cpu_percent, memory_usage_mib}].';
+          case 'tap_action':
+            return TAP_HELP;
+          case 'hold_action':
+            return 'Default: more-info of the containers sensor.';
+          default:
+            return undefined;
+        }
+      },
+    };
+  }
+
+  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
+    const sensor = firstEntityOf(hass, ['sensor']);
+    return {
+      type: 'custom:bober-restart-button',
+      name: 'Restart',
+      container_name: 'my-container',
+      containers_entity: sensor ?? 'sensor.docker_containers',
+      stats_entity: sensor ?? 'sensor.docker_container_stats',
+    };
+  }
+
+  static styles = [
+    BoberBaseCard.styles,
+    iconStyles,
+    nameStyles,
+    css`
+      ha-card.bober-card {
+        padding: 8px 10px;
+        min-height: 50px;
+        box-sizing: border-box;
+        cursor: pointer;
+        border-color: rgba(0, 255, 156, 0.22);
+        display: grid;
+        grid-template-areas: 'i n' 'i details';
+        grid-template-columns: 22px minmax(0, 1fr);
+        grid-template-rows: min-content min-content;
+        column-gap: 8px;
+        row-gap: 1px;
+        align-content: center;
+      }
+      ha-icon {
+        grid-area: i;
+        align-self: center;
+        justify-self: center;
+        color: var(--bober-green, #00ff9c);
+      }
+      .name {
+        grid-area: n;
+        align-self: end;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .details {
+        grid-area: details;
+        justify-self: start;
+        align-self: start;
+        max-width: 100%;
+        font-size: 9.5px;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    `,
+  ];
+
+  protected validateConfig(config: Partial<BoberRestartButtonConfig>): void {
+    if (!config.containers_entity) throw new Error('containers_entity is required');
+    if (!config.stats_entity) throw new Error('stats_entity is required');
+  }
+
+  protected watchedEntities(): string[] {
+    return [this.config.containers_entity, this.config.stats_entity];
+  }
+
+  protected defaultActions(): { hold_action: ActionConfig } {
+    return { hold_action: { action: 'more-info', entity: this.config.containers_entity } };
+  }
+
+  protected cardStyle(): Record<string, string> {
+    const c = this.config;
+    return c.border_color ? { 'border-color': c.border_color } : {};
+  }
+
+  getCardSize(): number {
+    return 1;
+  }
+
+  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
+    return { columns: 6, rows: 1 };
+  }
+
+  /** `container_name`, else the `name` in the tap action's data. */
+  private containerName(): string {
+    const c = this.config;
+    const data: unknown = c.tap_action?.data;
+    return c.container_name || (isItem(data) ? (str(data.name) ?? '') : '');
+  }
+
+  protected renderBody(): TemplateResult {
+    const c = this.config;
+    const d = containerDetails(
+      this.containerName(),
+      attributeOf(this.hass, c.containers_entity, 'containers'),
+      attributeOf(this.hass, c.stats_entity, 'containers'),
+    );
+    const style: Record<string, string> = c.icon_color ? { color: c.icon_color } : {};
+    return html`${renderIcon(c.icon ?? 'mdi:restart', 18, { placeholder: true, style })}
+      <span class="name">${c.name ?? ''}</span>
+      <span class="details"
+        ><span class=${d.cls}>${d.text}</span><span class="d">${d.sub}</span></span
+      >`;
+  }
+}
+
+registerCard(
+  {
+    type: 'bober-restart-button',
+    name: 'Bober Restart Button',
+    description: 'Container restart button with live state, cpu, memory and uptime',
+  },
+  BoberRestartButtonCard,
+);

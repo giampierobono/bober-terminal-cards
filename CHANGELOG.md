@@ -91,6 +91,11 @@
   day separators, `rows` (25) and a YAML-only `quiet` list of entity id prefixes whose `off` is dim,
   not red. Scrolls inside a 420 px box; the title shows `last Xm ago` and refreshes every minute.
   Malformed data shows `waiting for the first state change`. 12 columns, auto height.
+- `bober-restart-button`: container button with icon, name and a `● STATE / HEALTH · cpu · mem · uptime`
+  line read from `containers_entity` and `stats_entity` (`containers` attributes) for `container_name`.
+  No built-in service: your `tap_action` (with `confirmation`) is fired as a standard action, so tapping
+  does nothing without one. Hold opens more-info of the containers sensor. `icon_color`, `border_color`.
+  Malformed data shows `● UNKNOWN`. 6 columns, 1 row.
 - Visual editors (`getConfigForm`) and stub configs for every card.
 
 ### Shared foundation
