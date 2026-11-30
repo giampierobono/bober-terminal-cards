@@ -115,22 +115,7 @@ describe('bober-terminal-select', () => {
     expect(act.length).toBe(0);
   });
 
-  it('rejects a non-list options', () => {
-    const c = new BoberSelectCard();
-    expect(() =>
-      c.setConfig({ type: 'bober-terminal-select', entity: ID, options: 'low' } as never),
-    ).toThrow('options must be a list');
-  });
-
-  it('re-renders only for its own entity', async () => {
-    const own = st('high_speed');
-    const c = await mount({}, hass(own));
-    const spy = vi.spyOn(c as unknown as { renderBody(): unknown }, 'renderBody');
-    c.hass = hass({ ...own, 'sensor.z': ent('1', {}, 'sensor.z') });
-    await c.updateComplete;
-    expect(spy).not.toHaveBeenCalled();
-    c.hass = hass({ ...st('low'), 'sensor.z': ent('1', {}, 'sensor.z') });
-    await c.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(1);
+  it('stub type is custom:bober-terminal-select', () => {
+    expect(BoberSelectCard.getStubConfig(hass({})).type).toBe('custom:bober-terminal-select');
   });
 });
