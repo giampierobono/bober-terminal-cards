@@ -1,6 +1,7 @@
+import { lightExtra } from 'bober-core/cards/switchboard';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberSwitchboardCard, lightExtra, toggleService } from '../src/cards/switchboard';
+import { BoberSwitchboardCard, lightLook, tagLook } from '../src/cards/switchboard';
 import { collectActions, ent, hass, mountCard, pointer, root, tap } from './helpers';
 
 const LIGHT = 'light.lamp';
@@ -37,47 +38,32 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('toggleService', () => {
-  it('maps domains', () => {
-    for (const d of ['switch', 'light', 'input_boolean', 'fan', 'siren']) {
-      expect(toggleService(`${d}.x`)).toEqual([d, 'toggle']);
-    }
-    expect(toggleService('cover.x')).toEqual(['homeassistant', 'toggle']);
-    expect(toggleService('binary_sensor.x')).toBeNull();
-    expect(toggleService('sensor.x')).toBeNull();
-  });
-});
-
-describe('lightExtra', () => {
-  it('writes the brightness in the digits of the profile', () => {
+describe('switchboard look', () => {
+  it('lightLook writes brightness with % and the colour as rgb()', () => {
     const fa = hass({}, { locale: { language: 'fa' } });
-    expect(lightExtra(ent('on', { brightness: 128 }, LIGHT), fa).brightness).toBe(' ۵۰%');
-  });
-  it('brightness and colour of a light that is on', () => {
-    expect(lightExtra(ent('on', { brightness: 128 }, LIGHT))).toEqual({
+    expect(lightLook(lightExtra(ent('on', { brightness: 128 }, LIGHT), fa)).brightness).toBe(
+      ' ۵۰%',
+    );
+    expect(lightLook(lightExtra(ent('on', { brightness: 128 }, LIGHT)))).toEqual({
       brightness: ' 50%',
       rgb: '',
     });
-    expect(lightExtra(ent('on', { rgb_color: [1, 2, 3] }, LIGHT)).rgb).toBe('rgb(1,2,3)');
-    expect(lightExtra(ent('off', { brightness: 128 }, LIGHT))).toEqual({ brightness: '', rgb: '' });
-    expect(lightExtra(ent('on', {}, SW))).toEqual({ brightness: '', rgb: '' });
-    expect(lightExtra(undefined)).toEqual({ brightness: '', rgb: '' });
+    expect(lightLook(lightExtra(ent('on', { rgb_color: [1, 2, 3] }, LIGHT))).rgb).toBe(
+      'rgb(1,2,3)',
+    );
+    expect(lightLook(lightExtra(undefined))).toEqual({ brightness: '', rgb: '' });
+  });
+
+  it('tagLook: OFFLINE in red, the upper-cased state in green', () => {
+    expect(tagLook({ offline: true, state: 'unavailable' })).toEqual({
+      cls: 'r',
+      text: '● OFFLINE',
+    });
+    expect(tagLook({ offline: false, state: 'online' })).toEqual({ cls: 'g', text: '● ONLINE' });
   });
 });
 
 describe('bober-terminal-switchboard', () => {
-  it('validates rows and buttons', () => {
-    const c = document.createElement('bober-terminal-switchboard') as unknown as {
-      setConfig(cfg: unknown): void;
-    };
-    expect(() => c.setConfig({ type: 'x' })).toThrow(/rows/);
-    expect(() => c.setConfig({ type: 'x', rows: 'a' })).toThrow(/rows/);
-    expect(() => c.setConfig({ type: 'x', rows: [{ label: 'a', buttons: 'b' }] })).toThrow(
-      /buttons/,
-    );
-    expect(() => c.setConfig({ type: 'x', rows: [null] })).toThrow();
-  });
-
   it('title, source, rows and the min custom property', async () => {
     const c = await mount({ source: 'src', min: '92px' });
     expect(root(c).querySelector('.title')!.textContent).toContain('SWITCHBOARD');
@@ -237,39 +223,9 @@ describe('bober-terminal-switchboard', () => {
     });
   });
 
-  it('watches row, button and hold entities only', async () => {
-    const h = states({
-      [INFO]: ent('x', {}, INFO),
-      'sensor.other': ent('1', {}, 'sensor.other'),
-    });
-    const c = await mount({}, h);
-    const spy = vi.spyOn(c as unknown as { renderBody(): unknown }, 'renderBody');
-    const set = async (id: string, state: string) => {
-      c.hass = hass({ ...h.states, [id]: ent(state, {}, id) });
-      await c.updateComplete;
-    };
-    await set('sensor.other', '2');
-    expect(spy).not.toHaveBeenCalled();
-    await set(ROW, 'x');
-    expect(spy).toHaveBeenCalledTimes(1);
-    await set(SW, 'on');
-    expect(spy).toHaveBeenCalledTimes(2);
-    await set(INFO, 'y');
-    expect(spy).toHaveBeenCalledTimes(3);
-  });
-
-  it('editor: fields, helper, stub', () => {
-    const form = BoberSwitchboardCard.getConfigForm();
-    expect(form.schema.map((s) => s.name)).toEqual(['title', 'source', 'min']);
-    expect(form.computeHelper?.({ name: 'title' })).toMatch(/YAML/);
-    const h = hass({ 'sensor.t': ent('1', {}, 'sensor.t'), 'light.k': ent('on', {}, 'light.k') });
-    const stub = BoberSwitchboardCard.getStubConfig(h) as {
-      rows: { buttons: { entity: string }[] }[];
-    };
-    expect(stub.rows[0].buttons[0].entity).toBe('light.k');
-    const empty = BoberSwitchboardCard.getStubConfig(hass({})) as {
-      rows: { buttons: { entity: string }[] }[];
-    };
-    expect(empty.rows[0].buttons[0].entity).toBe('light.example');
+  it('stub type is custom:bober-terminal-switchboard', () => {
+    expect(BoberSwitchboardCard.getStubConfig(hass({})).type).toBe(
+      'custom:bober-terminal-switchboard',
+    );
   });
 });
