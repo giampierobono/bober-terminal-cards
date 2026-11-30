@@ -199,6 +199,35 @@ describe('bober-tile', () => {
       expect(icon.style.color).toBe('#ffb000');
     });
 
+    it('opens no subscription for a plain config', async () => {
+      const subscribe = vi.fn(() => Promise.resolve(() => Promise.resolve()));
+      const connection = { subscribeMessage: subscribe } as unknown as HassConnection;
+      await mount(
+        { entity: 'sensor.x', label: 'L', value: 'V', sub: 'S', level: 'ok', icon: 'mdi:fan' },
+        hass({ 'sensor.x': ent('1') }, { connection }),
+      );
+      await flush();
+      expect(subscribe).not.toHaveBeenCalled();
+    });
+
+    it('unsubscribes a template that a new config drops', async () => {
+      const unsub = vi.fn(() => Promise.resolve());
+      const subscribe = vi.fn(() => Promise.resolve(unsub));
+      const connection = { subscribeMessage: subscribe } as unknown as HassConnection;
+      const card = await mount(
+        { entity: 'sensor.x', value: T.value },
+        hass({ 'sensor.x': ent('1') }, { connection }),
+      );
+      await flush();
+      expect(subscribe).toHaveBeenCalledTimes(1);
+      card.setConfig({ type: 'custom:bober-tile', entity: 'sensor.x', value: 'PLAIN' });
+      await card.updateComplete;
+      await flush();
+      expect(unsub).toHaveBeenCalledTimes(1);
+      expect(subscribe).toHaveBeenCalledTimes(1);
+      expect(text(card, '.value')).toBe('PLAIN');
+    });
+
     it('treats an unknown level result as off and accepts a level template', async () => {
       const { connection, subs } = mockConnection();
       const el = new BoberTileCard();
