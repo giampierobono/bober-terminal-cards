@@ -43,11 +43,11 @@ function num(v: unknown, fallback: number): number {
 }
 
 /**
- * The tolerance band: 5 when unset; otherwise the number, with `null`, junk
- * and negatives as 0 (the source's `Number(variables.tolerance) || 0`).
+ * The tolerance band: 5 when unset or `null` (a blank YAML key); otherwise
+ * the number, with junk and negatives as 0.
  */
 function toleranceOf(v: unknown): number {
-  return Math.max(0, v === undefined ? 5 : num(v, 0));
+  return v == null ? 5 : Math.max(0, num(v, 0));
 }
 
 /** A numeric state (or attribute) of an entity, or `null`. */

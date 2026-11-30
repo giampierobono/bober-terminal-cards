@@ -99,8 +99,10 @@ describe('bober-setpoint', () => {
     expect(style(out, '.tgt')).toContain('left: 100%');
   });
 
-  it('min/max null use 0 and 100; an unset tolerance is 5', async () => {
-    const c = await mount({ min: null, max: null }, hass(st('55', '50')));
+  it('min/max null use 0 and 100; tolerance null (a blank key) is 5', async () => {
+    expect(setpointModel(54, 50, { tolerance: null }).level).toBe('ok');
+    expect(setpointModel(54, 50, {}).level).toBe('ok');
+    const c = await mount({ min: null, max: null, tolerance: null }, hass(st('55', '50')));
     expect(style(c, '.mark')).toContain('left: 55%');
     expect(q(c, '.sp-verdict')!.textContent).toContain('ON TARGET');
     expect(q(c, '.sp-lo')!.textContent).toBe('0');
@@ -139,8 +141,8 @@ describe('bober-setpoint', () => {
     expect(q(c, '.band')).toBeNull();
   });
 
-  it('a null, junk or negative tolerance is 0, like the source', async () => {
-    for (const tolerance of [null, 'abc', -5]) {
+  it('a junk or negative tolerance is 0', async () => {
+    for (const tolerance of ['abc', -5]) {
       expect(setpointModel(50.5, 50, { tolerance } as never).level).toBe('bad');
       expect(setpointModel(50, 50, { tolerance } as never).level).toBe('ok');
       const c = await mount({ tolerance, direction: 'both' }, hass(st('52', '50')));
