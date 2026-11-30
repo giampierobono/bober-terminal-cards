@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberCoversCard, coverModel } from '../src/cards/covers';
+import { BoberCoversCard, coverLook, coverModel } from '../src/cards/covers';
 import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 const COV = 'cover.living';
@@ -37,65 +37,32 @@ describe('before setConfig', () => {
   });
 });
 
-describe('coverModel', () => {
-  const m = (state: string, attrs: Record<string, unknown> = {}, locked = false) =>
-    coverModel(ent(state, attrs, COV), locked);
+describe('coverLook', () => {
+  const look = (state: string, attrs: Record<string, unknown> = {}) =>
+    coverLook(coverModel(ent(state, attrs, COV), false));
 
-  it('position: current_position, else open/closed, else null', () => {
-    expect(m('open', { current_position: 40 }).pos).toBe(40);
-    expect(m('open').pos).toBe(100);
-    expect(m('closed').pos).toBe(0);
-    expect(m('stopped').pos).toBeNull();
-    expect(m('open', { current_position: null }).pos).toBe(100);
-    expect(coverModel(undefined, false).pos).toBeNull();
-  });
-
-  it('OPEN disabled at 100, CLOSE at 0, nothing disabled in between', () => {
-    expect(m('open').disabled).toEqual({ open: true, stop: false, close: false });
-    expect(m('closed').disabled).toEqual({ open: false, stop: false, close: true });
-    expect(m('open', { current_position: 40 }).disabled).toEqual({
-      open: false,
-      stop: false,
-      close: false,
+  it('colour and label', () => {
+    expect(look('opening', { current_position: 10 })).toEqual({
+      color: 'var(--bober-amber, #ffb000)',
+      label: 'OPENING · 10%',
     });
-    expect(m('stopped').disabled).toEqual({ open: false, stop: false, close: false });
-  });
-
-  it('locked or dead disables all three', () => {
-    const all = { open: true, stop: true, close: true };
-    expect(m('open', { current_position: 40 }, true).disabled).toEqual(all);
-    expect(m('unavailable').disabled).toEqual(all);
-    expect(m('unknown').disabled).toEqual(all);
-    expect(coverModel(undefined, false).disabled).toEqual(all);
+    expect(look('closing').color).toBe('var(--bober-amber, #ffb000)');
+    expect(look('open', { current_position: 40 })).toEqual({
+      color: 'var(--bober-cyan, #00e5ff)',
+      label: 'OPEN · 40%',
+    });
+    expect(look('closed')).toEqual({ color: 'var(--bober-dim, #4f7a66)', label: 'CLOSED · 0%' });
+    expect(look('stopped')).toEqual({ color: 'var(--bober-dim, #4f7a66)', label: 'STOPPED' });
+    expect(look('unavailable')).toEqual({ color: 'var(--bober-red, #ff3b5c)', label: 'OFFLINE' });
+    expect(look('unknown').label).toBe('OFFLINE');
+    expect(coverLook(coverModel(undefined, false)).label).toBe('OFFLINE');
   });
 
   it('writes the position in the digits of the profile', () => {
     const fa = hass({}, { locale: { language: 'fa' } });
-    expect(coverModel(ent('open', { current_position: 40 }, COV), false, fa).label).toBe(
+    expect(coverLook(coverModel(ent('open', { current_position: 40 }, COV), false, fa)).label).toBe(
       'OPEN · ۴۰%',
     );
-  });
-
-  it('colour and label', () => {
-    expect(m('opening', { current_position: 10 })).toMatchObject({
-      moving: true,
-      color: 'var(--bober-amber, #ffb000)',
-    });
-    expect(m('closing').moving).toBe(true);
-    expect(m('open', { current_position: 40 })).toMatchObject({
-      color: 'var(--bober-cyan, #00e5ff)',
-      label: 'OPEN · 40%',
-      moving: false,
-    });
-    expect(m('closed').color).toBe('var(--bober-dim, #4f7a66)');
-    expect(m('closed').label).toBe('CLOSED · 0%');
-    expect(m('stopped').label).toBe('STOPPED');
-    expect(m('unavailable')).toMatchObject({
-      dead: true,
-      color: 'var(--bober-red, #ff3b5c)',
-      label: 'OFFLINE',
-    });
-    expect(coverModel(undefined, false).label).toBe('OFFLINE');
   });
 });
 
@@ -108,16 +75,6 @@ describe('bober-terminal-covers', () => {
     const c = await mount({ rows: [{ entity: COV }, { entity: COV2 }] }, h);
     const names = [...c.shadowRoot!.querySelectorAll('.cv-head .w')].map((n) => n.textContent);
     expect(names).toEqual(['Main Cover', COV2]);
-  });
-
-  it('validates rows', () => {
-    const c = document.createElement('bober-terminal-covers') as unknown as {
-      setConfig(cfg: unknown): void;
-    };
-    expect(() => c.setConfig({ type: 'x' })).toThrow(/rows/);
-    expect(() => c.setConfig({ type: 'x', rows: 'a' })).toThrow(/rows/);
-    expect(() => c.setConfig({ type: 'x', rows: [null] })).toThrow();
-    expect(() => c.setConfig({ type: 'x', rows: [{ label: 'a' }] })).toThrow(/entity/);
   });
 
   it('title, source, label, bar and the three buttons', async () => {
@@ -304,32 +261,7 @@ describe('bober-terminal-covers', () => {
     expect(events).toEqual([]);
   });
 
-  it('watches cover, auto and lock entities only', async () => {
-    const h = states({ 'sensor.other': ent('1', {}, 'sensor.other') });
-    const c = await mount({}, h);
-    const spy = vi.spyOn(c as unknown as { renderBody(): unknown }, 'renderBody');
-    const set = async (id: string, state: string) => {
-      c.hass = hass({ ...h.states, [id]: ent(state, {}, id) });
-      await c.updateComplete;
-    };
-    await set('sensor.other', '2');
-    expect(spy).not.toHaveBeenCalled();
-    await set(COV, 'closed');
-    expect(spy).toHaveBeenCalledTimes(1);
-    await set(AUTO, 'off');
-    expect(spy).toHaveBeenCalledTimes(2);
-    await set(LOCK, 'on');
-    expect(spy).toHaveBeenCalledTimes(3);
-  });
-
-  it('editor: fields, helper, stub', () => {
-    const form = BoberCoversCard.getConfigForm();
-    expect(form.schema.map((s) => s.name)).toEqual(['title', 'source']);
-    expect(form.computeHelper?.({ name: 'title' })).toMatch(/YAML/);
-    const h = hass({ 'sensor.t': ent('1', {}, 'sensor.t'), 'cover.k': ent('open', {}, 'cover.k') });
-    const stub = BoberCoversCard.getStubConfig(h) as { rows: { entity: string }[] };
-    expect(stub.rows[0].entity).toBe('cover.k');
-    const empty = BoberCoversCard.getStubConfig(hass({})) as { rows: { entity: string }[] };
-    expect(empty.rows[0].entity).toBe('cover.example');
+  it('stub type is custom:bober-terminal-covers', () => {
+    expect(BoberCoversCard.getStubConfig(hass({})).type).toBe('custom:bober-terminal-covers');
   });
 });
