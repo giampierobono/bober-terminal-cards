@@ -150,6 +150,30 @@ describe('bober-terminal-countdown', () => {
     expect(q(c, '.status')!.textContent.trim()).toBe('OFFLINE');
   });
 
+  it('rows: numeric states follow the profile, text states stay as they are', async () => {
+    const YEAR = 'sensor.year';
+    const h = hass(
+      {
+        ...st('cooking'),
+        [WEIGHT]: ent('1234.5', { unit_of_measurement: 'g' }, WEIGHT),
+        [YEAR]: ent('2026', {}, YEAR),
+      },
+      { locale: { language: 'it' } },
+    );
+    const c = await mount(
+      {
+        rows: [
+          { label: 'W', entity: WEIGHT },
+          { label: 'Y', entity: YEAR },
+        ],
+      },
+      h,
+    );
+    const rows = [...root(c).querySelectorAll('.kv-row')];
+    expect(rows[0].children[1].textContent.replace(/\s+/g, ' ').trim()).toBe('1.234,5 g');
+    expect(rows[1].children[1].textContent.trim()).toBe('2026');
+  });
+
   it('rows: uppercase state with unit, -- for unavailable or missing', async () => {
     const c = await mount({
       rows: [

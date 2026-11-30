@@ -132,10 +132,29 @@ describe('bober-terminal-camera', () => {
     vi.setSystemTime(new Date(2026, 10, 29, 9, 5, 7));
     const c = await mount();
     expect((c as unknown as { tickMs(): number }).tickMs()).toBe(1000);
-    expect(text(c, '.top .clock')).toBe('09:05:07');
+    expect(text(c, '.top .clock')).toBe('9:05:07 AM');
     vi.advanceTimersByTime(1000);
     await c.updateComplete;
-    expect(text(c, '.top .clock')).toBe('09:05:08');
+    expect(text(c, '.top .clock')).toBe('9:05:08 AM');
+  });
+
+  it('shows the HUD clock in the time format of the profile', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date(2026, 10, 29, 14, 5, 7));
+    const clock = async (locale: Record<string, unknown>) => {
+      const h = hass(states('streaming'), { locale: { language: 'it', ...locale } });
+      const c = await mountCard<BoberCameraCard>('bober-terminal-camera', { entity: CAM }, h);
+      await settle(c);
+      return text(c, '.top .clock');
+    };
+    expect(await clock({})).toBe('14:05:07');
+    expect(await clock({ time_format: '12' })).toBe('2:05:07 PM');
+    expect(await clock({ language: 'en-US', time_format: '24' })).toBe('14:05:07');
+  });
+
+  it('keeps the HUD clock on one line', () => {
+    const css = (BoberCameraCard.styles as { cssText: string }[]).map((s) => s.cssText).join('\n');
+    expect(css).toMatch(/\.clock\s*\{[^}]*white-space:\s*nowrap/);
   });
 
   it('creates the picture-entity card once with the source options', async () => {

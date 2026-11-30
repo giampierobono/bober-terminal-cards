@@ -4,16 +4,21 @@ import {
   entityPrecision,
   formatAgo,
   formatAgoShort,
+  formatClock,
   formatDateTime,
+  formatDayMonth,
   formatEntityNumber,
   formatMinutes,
   formatNumber,
   formatRate,
+  formatTimestamp,
+  isNumericEntity,
   isUnavailable,
   joinValueUnit,
   levelClass,
   levelTag,
   localizeNumeric,
+  localizeState,
   numberLocale,
   stateClass,
   toFixedSafe,
@@ -41,11 +46,63 @@ describe('format helpers', () => {
     expect(formatAgo(null, NOW)).toBe('--');
     expect(formatAgo(undefined, NOW)).toBe('--');
   });
-  it('formatDateTime accepts epoch seconds and ISO', () => {
+  it('formatDateTime accepts epoch seconds, epoch milliseconds and ISO', () => {
     expect(formatDateTime(undefined, '1764417600')).toMatch(/^11\/29\/2025, \d\d?:00 [AP]M$/);
+    expect(formatDateTime(undefined, '1764417600000')).toMatch(/^11\/29\/2025, \d\d?:00 [AP]M$/);
     expect(formatDateTime(undefined, '2026-11-29T12:00:00Z')).toMatch(/^11\/29\/2026, /);
     expect(formatDateTime(undefined, 'bogus')).toBe('BOGUS');
-    expect(formatDateTime(undefined, '1700000000.5')).toMatch(/^11\/1\d\/2023, /);
+  });
+  it('formatDateTime returns other input upper-cased and unchanged', () => {
+    expect(formatDateTime(undefined, '1700000000.5')).toBe('1700000000.5');
+    expect(formatDateTime(undefined, '0')).toBe('0');
+    expect(formatDateTime(undefined, '12345')).toBe('12345');
+    expect(formatDateTime(undefined, '170000000012')).toBe('170000000012');
+    expect(formatDateTime(undefined, 'a1b')).toBe('A1B');
+  });
+  it('formatDateTime shows a date-only string as a local date without a time', () => {
+    const prof = (locale: Record<string, unknown>) =>
+      hass({}, { locale: { language: 'it', ...locale } });
+    expect(formatDateTime(prof({}), '2026-11-30')).toBe('30/11/2026');
+    expect(formatDateTime(prof({ language: 'en-US' }), '2026-11-30')).toBe('11/30/2026');
+    expect(formatDateTime(prof({ date_format: 'YMD' }), '2026-11-30')).toBe('2026/11/30');
+    expect(formatDateTime(prof({}), '2026-02-31')).toBe('2026-02-31');
+  });
+  it('formatDateTime handles midnight in every date and time format', () => {
+    const at = new Date(2026, 10, 30, 0, 7).toISOString();
+    const fmt = (time_format: string) =>
+      formatDateTime(
+        hass({}, { locale: { language: 'en-US', date_format: 'YMD', time_format } }),
+        at,
+      );
+    expect(fmt('24')).toBe('2026/11/30 00:07');
+    expect(fmt('12')).toBe('2026/11/30 12:07 AM');
+    expect(fmt('language')).toBe('2026/11/30 12:07 AM');
+  });
+  it('formatTimestamp shows seconds in the profile format', () => {
+    const d = new Date(2026, 10, 30, 14, 5, 9);
+    const prof = (locale: Record<string, unknown>) =>
+      hass({}, { locale: { language: 'it', ...locale } });
+    expect(formatTimestamp(prof({}), d, true)).toBe('30/11/2026 14:05:09');
+    expect(formatTimestamp(prof({ language: 'en-US' }), d, true)).toBe('11/30/2026, 2:05:09 PM');
+    expect(formatTimestamp(prof({ time_format: '12' }), d, true)).toBe('30/11/2026 2:05:09 PM');
+    expect(formatTimestamp(prof({}), d)).toBe('30/11/2026 14:05');
+  });
+  it('formatClock is the time of day alone, with optional seconds', () => {
+    const d = new Date(2026, 10, 30, 14, 5, 9);
+    const prof = (locale: Record<string, unknown>) =>
+      hass({}, { locale: { language: 'it', ...locale } });
+    expect(formatClock(prof({}), d, true)).toBe('14:05:09');
+    expect(formatClock(prof({ time_format: '12' }), d, true)).toBe('2:05:09 PM');
+    expect(formatClock(prof({ time_format: '24', language: 'en-US' }), d, false)).toBe('14:05');
+    expect(formatClock(undefined, new Date(2026, 10, 30, 0, 5, 9), true)).toBe('12:05:09 AM');
+  });
+  it('formatDayMonth is the day and the short month of the language, upper-case', () => {
+    const lang = (language: string) => hass({}, { locale: { language } });
+    expect(formatDayMonth(lang('it'), new Date(2026, 10, 30))).toBe('30 NOV');
+    expect(formatDayMonth(lang('it'), new Date(2026, 11, 1))).toBe('1 DIC');
+    expect(formatDayMonth(lang('it'), new Date(2026, 0, 5))).toBe('5 GEN');
+    expect(formatDayMonth(lang('en-US'), new Date(2026, 11, 5))).toBe('5 DEC');
+    expect(formatDayMonth(undefined, new Date(2026, 11, 5))).toBe('5 DEC');
   });
   it('formatDateTime follows the language of the profile', () => {
     const at = new Date(2026, 10, 30, 14, 5).toISOString();
@@ -70,13 +127,20 @@ describe('format helpers', () => {
   });
   it('formatDateTime follows time_format', () => {
     const at = new Date(2026, 10, 30, 14, 5).toISOString();
+    const at24 = new Date(2026, 10, 30, 14, 5);
     const fmt = (time_format: string, language = 'it') =>
       formatDateTime(hass({}, { locale: { language, time_format } }), at);
     expect(fmt('12')).toMatch(/^30\/11\/2026 2:05 PM$/i);
     expect(fmt('24', 'en-US')).toBe('11/30/2026, 14:05');
     expect(fmt('language')).toBe('30/11/2026 14:05');
     expect(fmt('language', 'en-US')).toBe('11/30/2026, 2:05 PM');
-    expect(fmt('system')).toMatch(/^30\/11\/2026|^11\/30\/2026|^\d/);
+    expect(fmt('system')).toBe(
+      new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
+        .format(at24)
+        .replace(/[\u202f\u00a0]/g, ' ')
+        .toUpperCase()
+        .replace(/^/, '30/11/2026 '),
+    );
   });
   it('formatDateTime keeps working with a bad language or input', () => {
     expect(
@@ -96,10 +160,52 @@ describe('format helpers', () => {
     expect(localizeNumeric(it_, '007')).toBe('007');
     expect(localizeNumeric(it_, '1e3')).toBe('1e3');
     expect(localizeNumeric(it_, '10.0.0.1')).toBe('10.0.0.1');
+    expect(localizeNumeric(it_, '1.234,5')).toBe('1.234,5');
     expect(localizeNumeric(it_, 'on')).toBe('on');
     expect(localizeNumeric(it_, '')).toBe('');
     const none = hass({}, { locale: { language: 'it', number_format: 'none' } });
     expect(localizeNumeric(none, '1234.5')).toBe('1234.5');
+    const comma = hass({}, { locale: { language: 'it', number_format: 'comma_decimal' } });
+    expect(localizeNumeric(comma, '1234.5')).toBe('1,234.5');
+  });
+  it('localizeNumeric never changes digits: text that does not round-trip is left alone', () => {
+    const it_ = hass({}, { locale: { language: 'it' } });
+    expect(localizeNumeric(it_, '12345678901234567')).toBe('12345678901234567');
+    expect(localizeNumeric(it_, '1234567890123456')).toBe('1234567890123456');
+    expect(localizeNumeric(it_, '0.1234567890123456789')).toBe('0.1234567890123456789');
+    expect(localizeNumeric(it_, '123456789012345')).toBe('123.456.789.012.345');
+    expect(localizeNumeric(it_, '-0')).toBe('-0');
+  });
+  it('isNumericEntity: sensors with a unit or state class, number-like domains', () => {
+    const e = (id: string, attrs: Record<string, unknown> = {}) => ent('5', attrs, id);
+    expect(isNumericEntity(e('sensor.t', { unit_of_measurement: '°C' }))).toBe(true);
+    expect(isNumericEntity(e('sensor.t', { state_class: 'measurement' }))).toBe(true);
+    expect(isNumericEntity(e('sensor.t'))).toBe(false);
+    expect(isNumericEntity(e('sensor.t', { unit_of_measurement: '' }))).toBe(false);
+    expect(isNumericEntity(e('number.n'))).toBe(true);
+    expect(isNumericEntity(e('input_number.n'))).toBe(true);
+    expect(isNumericEntity(e('counter.c'))).toBe(true);
+    expect(isNumericEntity(e('input_text.t'))).toBe(false);
+    expect(isNumericEntity(e('binary_sensor.b', { unit_of_measurement: 'x' }))).toBe(false);
+  });
+  it('localizeState localizes numeric entities only', () => {
+    const it_ = hass({}, { locale: { language: 'it' } });
+    const num = ent('1234.5', { unit_of_measurement: 'W' }, 'sensor.p');
+    expect(localizeState(it_, num)).toBe('1.234,5');
+    expect(localizeState(it_, ent('2026', {}, 'sensor.year'))).toBe('2026');
+    expect(localizeState(it_, ent('2025.11', {}, 'sensor.version'))).toBe('2025.11');
+    expect(localizeState(it_, ent('8080', {}, 'input_text.port'))).toBe('8080');
+    expect(localizeState(it_, ent('1.10', {}, 'sensor.v'))).toBe('1.10');
+    expect(localizeState(it_, ent('2026', {}, 'sensor.year'), true)).toBe('2.026');
+    expect(localizeState(it_, undefined)).toBe('');
+    expect(localizeState(it_, ent('unavailable', { unit_of_measurement: 'W' }, 'sensor.p'))).toBe(
+      'unavailable',
+    );
+  });
+  it('formatNumber can switch grouping off', () => {
+    const it_ = hass({}, { locale: { language: 'it' } });
+    expect(formatNumber(it_, 12345.6, 1, { grouping: false })).toBe('12345,6');
+    expect(formatNumber(it_, 12345.6, 1)).toBe('12.345,6');
   });
   it('classes and tags', () => {
     expect([levelClass('ok'), levelClass('warn'), levelClass('bad'), levelClass('off')]).toEqual([
@@ -204,9 +310,9 @@ describe('number formatting', () => {
     expect(formatEntityNumber(reg, ent('21.46'), 0)).toBe('21');
     expect(formatEntityNumber(reg, ent('21.46'))).toBe('21,5');
     expect(formatEntityNumber(en, ent('21.46'))).toBe('21.46');
-    expect(formatEntityNumber(hass({}, { locale: { language: 'it' } }), ent('1234.5'))).toBe(
-      '1.234,5',
-    );
+    const it_ = hass({}, { locale: { language: 'it' } });
+    expect(formatEntityNumber(it_, ent('1234.5', { unit_of_measurement: 'W' }))).toBe('1.234,5');
+    expect(formatEntityNumber(it_, ent('2026'))).toBe('2026');
     expect(formatEntityNumber(reg, ent('heating'), 1)).toBe('heating');
     expect(formatEntityNumber(en, ent('21.46'), NaN)).toBe('21.46');
   });
@@ -221,6 +327,7 @@ describe('panel value formats', () => {
     expect(formatRate(en, 1048576)).toBe('1.0 MB/s');
     expect(formatRate(en, 5e12)).toBe('4,656.6 GB/s');
     expect(formatRate(en, Number.NaN)).toBe('--');
+    expect(formatRate(en, 1023.96 * 1024)).toBe('1.0 MB/s');
   });
 
   it('formatRate follows the number format of the profile', () => {

@@ -9,6 +9,7 @@ import {
   numberField,
   textField,
 } from '../shared/editor';
+import { formatClock, formatDayMonth, formatNumber } from '../shared/format';
 import { attributeOf, isItem } from '../shared/lists';
 import { registerCard } from '../shared/register';
 import type { HomeAssistant } from '../shared/types';
@@ -48,16 +49,21 @@ export interface EventLine {
   cls: 'g' | 'r' | 'a' | 'd';
 }
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const GOOD = ['on', 'none', 'home', 'running', 'ok'];
 const DEFAULT_ROWS = 25;
-
-const pad = (n: number): string => String(n).padStart(2, '0');
 
 /** Text of a string or number; `fallback` for anything else (missing, empty, an object). */
 function textOf(v: unknown, fallback: string): string {
   if (typeof v === 'number') return String(v);
   return typeof v === 'string' && v !== '' ? v : fallback;
+}
+
+/**
+ * Text of a `from`/`to` value: a JS number in the user's number format, a string as it is
+ * (the log holds Home Assistant's raw states, so each value is formatted once).
+ */
+function valueOf(hass: HomeAssistant | undefined, v: unknown): string {
+  return typeof v === 'number' && Number.isFinite(v) ? formatNumber(hass, v) : textOf(v, '—');
 }
 
 /** Colour class of a state value: green for good states, red (or dim when quiet) for `off`, else amber. */
@@ -79,28 +85,34 @@ function eventDate(e: unknown): Date | undefined {
 }
 
 /**
- * The first `rows` events (newest first) as log lines in local time. Items that are not
+ * The first `rows` events (newest first) as log lines in local time, with the time, day and
+ * numbers in the profile of `hass`. Items that are not
  * objects or have no valid ISO `t` are dropped; anything that is not a list gives no lines.
  */
-export function eventLines(events: unknown, quiet: string[], rows: number): EventLine[] {
+export function eventLines(
+  events: unknown,
+  quiet: string[],
+  rows: number,
+  hass?: HomeAssistant,
+): EventLine[] {
   if (!Array.isArray(events)) return [];
   let day = '';
   const lines: EventLine[] = [];
   for (const e of (events as unknown[]).slice(0, rows)) {
     const d = eventDate(e);
     if (!d || !isItem(e)) continue;
-    const k = `${pad(d.getDate())} ${MONTHS[d.getMonth()]}`;
+    const k = d.toDateString();
     const line: EventLine = {
-      time: `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`,
+      time: formatClock(hass, d, true),
       label: textOf(e.name || e.id, '?')
         .toUpperCase()
         .replace(/\s+/g, '.'),
       // `—` marks a missing from/to (e.g. the first state of a new entity).
-      from: textOf(e.from, '—').toUpperCase(),
-      to: textOf(e.to, '—').toUpperCase(),
+      from: valueOf(hass, e.from).toUpperCase(),
+      to: valueOf(hass, e.to).toUpperCase(),
       cls: stateClass(e.id, e.to, quiet),
     };
-    if (k !== day) line.daySep = k;
+    if (k !== day) line.daySep = formatDayMonth(hass, d);
     day = k;
     lines.push(line);
   }
@@ -154,9 +166,12 @@ export class BoberEventLogCard extends BoberBaseCard<BoberEventLogConfig> {
         scrollbar-color: rgba(0, 255, 156, 0.3) transparent;
       }
       .log .row {
-        grid-template-columns: 62px minmax(0, 1fr) auto;
+        grid-template-columns: max-content minmax(0, 1fr) auto;
         font-size: 11px;
         padding: 3px 2px;
+      }
+      .log .time {
+        white-space: nowrap;
       }
       .daysep {
         font-size: 9.5px;
@@ -194,7 +209,7 @@ export class BoberEventLogCard extends BoberBaseCard<BoberEventLogConfig> {
   private renderLine(l: EventLine): TemplateResult {
     return html`${l.daySep ? html`<div class="d daysep">── ${l.daySep} ──</div>` : ''}
       <div class="row ${l.cls === 'r' ? 'bad' : ''}">
-        <span class="d">${l.time}</span>
+        <span class="d time">${l.time}</span>
         <span class="w ell">${l.label}</span>
         <span class="ell arrow"
           ><span class="d">${l.from} →</span> <span class="${l.cls}">${l.to}</span></span
@@ -206,7 +221,7 @@ export class BoberEventLogCard extends BoberBaseCard<BoberEventLogConfig> {
     const c = this.config;
     const events = attributeOf(this.hass, c.entity, 'events');
     const rows = typeof c.rows === 'number' && c.rows > 0 ? c.rows : DEFAULT_ROWS;
-    const lines = eventLines(events, c.quiet ?? [], rows);
+    const lines = eventLines(events, c.quiet ?? [], rows, this.hass);
     return html`<div class="title">
         <span><b>&gt; ${c.title || 'EVENT.LOG'}</b></span>
         <span>${lines.length} events · ${lastAgo(events, Date.now())}</span>

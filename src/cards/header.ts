@@ -9,7 +9,7 @@ import {
   type HaConfigForm,
   textField,
 } from '../shared/editor';
-import { toStateList } from '../shared/format';
+import { formatTimestamp, toStateList } from '../shared/format';
 import { registerCard } from '../shared/register';
 import { TemplateController } from '../shared/template';
 import type { HomeAssistant } from '../shared/types';
@@ -130,12 +130,6 @@ export function headerHealthy(hass: HomeAssistant | undefined, c: BoberHeaderCon
   return !c.health_entity || stateOf(hass, c.health_entity) === 'on';
 }
 
-/** `YYYY-MM-DD HH:MM:SS` in local time. */
-function timestamp(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-}
-
 /**
  * Connected headers that want the view sweep, in connection order. The first
  * one draws the band, so a page shows exactly one however many headers it has.
@@ -198,6 +192,9 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
         gap: 4px 12px;
         font-size: 10px;
         letter-spacing: 0.2em;
+      }
+      .stamp {
+        white-space: nowrap;
       }
       .prompt {
         font-size: clamp(17px, 3.4vw, 30px);
@@ -347,7 +344,7 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
       </div>
       <div class="status">
         <span class="verdict">${verdict}</span
-        ><span class="stamp d">${up}${timestamp(new Date())}</span>
+        ><span class="stamp d">${up}${formatTimestamp(this.hass, new Date(), true)}</span>
       </div>`;
   }
 }

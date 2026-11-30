@@ -2,7 +2,7 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { BoberBaseCard } from '../shared/base-card';
 import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
-import { formatNumber, formatRate, localizeNumeric } from '../shared/format';
+import { formatNumber, formatRate, localizeState } from '../shared/format';
 import { LEVEL_COLOR, renderRing, renderTitle } from '../shared/panel';
 import { registerCard } from '../shared/register';
 import type { ColorClass, HomeAssistant, Level } from '../shared/types';
@@ -183,7 +183,8 @@ export class BoberGaugesCard extends BoberBaseCard<BoberGaugesConfig> {
     const n = this.num(id);
     if (f.format === 'rate') return formatRate(this.hass, n);
     if (f.decimals !== undefined && n !== null) return formatNumber(this.hass, n, f.decimals);
-    return localizeNumeric(this.hass, this.hass?.states[id]?.state ?? '--');
+    const s = this.hass?.states[id];
+    return s ? localizeState(this.hass, s) : '--';
   }
 
   private renderFooter(f: GaugeFooter): TemplateResult {

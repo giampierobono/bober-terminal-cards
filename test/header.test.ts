@@ -211,18 +211,39 @@ describe('bober-terminal-header', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     vi.setSystemTime(new Date(2026, 10, 29, 9, 5, 7));
     const card = await mountCard<BoberHeaderCard>('bober-terminal-header', {}, h({}));
-    expect(text(card, '.stamp')).toBe('2026-11-29 09:05:07');
+    expect(text(card, '.stamp')).toBe('11/29/2026, 9:05:07 AM');
     vi.advanceTimersByTime(1000);
     await card.updateComplete;
-    expect(text(card, '.stamp')).toBe('2026-11-29 09:05:08');
+    expect(text(card, '.stamp')).toBe('11/29/2026, 9:05:08 AM');
 
     const up = await mountCard<BoberHeaderCard>(
       'bober-terminal-header',
       { uptime_entity: 'sensor.up' },
       h({ 'sensor.up': '3d 4h' }),
     );
-    expect(text(up, '.stamp')).toBe('UPTIME 3d 4h · 2026-11-29 09:05:08');
+    expect(text(up, '.stamp')).toBe('UPTIME 3d 4h · 11/29/2026, 9:05:08 AM');
     expect(up.shadowRoot!.querySelector('.stamp .c')!.textContent).toBe('3d 4h');
+  });
+
+  it('shows the timestamp in the date and time format of the profile', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date(2026, 10, 30, 14, 5, 9));
+    const stamp = async (locale: Record<string, unknown>) => {
+      const card = await mountCard<BoberHeaderCard>(
+        'bober-terminal-header',
+        {},
+        hass(states({}), { locale: { language: 'it', ...locale } }),
+      );
+      return text(card, '.stamp');
+    };
+    expect(await stamp({})).toBe('30/11/2026 14:05:09');
+    expect(await stamp({ language: 'en-US', time_format: '12' })).toBe('11/30/2026, 2:05:09 PM');
+    expect(await stamp({ date_format: 'YMD', time_format: '12' })).toBe('2026/11/30 2:05:09 PM');
+  });
+
+  it('keeps the stamp on one line', () => {
+    const css = (BoberHeaderCard.styles as { cssText: string }[]).map((s) => s.cssText).join('\n');
+    expect(css).toMatch(/\.stamp\s*\{[^}]*white-space:\s*nowrap/);
   });
 
   it('draws exactly one sweep for two headers and hands it over on disconnect', async () => {

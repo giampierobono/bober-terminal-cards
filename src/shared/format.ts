@@ -69,74 +69,123 @@ export function formatAgoShort(t: string | undefined, now: number): string {
   return `${Math.round(m / 1440)}d ago`;
 }
 
-/** An `Intl.DateTimeFormat` for `locales`, in English when the locale tag is invalid. */
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/** A cached `Intl.DateTimeFormat` for `locales`, in English when the locale tag is invalid. */
 function dateFormatter(
   locales: string | undefined,
   options: Intl.DateTimeFormatOptions,
 ): Intl.DateTimeFormat {
-  try {
-    return new Intl.DateTimeFormat(locales, options);
-  } catch {
-    return new Intl.DateTimeFormat('en', options);
+  const key = `${String(locales)}|${JSON.stringify(options)}`;
+  let f = dateFormatters.get(key);
+  if (!f) {
+    try {
+      f = new Intl.DateTimeFormat(locales, options);
+    } catch {
+      f = new Intl.DateTimeFormat('en', options);
+    }
+    dateFormatters.set(key, f);
   }
+  return f;
 }
 
 /** Text where the narrow and no-break spaces newer ICU puts before `PM` become plain spaces. */
 const plainSpaces = (text: string): string => text.replace(/[\u202f\u00a0]/g, ' ');
 
-/**
- * Date and time of a timestamp in the user's profile, in local time. Home Assistant's
- * `date_format` and `time_format` apply like in its own frontend:
- *
- * - date `language` (default): the UI language's numeric date; `system`: the browser's;
- *   `DMY` / `MDY` / `YMD`: that order with the language's separator.
- * - time `language` (default): the UI language's clock; `system`: the browser's;
- *   `12` / `24`: a 12 or 24 hour clock.
- *
- * Date and time are separated by a space, or by `, ` after a month-first date
- * (`11/30/2026, 2:05 PM`). All-digit input is epoch seconds; unparseable input is
- * returned upper-cased.
- */
-export function formatDateTime(hass: HomeAssistant | undefined, raw: string): string {
-  const ms = /^\d+(\.\d+)?$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw);
-  const d = new Date(ms);
-  if (Number.isNaN(d.getTime())) return raw.toUpperCase();
-  const language = hass?.locale?.language || 'en';
+/** The date of `d` in the profile's `date_format`, and whether its month comes first. */
+function profileDate(
+  hass: HomeAssistant | undefined,
+  d: Date,
+): { text: string; monthFirst: boolean } {
   const dateFmt = hass?.locale?.date_format;
-  const timeFmt = hass?.locale?.time_format;
-  const dateLocale = dateFmt === 'system' ? undefined : language;
-  const timeLocale = timeFmt === 'system' ? undefined : language;
-
-  const dateParts = dateFormatter(dateLocale, {
+  const locale = dateFmt === 'system' ? undefined : hass?.locale?.language || 'en';
+  const parts = dateFormatter(locale, {
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
   }).formatToParts(d);
-  const part = (type: string): string => dateParts.find((p) => p.type === type)?.value ?? '';
-  const sep = dateParts.find((p) => p.type === 'literal')?.value ?? '/';
+  const part = (type: string): string => parts.find((p) => p.type === type)?.value ?? '';
+  const sep = parts.find((p) => p.type === 'literal')?.value ?? '/';
   const order =
     dateFmt === 'DMY' || dateFmt === 'MDY' || dateFmt === 'YMD'
       ? dateFmt
-      : dateParts
+      : parts
           .filter((p) => p.type === 'day' || p.type === 'month' || p.type === 'year')
           .map((p) => p.type[0].toUpperCase())
           .join('');
-  const date =
-    order === 'DMY' || order === 'MDY' || order === 'YMD'
-      ? [0, 1, 2]
-          .map((i) => part(order[i] === 'D' ? 'day' : order[i] === 'M' ? 'month' : 'year'))
-          .join(sep)
-      : dateParts.map((p) => p.value).join('');
+  const known = order === 'DMY' || order === 'MDY' || order === 'YMD';
+  const text = known
+    ? [0, 1, 2]
+        .map((i) => part(order[i] === 'D' ? 'day' : order[i] === 'M' ? 'month' : 'year'))
+        .join(sep)
+    : parts.map((p) => p.value).join('');
+  return { text, monthFirst: order.startsWith('M') };
+}
 
+/**
+ * The time of day of `d` in the profile's `time_format`: `language` (default) the UI
+ * language's clock, `system` the browser's, `12` or `24` a 12 or 24 hour clock.
+ */
+export function formatClock(hass: HomeAssistant | undefined, d: Date, seconds = false): string {
+  const timeFmt = hass?.locale?.time_format;
+  const locale = timeFmt === 'system' ? undefined : hass?.locale?.language || 'en';
   const clock: Intl.DateTimeFormatOptions =
     timeFmt === '12' ? { hour12: true } : timeFmt === '24' ? { hourCycle: 'h23' } : {};
-  const time = dateFormatter(timeLocale, {
-    hour: 'numeric',
-    minute: '2-digit',
-    ...clock,
-  }).format(d);
+  return plainSpaces(
+    dateFormatter(locale, {
+      hour: 'numeric',
+      minute: '2-digit',
+      ...(seconds ? { second: '2-digit' } : {}),
+      ...clock,
+    }).format(d),
+  );
+}
 
-  return plainSpaces(`${date}${order === 'MDY' ? ', ' : ' '}${time}`).toUpperCase();
+/** Day and short month of `d` in the profile's language, upper-case: `30 NOV`, `1 DIC`. */
+export function formatDayMonth(hass: HomeAssistant | undefined, d: Date): string {
+  const parts = dateFormatter(hass?.locale?.language || 'en', {
+    day: 'numeric',
+    month: 'short',
+  }).formatToParts(d);
+  const part = (type: string): string => parts.find((p) => p.type === type)?.value ?? '';
+  return `${part('day')} ${part('month').replace(/\.$/, '')}`.toUpperCase();
+}
+
+/**
+ * Date and time of `d` in the user's profile and local time. Home Assistant's
+ * `date_format` (`language`, `system`, `DMY`, `MDY`, `YMD`) and `time_format` apply like
+ * in its own frontend. Date and time are separated by a space, or by `, ` after a
+ * month-first date (`11/30/2026, 2:05 PM`).
+ */
+export function formatTimestamp(hass: HomeAssistant | undefined, d: Date, seconds = false): string {
+  const { text, monthFirst } = profileDate(hass, d);
+  return `${text}${monthFirst ? ', ' : ' '}${formatClock(hass, d, seconds)}`.toUpperCase();
+}
+
+/**
+ * A timestamp in the user's profile (see {@link formatTimestamp}). Accepted input: an
+ * ISO date-time, a date-only `YYYY-MM-DD` (a local date, shown without a time), and
+ * epoch seconds (10 digits) or milliseconds (13 digits). Anything else is returned
+ * upper-cased and unchanged.
+ */
+export function formatDateTime(hass: HomeAssistant | undefined, raw: string): string {
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  if (dateOnly) {
+    const [y, m, day] = [Number(dateOnly[1]), Number(dateOnly[2]), Number(dateOnly[3])];
+    const d = new Date(y, m - 1, day);
+    return d.getFullYear() === y && d.getMonth() === m - 1 && d.getDate() === day
+      ? profileDate(hass, d).text.toUpperCase()
+      : raw.toUpperCase();
+  }
+  const ms = /^\d{10}$/.test(raw)
+    ? Number(raw) * 1000
+    : /^\d{13}$/.test(raw)
+      ? Number(raw)
+      : /^\d+(\.\d*)?$/.test(raw)
+        ? NaN
+        : Date.parse(raw);
+  const d = new Date(ms);
+  return Number.isNaN(d.getTime()) ? raw.toUpperCase() : formatTimestamp(hass, d);
 }
 
 /** Joins a value and its unit: no space before `%` or `°` units (`42%`, `72°C`), one otherwise (`3.2 kW`). */
@@ -217,16 +266,20 @@ const formatters = new Map<string, Intl.NumberFormat>();
 /**
  * Formats a number for the user's locale (see {@link numberLocale}) with exactly
  * `decimals` fraction digits (clamped to 0..20). Without valid decimals it keeps
- * the value's own digits. Formatters are cached, so this is cheap to call on
+ * the value's own digits. `grouping: false` drops the thousands separator (compact values
+ * with a unit suffix such as `12345M`). Formatters are cached, so this is cheap to call on
  * every render.
  */
 export function formatNumber(
   hass: HomeAssistant | undefined,
   value: number,
   decimals?: number,
+  options: { grouping?: boolean } = {},
 ): string {
   const d = clampDecimals(decimals) ?? ownDecimals(value);
-  const { locales, useGrouping } = numberLocale(hass);
+  const locale = numberLocale(hass);
+  const { locales } = locale;
+  const useGrouping = locale.useGrouping && options.grouping !== false;
   const key = [String(locales), useGrouping, d].join('|');
   let f = formatters.get(key);
   if (!f) {
@@ -277,17 +330,59 @@ export function formatEntityNumber(
   const state = stateObj.state;
   if (!isNumericState(state)) return state;
   const d = clampDecimals(decimals) ?? entityPrecision(hass, stateObj);
-  return d === undefined ? localizeNumeric(hass, state) : formatNumber(hass, Number(state), d);
+  return d === undefined ? localizeState(hass, stateObj) : formatNumber(hass, Number(state), d);
 }
 
 /**
- * A plain decimal number in text (`"21.5"`, `"1234"`, `"-3.40"`) formatted for the
- * user's locale with the digits it was written with. Any other text (`on`, `1e3`,
- * `007`, an IP address) is returned unchanged.
+ * A plain decimal number in text (`"21.5"`, `"1234"`, `"-3.40"`) formatted for the user's
+ * locale with the digits it was written with. Text that is not a plain number (`on`,
+ * `1e3`, `007`, an IP address, an already formatted `1.234,5`) and text that does not
+ * round-trip through a JS number (more than 15 integer digits, or digits `Number` would
+ * change) is returned unchanged. It never formats twice: formatted output is not a plain
+ * number, so a second pass leaves it alone.
  */
-export function localizeNumeric(hass: HomeAssistant | undefined, text: string): string {
-  const m = /^-?(?:0|[1-9]\d*)(?:\.(\d+))?$/.exec(text);
-  return m ? formatNumber(hass, Number(text), (m[1] as string | undefined)?.length ?? 0) : text;
+export function localizeNumeric(
+  hass: HomeAssistant | undefined,
+  text: string,
+  options: { grouping?: boolean } = {},
+): string {
+  const m = /^(-?)(0|[1-9]\d*)(?:\.(\d+))?$/.exec(text);
+  if (!m || m[2].length > 15) return text;
+  const fraction = m[3] as string | undefined;
+  const canonical = `${m[1]}${m[2]}${fraction?.replace(/0+$/, '') ? `.${fraction.replace(/0+$/, '')}` : ''}`;
+  if (String(Number(text)) !== canonical) return text;
+  return formatNumber(hass, Number(text), fraction?.length ?? 0, options);
+}
+
+const NUMERIC_DOMAINS = ['number', 'input_number', 'counter'];
+
+/**
+ * Whether Home Assistant itself treats the entity's state as a number: a `sensor` with a
+ * unit of measurement or a state class, or a `number`, `input_number` or `counter`. Plain
+ * text states (`input_text`, a sensor without a unit) are not, even when they look numeric
+ * (a year, a port, a version).
+ */
+export function isNumericEntity(stateObj: HassEntity): boolean {
+  const domain = stateObj.entity_id.split('.')[0];
+  if (NUMERIC_DOMAINS.includes(domain)) return true;
+  const a = stateObj.attributes;
+  return domain === 'sensor' && (!!a.unit_of_measurement || !!a.state_class);
+}
+
+/**
+ * The entity's state text, localized when the entity is numeric (see
+ * {@link isNumericEntity}) or `force` is set (the card config asks for a number). The
+ * state is HA's raw state, so it is formatted once; other states are returned untouched.
+ */
+export function localizeState(
+  hass: HomeAssistant | undefined,
+  stateObj: HassEntity | undefined,
+  force = false,
+): string {
+  if (!stateObj) return '';
+  return force || isNumericEntity(stateObj)
+    ? localizeNumeric(hass, stateObj.state)
+    : stateObj.state;
 }
 
 const RATE_UNITS = ['B/s', 'KB/s', 'MB/s', 'GB/s'] as const;
@@ -301,7 +396,8 @@ export function formatRate(hass: HomeAssistant | undefined, bytesPerSecond: numb
   if (bytesPerSecond === null || !Number.isFinite(bytesPerSecond)) return '--';
   let value = bytesPerSecond;
   let unit = 0;
-  while (value >= 1024 && unit < RATE_UNITS.length - 1) {
+  // Roll over when the rounded value reaches 1024 (1023.96 KB/s is 1.0 MB/s).
+  while (Number(value.toFixed(unit ? 1 : 0)) >= 1024 && unit < RATE_UNITS.length - 1) {
     value /= 1024;
     unit++;
   }

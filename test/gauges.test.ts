@@ -114,7 +114,8 @@ describe('bober-terminal-gauges', () => {
       'sensor.a': ent('1234.4', {}, 'sensor.a'),
       'sensor.r': ent('1536', {}, 'sensor.r'),
       'sensor.l': ent('0.456', {}, 'sensor.l'),
-      'sensor.raw': ent('12.5', {}, 'sensor.raw'),
+      'sensor.raw': ent('12.5', { unit_of_measurement: 'x' }, 'sensor.raw'),
+      'sensor.year': ent('2026', {}, 'sensor.year'),
     };
     const cfg = {
       items: [item()],
@@ -122,6 +123,7 @@ describe('bober-terminal-gauges', () => {
         { label: 'NET', entity: 'sensor.r', format: 'rate' },
         { label: 'LOAD', entity: 'sensor.l', decimals: 2 },
         { label: 'RAW', entity: 'sensor.raw' },
+        { label: 'YEAR', entity: 'sensor.year' },
       ],
     };
     const run = async (locale: Record<string, unknown>) => {
@@ -137,15 +139,18 @@ describe('bober-terminal-gauges', () => {
           .join(' '),
       ];
     };
-    expect(await run({})).toEqual(['1.234', 'NET 1,5 KB/s LOAD 0,46 RAW 12,5']);
-    expect(await run({ language: 'en' })).toEqual(['1,234', 'NET 1.5 KB/s LOAD 0.46 RAW 12.5']);
+    expect(await run({})).toEqual(['1.234', 'NET 1,5 KB/s LOAD 0,46 RAW 12,5 YEAR 2026']);
+    expect(await run({ language: 'en' })).toEqual([
+      '1,234',
+      'NET 1.5 KB/s LOAD 0.46 RAW 12.5 YEAR 2026',
+    ]);
     expect(await run({ number_format: 'none' })).toEqual([
       '1234',
-      'NET 1.5 KB/s LOAD 0.46 RAW 12.5',
+      'NET 1.5 KB/s LOAD 0.46 RAW 12.5 YEAR 2026',
     ]);
     expect(await run({ number_format: 'comma_decimal' })).toEqual([
       '1,234',
-      'NET 1.5 KB/s LOAD 0.46 RAW 12.5',
+      'NET 1.5 KB/s LOAD 0.46 RAW 12.5 YEAR 2026',
     ]);
   });
 

@@ -2,7 +2,7 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { BoberBaseCard } from '../shared/base-card';
 import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
-import { localizeNumeric } from '../shared/format';
+import { formatNumber, localizeState } from '../shared/format';
 import { renderTitle } from '../shared/panel';
 import { registerCard } from '../shared/register';
 import type { ColorClass, HomeAssistant } from '../shared/types';
@@ -56,7 +56,7 @@ export type ConfigKeysComplete<
 const list = <T>(l: T[] | undefined | null): (T | null)[] => l ?? [];
 
 const stateOf = (hass: HomeAssistant | undefined, id: string | undefined): string | undefined =>
-  id ? localizeNumeric(hass, hass?.states[id]?.state ?? '') || undefined : undefined;
+  id ? localizeState(hass, hass?.states[id]) || undefined : undefined;
 
 const attrOf = (
   hass: HomeAssistant | undefined,
@@ -65,9 +65,8 @@ const attrOf = (
 ): string | undefined => {
   const v = id ? hass?.states[id]?.attributes[key] : undefined;
   // Like the source, falsy values (0, false, '') count as empty.
-  return v && (typeof v === 'string' || typeof v === 'number')
-    ? localizeNumeric(hass, String(v))
-    : undefined;
+  if (typeof v === 'number') return v ? formatNumber(hass, v) : undefined;
+  return v && typeof v === 'string' ? v : undefined;
 };
 
 /** Main text of a node: `text`, else the attribute or state of `entity`, else `--`. */

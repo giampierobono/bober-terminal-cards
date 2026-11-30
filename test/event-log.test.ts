@@ -42,6 +42,30 @@ describe('eventLines', () => {
     expect(l.cls).toBe('a');
   });
 
+  it('formats numeric from and to with the profile, text untouched', () => {
+    const it_ = hass({}, { locale: { language: 'it' } });
+    const [l] = eventLines([{ t, id: 'x.a', from: 1234.5, to: 3.4 }], [], 25, it_);
+    expect([l.from, l.to]).toEqual(['1.234,5', '3,4']);
+    const [m] = eventLines([{ t, id: 'x.a', from: '1234.5', to: 'on' }], [], 25, it_);
+    expect([m.from, m.to]).toEqual(['1234.5', 'ON']);
+  });
+
+  it('shows the time and the day in the profile', () => {
+    const ev = [
+      { t: at(2026, 11, 1, 14, 5, 9), id: 'a.b', to: 'on' },
+      { t: at(2026, 10, 30, 9, 5, 7), id: 'a.b', to: 'on' },
+    ];
+    const prof = (locale: Record<string, unknown>) =>
+      hass({}, { locale: { language: 'it', ...locale } });
+    const it24 = eventLines(ev, [], 25, prof({}));
+    expect(it24.map((l) => l.time)).toEqual(['14:05:09', '9:05:07']);
+    expect(it24.map((l) => l.daySep)).toEqual(['1 DIC', '30 NOV']);
+    const us = eventLines(ev, [], 25, prof({ language: 'en-US', time_format: '12' }));
+    expect(us.map((l) => l.time)).toEqual(['2:05:09 PM', '9:05:07 AM']);
+    expect(us.map((l) => l.daySep)).toEqual(['1 DEC', '30 NOV']);
+    expect(eventLines(ev, [], 25, prof({ time_format: '12' }))[0].time).toBe('2:05:09 PM');
+  });
+
   it('off is dim for a quiet prefix, red otherwise', () => {
     const ev = [
       { t, id: 'binary_sensor.wireguard_phone', to: 'off' },
@@ -61,7 +85,7 @@ describe('eventLines', () => {
 
   it('formats HH:MM:SS in local time and from/to uppercased', () => {
     const [l] = eventLines([{ t, id: 'a.b', from: 'off', to: 'on' }], [], 25);
-    expect(l.time).toBe('07:03:09');
+    expect(l.time).toBe('7:03:09 AM');
     expect(l.from).toBe('OFF');
     expect(l.to).toBe('ON');
     expect(eventLines([{ t, id: 'a.b', to: 'on' }], [], 25)[0].from).toBe('—');
@@ -73,7 +97,7 @@ describe('eventLines', () => {
       { t: at(2026, 11, 5, 8), id: 'a.b', to: 'on' },
       { t: at(2026, 11, 4, 23), id: 'a.b', to: 'on' },
     ];
-    expect(eventLines(ev, [], 25).map((l) => l.daySep)).toEqual(['05 DEC', undefined, '04 DEC']);
+    expect(eventLines(ev, [], 25).map((l) => l.daySep)).toEqual(['5 DEC', undefined, '4 DEC']);
   });
 
   it('does not repeat the day separator across an invalid line between same-day lines', () => {
@@ -82,7 +106,7 @@ describe('eventLines', () => {
       { t: 'garbage', id: 'a.b', to: 'on' },
       { t: at(2026, 11, 5, 8), id: 'a.b', to: 'on' },
     ];
-    expect(eventLines(ev, [], 25).map((l) => l.daySep)).toEqual(['05 DEC', undefined]);
+    expect(eventLines(ev, [], 25).map((l) => l.daySep)).toEqual(['5 DEC', undefined]);
   });
 
   it('limits to rows lines', () => {
@@ -156,8 +180,8 @@ describe('render', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0].classList.contains('bad')).toBe(true);
     expect(rows[1].classList.contains('bad')).toBe(false);
-    expect(q(card, '.daysep').map(flat)).toEqual(['── 05 DEC ──', '── 04 DEC ──']);
-    expect(flat(rows[0])).toBe('11:55:00 DOOR ON → OFF');
+    expect(q(card, '.daysep').map(flat)).toEqual(['── 5 DEC ──', '── 4 DEC ──']);
+    expect(flat(rows[0])).toBe('11:55:00 AM DOOR ON → OFF');
     expect(rows[0].querySelector('.arrow .r')!.textContent).toBe('OFF');
     const title = card.shadowRoot!.querySelector('.title')!;
     expect(title.children).toHaveLength(2);
@@ -240,7 +264,9 @@ describe('css', () => {
     .join('');
   it('scrolls inside a 420px box', () => {
     expect(css).toMatch(/\.log \{\s*max-height: 420px;\s*overflow-y: auto;/);
-    expect(css).toMatch(/\.log \.row \{\s*grid-template-columns: 62px minmax\(0, 1fr\) auto;/);
+    expect(css).toMatch(
+      /\.log \.row \{\s*grid-template-columns: max-content minmax\(0, 1fr\) auto;/,
+    );
   });
   it('ports the day separator and arrow cell styles as classes', () => {
     expect(css).toMatch(

@@ -9,6 +9,7 @@ import {
   type HaConfigForm,
   textField,
 } from '../shared/editor';
+import { localizeState } from '../shared/format';
 import { LEVEL_COLOR, renderRing, renderTitle } from '../shared/panel';
 import { press } from '../shared/press';
 import { registerCard } from '../shared/register';
@@ -204,7 +205,7 @@ export class BoberCountdownCard extends BoberBaseCard<BoberCountdownConfig> {
     >
       <span class="lbl d ell">${r.label ?? ''}</span>
       <span class="val ${bad ? 'd' : 'w'} ell"
-        >${bad ? '--' : raw.trim().toUpperCase()}${
+        >${bad ? '--' : localizeState(this.hass, e).trim().toUpperCase()}${
           !bad && unit ? html` <span class="d">${unit}</span>` : nothing
         }</span
       >

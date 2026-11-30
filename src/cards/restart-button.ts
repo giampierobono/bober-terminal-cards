@@ -87,7 +87,10 @@ export function containerDetails(
   const bad = state === 'restarting' || health === 'unhealthy';
   const cls = bad ? 'r alarm' : state === 'running' ? 'g' : 'd';
   const cpu = numeric(stat.cpu_percent, (n) => `${formatNumber(hass, n, 1)}%`);
-  const mem = numeric(stat.memory_usage_mib, (n) => `${formatNumber(hass, Math.round(n), 0)}M`);
+  const mem = numeric(
+    stat.memory_usage_mib,
+    (n) => `${formatNumber(hass, Math.round(n), 0, { grouping: false })}M`,
+  );
   const up = (str(info.status) ?? '').replace(/^Up /, '');
   const healthText = health && health !== 'none' ? ` / ${health.toUpperCase()}` : '';
   return {

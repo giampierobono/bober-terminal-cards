@@ -40,7 +40,12 @@ describe('nodeText / nodeSub', () => {
 
 describe('nodeText / nodeSub numbers', () => {
   const nums = hass({
-    'sensor.ping': ent('12.5', { loss: 3.4, big: 1234 }, 'sensor.ping'),
+    'sensor.ping': ent(
+      '12.5',
+      { loss: 3.4, big: 1234, text: '1234', unit_of_measurement: 'ms' },
+      'sensor.ping',
+    ),
+    'sensor.year': ent('2026', {}, 'sensor.year'),
   });
   const withLocale = (locale: Record<string, unknown>) => ({
     ...nums,
@@ -65,6 +70,10 @@ describe('nodeText / nodeSub numbers', () => {
     expect(
       nodeText(withLocale({ number_format: 'comma_decimal' }), { entity: 'sensor.ping' }),
     ).toBe('12.5');
+  });
+  it('leaves text states and numeric-looking strings alone', () => {
+    expect(nodeText(withLocale({}), { entity: 'sensor.year' })).toBe('2026');
+    expect(nodeText(withLocale({}), { entity: 'sensor.ping', attribute: 'text' })).toBe('1234');
   });
   it('leaves addresses and words alone', () => {
     expect(nodeText(withLocale({}), { entity: 'sensor.none' })).toBe('--');

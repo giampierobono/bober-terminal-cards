@@ -8,6 +8,7 @@ import {
   type HaConfigForm,
   textField,
 } from '../shared/editor';
+import { formatClock } from '../shared/format';
 import { press } from '../shared/press';
 import { registerCard } from '../shared/register';
 import { callService } from '../shared/services';
@@ -80,8 +81,6 @@ const PTZ_BUTTONS: { key: keyof CameraPtz; icon: string; title: string }[] = [
 
 /** Hides a theme's card-mod `::before` overlay on the inner ha-card (the source's card_mod did too). */
 export const INNER_CARD_MOD = 'ha-card::before { display: none; }';
-
-const pad = (n: number): string => String(n).padStart(2, '0');
 
 /**
  * Live camera stream with a HUD (REC / OFFLINE, label, clock, name, state) and
@@ -159,6 +158,9 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
       }
       .top {
         top: 10px;
+      }
+      .clock {
+        white-space: nowrap;
       }
       .bottom {
         bottom: 10px;
@@ -352,9 +354,7 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
           }
           · ${c.label ?? 'CAM'}</span
         >
-        <span class="clock"
-          >${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}</span
-        >
+        <span class="clock">${formatClock(this.hass, d, true)}</span>
       </div>
       ${
         live

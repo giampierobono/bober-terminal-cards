@@ -8,6 +8,7 @@ import {
   formatAgo,
   formatDateTime,
   formatNumber,
+  isNumericEntity,
   localizeNumeric,
   toStateList,
   valueText,
@@ -73,9 +74,20 @@ export function formatKvRow(
   else if (row.scale !== undefined || row.decimals !== undefined) {
     const n = parseFloat(raw);
     text = Number.isNaN(n) ? raw : formatNumber(hass, n * (row.scale ?? 1), row.decimals ?? 0);
-  } else if (row.format !== 'raw')
-    text = localizeNumeric(hass, raw).replace(/_/g, ' ').toUpperCase();
-  else text = raw;
+  } else if (row.format !== 'raw') {
+    // Only real numbers are localized: a numeric entity's raw state, or a number-typed
+    // attribute. Text that merely looks numeric (a year, a port, a version) is left alone,
+    // and the value is HA's raw one, so it is never formatted twice.
+    const numeric = row.attribute
+      ? typeof v === 'number' && Number.isFinite(v)
+      : s !== undefined && isNumericEntity(s);
+    const shown = !numeric
+      ? raw
+      : typeof v === 'number'
+        ? formatNumber(hass, v)
+        : localizeNumeric(hass, raw);
+    text = shown.replace(/_/g, ' ').toUpperCase();
+  } else text = raw;
   const cls: ColorClass = toStateList(row.good).includes(raw)
     ? 'g'
     : toStateList(row.bad).includes(raw)

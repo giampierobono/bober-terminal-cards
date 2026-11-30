@@ -120,7 +120,7 @@ describe('numbers follow the profile', () => {
   it('it', async () => {
     const rows = await text({ language: 'it' }, '.procs .row:not(.head)');
     expect(rows[0]).toContain('3,4%');
-    expect(rows[0]).toContain('1.234M');
+    expect(rows[0]).toContain('1234M');
     const title = await text({ language: 'it' }, '.title');
     expect(title[0]).toContain('cpu Σ 4,4%');
     expect(title[0]).toContain('mem Σ 1,71G');
@@ -128,7 +128,7 @@ describe('numbers follow the profile', () => {
   it('en', async () => {
     const rows = await text({ language: 'en' }, '.procs .row:not(.head)');
     expect(rows[0]).toContain('3.4%');
-    expect(rows[0]).toContain('1,234M');
+    expect(rows[0]).toContain('1234M');
   });
   it('none and comma_decimal', async () => {
     const none = await text({ language: 'it', number_format: 'none' }, '.procs .row:not(.head)');
@@ -138,7 +138,7 @@ describe('numbers follow the profile', () => {
       { language: 'it', number_format: 'comma_decimal' },
       '.procs .row:not(.head)',
     );
-    expect(comma[0]).toContain('1,234M');
+    expect(comma[0]).toContain('1234M');
   });
 });
 
@@ -248,7 +248,7 @@ describe('render', () => {
     );
     const web = q(card, '.procs .row:not(.head):not(.bad)')[0];
     expect(web.querySelector('.sm-only')!.textContent.replace(/\s+/g, ' ')).toBe(
-      'cpu 12.5% · mem 1,536M · healthy · Up 2h',
+      'cpu 12.5% · mem 1536M · healthy · Up 2h',
     );
   });
 

@@ -45,17 +45,18 @@ export function wgPeers(interfaces: unknown): WgPeer[] {
   );
 }
 
-/** Bytes as `B K M G T`: no decimals for bytes, one above, in the user's number format. Non-numeric counts as 0. */
+/** Bytes as `B K M G T`: no decimals for bytes, one above, in the user's number format without grouping. Non-numeric counts as 0. */
 export function formatBytesShort(hass: HomeAssistant | undefined, b: unknown): string {
   let n = Number(b);
   if (!Number.isFinite(n)) n = 0;
   const units = ['B', 'K', 'M', 'G', 'T'];
   let i = 0;
-  while (n >= 1024 && i < units.length - 1) {
+  // Roll over when the rounded value reaches 1024 (1023.96K is 1.0M).
+  while (Number(n.toFixed(i ? 1 : 0)) >= 1024 && i < units.length - 1) {
     n /= 1024;
     i++;
   }
-  return `${formatNumber(hass, n, i ? 1 : 0)}${units[i]}`;
+  return `${formatNumber(hass, n, i ? 1 : 0, { grouping: false })}${units[i]}`;
 }
 
 /** Age of the last handshake: `never` for a non-number, else `Ns`, `Nm`, `Nh` or `Nd`. */

@@ -59,22 +59,53 @@ describe('formatKvRow', () => {
     ).toBe('2026/11/30 2:05 PM');
     expect(formatKvRow(row, st('garbage'), NOW, prof({})).text).toBe('GARBAGE');
   });
-  it('formats plain numeric states with the number format of the profile', () => {
+  it('formats numeric entity states with the number format of the profile', () => {
     const it_ = hass({}, { locale: { language: 'it' } });
     const none = hass({}, { locale: { language: 'it', number_format: 'none' } });
     const comma = hass({}, { locale: { language: 'it', number_format: 'comma_decimal' } });
-    const row = { entity: 's.a', label: 'L' };
-    expect(formatKvRow(row, st('21.5'), NOW, it_).text).toBe('21,5');
-    expect(formatKvRow(row, st('1234'), NOW, it_).text).toBe('1.234');
-    expect(formatKvRow(row, st('1234.5'), NOW, none).text).toBe('1234.5');
-    expect(formatKvRow(row, st('1234.5'), NOW, comma).text).toBe('1,234.5');
-    expect(formatKvRow({ ...row, format: 'raw' }, st('21.5'), NOW, it_).text).toBe('21.5');
-    expect(formatKvRow(row, st('not_home'), NOW, it_).text).toBe('NOT HOME');
+    const row = { entity: 'sensor.a', label: 'L' };
+    const num = (state: string) => ent(state, { unit_of_measurement: 'W' }, 'sensor.a');
+    expect(formatKvRow(row, num('21.5'), NOW, it_).text).toBe('21,5');
+    expect(formatKvRow(row, num('1234'), NOW, it_).text).toBe('1.234');
+    expect(formatKvRow(row, num('1234.5'), NOW, none).text).toBe('1234.5');
+    expect(formatKvRow(row, num('1234.5'), NOW, comma).text).toBe('1,234.5');
+    expect(formatKvRow({ ...row, format: 'raw' }, num('21.5'), NOW, it_).text).toBe('21.5');
+    expect(formatKvRow(row, num('not_home'), NOW, it_).text).toBe('NOT HOME');
+    const cls = ent('7', { state_class: 'measurement' }, 'sensor.a');
+    expect(formatKvRow(row, cls, NOW, it_).text).toBe('7');
+    expect(formatKvRow(row, ent('1234', {}, 'number.a'), NOW, it_).text).toBe('1.234');
   });
-  it('handles decimal epoch dates and missing attribute with ago', () => {
+  it('leaves text states that look like numbers alone', () => {
+    const it_ = hass({}, { locale: { language: 'it' } });
+    const row = { entity: 'sensor.a', label: 'L' };
+    expect(formatKvRow(row, ent('2026', {}, 'sensor.a'), NOW, it_).text).toBe('2026');
+    expect(formatKvRow(row, ent('2025.11', {}, 'sensor.a'), NOW, it_).text).toBe('2025.11');
+    expect(formatKvRow(row, ent('1.10', {}, 'sensor.a'), NOW, it_).text).toBe('1.10');
+    expect(formatKvRow(row, ent('8080', {}, 'input_text.a'), NOW, it_).text).toBe('8080');
+  });
+  it('formats number attributes, not numeric-looking strings', () => {
+    const it_ = hass({}, { locale: { language: 'it' } });
+    const row = { entity: 'sensor.a', label: 'L', attribute: 'x' };
+    expect(formatKvRow(row, ent('on', { x: 1234.5 }, 'sensor.a'), NOW, it_).text).toBe('1.234,5');
+    expect(formatKvRow(row, ent('on', { x: '1234.5' }, 'sensor.a'), NOW, it_).text).toBe('1234.5');
+  });
+  it('formats scale and decimals rows whatever the entity, and never twice', () => {
+    const it_ = hass({}, { locale: { language: 'it' } });
+    const plain = ent('1234.5', {}, 'sensor.a');
+    expect(formatKvRow({ entity: 'sensor.a', label: 'L', decimals: 1 }, plain, NOW, it_).text).toBe(
+      '1.234,5',
+    );
+    // Text that is already formatted passes through unchanged.
+    const done = ent('1.234,5', { unit_of_measurement: 'W' }, 'sensor.a');
+    expect(formatKvRow({ entity: 'sensor.a', label: 'L' }, done, NOW, it_).text).toBe('1.234,5');
+  });
+  it('handles epoch dates and missing attribute with ago', () => {
+    expect(
+      formatKvRow({ entity: 's.a', label: 'L', format: 'date' }, st('1700000000'), NOW).text,
+    ).toMatch(/^11\/1\d\/2023, \d\d?:\d\d [AP]M$/);
     expect(
       formatKvRow({ entity: 's.a', label: 'L', format: 'date' }, st('1700000000.5'), NOW).text,
-    ).toMatch(/^11\/1\d\/2023, \d\d?:\d\d [AP]M$/);
+    ).toBe('1700000000.5');
     expect(
       formatKvRow({ entity: 's.a', label: 'L', format: 'ago', attribute: 'x' }, st('1'), NOW).text,
     ).toBe('--');
@@ -110,7 +141,7 @@ describe('formatKvRow', () => {
       formatKvRow({ entity: 's.a', label: 'L', format: 'date' }, st('garbage'), NOW).text,
     ).toBe('GARBAGE');
     expect(formatKvRow({ entity: 's.a', label: 'L', format: 'date' }, st('0'), NOW).text).toMatch(
-      /^1\/1\/1970, \d\d?:\d\d [AP]M$|^12\/31\/1969, /,
+      /^0$/,
     );
   });
 });

@@ -35,12 +35,17 @@ const PEERS = [
 describe('formatBytesShort', () => {
   it('uses B K M G T, no decimals for bytes and one above', () => {
     expect(formatBytesShort(undefined, 0)).toBe('0B');
-    expect(formatBytesShort(undefined, 1023)).toBe('1,023B');
+    expect(formatBytesShort(undefined, 1023)).toBe('1023B');
     expect(formatBytesShort(undefined, 1536)).toBe('1.5K');
     expect(formatBytesShort(undefined, 1024 ** 2)).toBe('1.0M');
     expect(formatBytesShort(undefined, 5 * 1024 ** 3)).toBe('5.0G');
     expect(formatBytesShort(undefined, 2 * 1024 ** 4)).toBe('2.0T');
-    expect(formatBytesShort(undefined, 1024 ** 6)).toBe('1,048,576.0T');
+    expect(formatBytesShort(undefined, 1024 ** 6)).toBe('1048576.0T');
+  });
+  it('rolls over when the rounded value reaches 1024', () => {
+    expect(formatBytesShort(undefined, 1023.96 * 1024)).toBe('1.0M');
+    expect(formatBytesShort(undefined, 1023.94 * 1024)).toBe('1023.9K');
+    expect(formatBytesShort(undefined, 1023.6)).toBe('1.0K');
   });
   it('treats anything non-numeric as 0', () => {
     expect(formatBytesShort(undefined, undefined)).toBe('0B');
@@ -54,8 +59,9 @@ describe('formatBytesShort follows the number format of the profile', () => {
   const it_ = hass({}, { locale: { language: 'it' } });
   it('uses the decimal separator and grouping of the profile', () => {
     expect(formatBytesShort(it_, 1536)).toBe('1,5K');
-    expect(formatBytesShort(it_, 1024 ** 6)).toBe('1.048.576,0T');
-    expect(formatBytesShort(it_, 1023)).toBe('1.023B');
+    expect(formatBytesShort(it_, 1024 ** 6)).toBe('1048576,0T');
+    expect(formatBytesShort(it_, 1023)).toBe('1023B');
+    expect(formatBytesShort(it_, 12 * 1024 ** 2 + 524288)).toBe('12,5M');
   });
   it('honours none and comma_decimal', () => {
     const none = hass({}, { locale: { language: 'it', number_format: 'none' } });
@@ -65,7 +71,7 @@ describe('formatBytesShort follows the number format of the profile', () => {
   });
   it('en', () => {
     expect(formatBytesShort(hass({}, { locale: { language: 'en' } }), 1024 ** 6)).toBe(
-      '1,048,576.0T',
+      '1048576.0T',
     );
   });
 });

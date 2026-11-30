@@ -197,7 +197,7 @@ export class BoberDockerTableCard extends BoberBaseCard<BoberDockerTableConfig> 
   private renderRow(r: DockerRow, i: number): TemplateResult {
     const cls = r.bad ? 'r' : r.state === 'running' ? 'g' : 'd';
     const health = r.health && r.health !== 'none' ? r.health : '—';
-    const mem = `${formatNumber(this.hass, Math.round(r.mem), 0)}M`;
+    const mem = `${formatNumber(this.hass, Math.round(r.mem), 0, { grouping: false })}M`;
     const cpu = `${formatNumber(this.hass, r.cpu, 1)}%`;
     return html`<div class="row ${r.bad ? 'bad' : ''}">
       <span class="d xs">${String(i + 1).padStart(2, '0')}</span>
@@ -229,7 +229,9 @@ export class BoberDockerTableCard extends BoberBaseCard<BoberDockerTableConfig> 
           >${s.total} procs · <span class="g">${s.running} up</span> ·
           ${s.faults ? html`<span class="r alarm">${s.faults} fault</span>` : 'no faults'} · cpu Σ
           <span class="w">${formatNumber(this.hass, s.cpuSum, 1)}%</span> · mem Σ
-          <span class="c">${formatNumber(this.hass, s.memSumMiB / 1024, 2)}G</span></span
+          <span class="c"
+            >${formatNumber(this.hass, s.memSumMiB / 1024, 2, { grouping: false })}G</span
+          ></span
         >
       </div>
       <div class="procs">
