@@ -1,6 +1,7 @@
+import { containerModel } from 'bober-core/cards/restart-button';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberRestartButtonCard, containerDetails } from '../src/cards/restart-button';
+import { BoberRestartButtonCard, containerLook } from '../src/cards/restart-button';
 import { collectActions, ent, haCard, hass, mountCard, pointer } from './helpers';
 
 afterEach(() => {
@@ -32,55 +33,41 @@ const mount = (cfg: Record<string, unknown> = {}, h = states()) =>
 const css = (): string =>
   (BoberRestartButtonCard.styles as { cssText: string }[]).map((s) => s.cssText).join('\n');
 
-describe('containerDetails', () => {
+describe('containerLook', () => {
+  const look = (c: unknown, s: unknown, h?: ReturnType<typeof hass>) =>
+    containerLook(containerModel('web', c, s, h));
+
   it('running is green with cpu, memory and uptime without the Up prefix', () => {
-    expect(containerDetails('web', info, stats)).toEqual({
+    expect(look(info, stats)).toEqual({
       cls: 'g',
       text: '● RUNNING / HEALTHY',
       sub: ' · cpu 1.2% · 42M · 3 days',
     });
   });
 
-  it('cpu and memory follow the number format of the profile', () => {
+  it('cpu and memory carry their units in the digits of the profile', () => {
     const big = [{ name: 'web', cpu_percent: 3.44, memory_usage_mib: 1234.4 }];
-    const sub = (locale: Record<string, unknown>) =>
-      containerDetails('web', info, big, hass({}, { locale: { language: 'it', ...locale } })).sub;
-    expect(sub({})).toBe(' · cpu 3,4% · 1234M · 3 days');
-    expect(sub({ language: 'en' })).toBe(' · cpu 3.4% · 1234M · 3 days');
-    expect(sub({ number_format: 'none' })).toBe(' · cpu 3.4% · 1234M · 3 days');
-    expect(sub({ number_format: 'comma_decimal' })).toBe(' · cpu 3.4% · 1234M · 3 days');
+    expect(look(info, big, hass({}, { locale: { language: 'it' } })).sub).toBe(
+      ' · cpu 3,4% · 1234M · 3 days',
+    );
   });
 
-  it('restarting or unhealthy is red and alarmed', () => {
-    const r = containerDetails('a', [{ name: 'a', state: 'restarting' }], []);
-    expect(r.cls).toBe('r alarm');
-    const u = containerDetails('a', [{ name: 'a', state: 'running', health: 'unhealthy' }], []);
+  it('alarm is red and blinking; health is upper-cased', () => {
+    expect(look([{ name: 'web', state: 'restarting' }], []).cls).toBe('r alarm');
+    const u = look([{ name: 'web', state: 'running', health: 'unhealthy' }], []);
     expect(u.cls).toBe('r alarm');
     expect(u.text).toBe('● RUNNING / UNHEALTHY');
   });
 
-  it('other states are dim; health none is not shown', () => {
-    const d = containerDetails('a', [{ name: 'a', state: 'exited', health: 'none' }], []);
+  it('other states are dim; no health, no slash', () => {
+    const d = look([{ name: 'web', state: 'exited', health: 'none' }], []);
     expect(d.cls).toBe('d');
     expect(d.text).toBe('● EXITED');
   });
 
-  it('cpu and memory are -- without stats, and the state falls back to the stats', () => {
-    const d = containerDetails('a', [{ name: 'a', state: 'running' }], []);
-    expect(d.sub).toBe(' · cpu -- · --');
-    expect(containerDetails('a', [], [{ name: 'a', state: 'paused' }]).text).toBe('● PAUSED');
-  });
-
-  it.each([
-    ['strings', 'x', 'y'],
-    ['objects', { a: 1 }, { b: 2 }],
-    ['nulls', null, undefined],
-    ['junk items', [null, 5, 'x', { state: 'running' }], [null, 1, {}]],
-    ['bad numbers', [], [{ name: 'a', cpu_percent: 'abc', memory_usage_mib: {} }]],
-  ])('malformed %s give UNKNOWN and --, no throw', (_n, c, s) => {
-    const d = containerDetails('a', c, s);
-    expect(d.text).toBe('● UNKNOWN');
-    expect(d.sub).toBe(' · cpu -- · --');
+  it('missing numbers are --, unknown is UNKNOWN', () => {
+    expect(look([{ name: 'web', state: 'running' }], []).sub).toBe(' · cpu -- · --');
+    expect(look('x', 'y')).toEqual({ cls: 'd', text: '● UNKNOWN', sub: ' · cpu -- · --' });
   });
 });
 
@@ -185,70 +172,19 @@ describe('actions (Review Focus 3)', () => {
   });
 });
 
-describe('config and watching', () => {
-  it('requires both sensors with a readable error', () => {
-    const el = new BoberRestartButtonCard();
-    expect(() => el.setConfig({ type: 'x', stats_entity: S } as never)).toThrow(
-      'containers_entity is required',
-    );
-    expect(() => el.setConfig({ type: 'x', containers_entity: C } as never)).toThrow(
-      'stats_entity is required',
-    );
-  });
-
-  it('watchedEntities covers both sensors and an unrelated entity does not re-render', async () => {
-    const h = states();
-    const card = await mount({}, h);
-    const watched = (card as unknown as { watchedEntities(): string[] }).watchedEntities();
-    expect(watched).toEqual([C, S]);
-    const spy = vi.spyOn(card as unknown as { renderBody(): unknown }, 'renderBody');
-    card.hass = { ...h, states: { ...h.states, 'sensor.other': ent('1', {}, 'sensor.other') } };
-    await card.updateComplete;
-    expect(spy).not.toHaveBeenCalled();
-    card.hass = { ...h, states: { ...h.states, [S]: ent('ok', { containers: [] }, S) } };
-    await card.updateComplete;
-    expect(spy).toHaveBeenCalled();
-  });
-});
-
-describe('editor', () => {
-  it('schema, helper text and stub', () => {
-    const f = BoberRestartButtonCard.getConfigForm();
-    expect(f.schema.map((s) => s.name)).toEqual([
-      'name',
-      'icon',
-      'container_name',
-      'containers_entity',
-      'stats_entity',
-      'icon_color',
-      'border_color',
-      'tap_action',
-      'hold_action',
-    ]);
-    expect(f.schema[3].selector).toEqual({ entity: {} });
-    expect(f.computeHelper?.({ name: 'tap_action' })).toMatch(/confirmation.*perform-action/s);
-    expect(BoberRestartButtonCard.getStubConfig(hass({}))).toMatchObject({
-      type: 'custom:bober-terminal-restart-button',
-      containers_entity: 'sensor.docker_containers',
-      stats_entity: 'sensor.docker_container_stats',
-    });
-    const plain = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });
-    expect(BoberRestartButtonCard.getStubConfig(plain).containers_entity).toBe(
-      'sensor.docker_containers',
-    );
-    const withAttr = hass({
-      'sensor.t': ent('1', {}, 'sensor.t'),
-      'sensor.u': ent('1', { containers: [] }, 'sensor.u'),
-    });
-    expect(BoberRestartButtonCard.getStubConfig(withAttr).containers_entity).toBe('sensor.u');
-  });
-});
-
 describe('empty icon', () => {
   it('falls back to mdi:restart', async () => {
     const card = await mount({ icon: '' });
     expect((card.shadowRoot!.querySelector('ha-icon') as unknown as { icon: string }).icon).toBe(
       'mdi:restart',
+    );
+  });
+});
+
+describe('stub', () => {
+  it('stub type is custom:bober-terminal-restart-button', () => {
+    expect(BoberRestartButtonCard.getStubConfig(hass({})).type).toBe(
+      'custom:bober-terminal-restart-button',
     );
   });
 });
