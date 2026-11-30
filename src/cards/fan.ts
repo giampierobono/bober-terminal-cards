@@ -238,7 +238,9 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
     const m = fanModel(s);
     const { on, dead, n, lvl, preset } = m;
     const step = stepOf(s);
-    const presets = c.presets ?? (s.attributes.preset_modes as string[] | undefined) ?? [];
+    const attr: unknown = s.attributes.preset_modes;
+    // YAML may give numbers (`presets: [1, 2]`); Home Assistant wants text.
+    const presets = (c.presets ?? (Array.isArray(attr) ? attr : [])).map(String);
     const col = dead ? LEVEL_COLOR.bad : on ? LEVEL_COLOR.ok : LEVEL_COLOR.off;
     const status = dead
       ? html`<span class="r alarm">OFFLINE</span>`

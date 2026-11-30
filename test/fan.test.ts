@@ -156,6 +156,27 @@ describe('bober-fan', () => {
     expect(last.textContent.trim()).toBe('turbo');
   });
 
+  it('ignores a preset_modes attribute that is not a list', async () => {
+    for (const bad of ['auto', 3, { a: 1 }, null]) {
+      const c = await mount({}, hass(fan('on', { preset_modes: bad })));
+      expect(btns(c).length).toBe(1 + 3);
+    }
+  });
+
+  it('renders and sends YAML presets that are not strings as text', async () => {
+    const h = hass(fan('on', { preset_mode: '2' }));
+    const spy = vi.spyOn(h, 'callService');
+    const c = await mount({ presets: [1, 2] }, h);
+    const b = btns(c).slice(-2);
+    expect(b.map((x) => x.textContent.trim())).toEqual(['1', '2']);
+    expect(b[1].classList.contains('on')).toBe(true);
+    tap(b[0]);
+    expect(spy).toHaveBeenCalledExactlyOnceWith('fan', 'set_preset_mode', {
+      entity_id: ID,
+      preset_mode: '1',
+    });
+  });
+
   it('speeds: false hides the speed buttons', async () => {
     const c = await mount({ speeds: false });
     expect(btns(c).length).toBe(1 + 2);
