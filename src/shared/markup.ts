@@ -73,7 +73,10 @@ function textOf(root: Node): string {
   return text;
 }
 
-function isDropped(el: Element): boolean {
+/** script and style lose their text in every namespace (svg and math have both too);
+ *  template and noscript only in XHTML. */
+export function isDropped(el: Element): boolean {
+  if (el.localName === 'script' || el.localName === 'style') return true;
   return el.namespaceURI === XHTML_NS && DROPPED.has(el.localName);
 }
 

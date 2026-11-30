@@ -1,7 +1,7 @@
 import { render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { MARKUP_CLASSES, MARKUP_MAX_DEPTH, renderMarkup } from '../src/shared/markup';
+import { isDropped, MARKUP_CLASSES, MARKUP_MAX_DEPTH, renderMarkup } from '../src/shared/markup';
 import { boberStyles } from '../src/shared/styles';
 
 afterEach(() => {
@@ -66,6 +66,21 @@ describe('renderMarkup', () => {
     expect(el.querySelector('script')).toBeNull();
     expect(shape(el)).toEqual([]);
     expect(el.textContent).toBe('x');
+  });
+
+  // happy-dom's parser swallows what follows an svg <style>, so the namespace
+  // rule is pinned on elements built directly (a browser parses them properly).
+  it.each([
+    ['http://www.w3.org/2000/svg', 'style'],
+    ['http://www.w3.org/2000/svg', 'script'],
+    ['http://www.w3.org/1998/Math/MathML', 'style'],
+    ['http://www.w3.org/1999/xhtml', 'script'],
+  ])('isDropped: %s <%s>', (ns, tag) => {
+    expect(isDropped(document.createElementNS(ns, tag))).toBe(true);
+  });
+
+  it('isDropped keeps other svg elements', () => {
+    expect(isDropped(document.createElementNS('http://www.w3.org/2000/svg', 'g'))).toBe(false);
   });
 
   it('drops an uppercase SCRIPT, style, noscript and template with their text', () => {
@@ -157,8 +172,9 @@ describe('renderMarkup', () => {
 
   it('never produces svg, math or script from foreign content', () => {
     const el = mount(
-      '<svg><script>alert(1)</script><b>x</b></svg><math><mi>q</mi><mtext><b>m</b></mtext></math>' +
-        '<svg><foreignObject><img src=x onerror=alert(1)></foreignObject></svg>z',
+      // z leads: happy-dom's parser swallows what follows an svg <script> into it.
+      'z<svg><script>alert(1)</script><b>x</b></svg><math><mi>q</mi><mtext><b>m</b></mtext></math>' +
+        '<svg><foreignObject><img src=x onerror=alert(1)></foreignObject></svg>',
     );
     expect(el.querySelector('svg, math, script, img, foreignObject')).toBeNull();
     expectOnlyWhitelisted(el);
