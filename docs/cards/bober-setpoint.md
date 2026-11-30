@@ -6,21 +6,21 @@ A value against its target on a scale, with a tolerance band and a verdict. Read
 
 ## Options
 
-| Option             | Type                       | Default     | Description                                                                                                |
-| ------------------ | -------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------- |
-| `entity`           | entity                     | —           | The current value. Without a numeric value the verdict is `NO DATA`.                                       |
-| `target_entity`    | entity                     | none        | Entity that gives the target. Ignored when `target` is set.                                                |
-| `title`            | string                     | `SETPOINT`  | Title line.                                                                                                |
-| `source`           | string                     | —           | Dim text at the right of the title.                                                                        |
-| `attribute`        | string                     | state       | Read this attribute of `entity` instead of its state.                                                      |
-| `target_attribute` | string                     | state       | Read this attribute of `target_entity` instead of its state.                                               |
-| `target`           | number                     | none        | Fixed target. Without any target the verdict is `NO TARGET`.                                               |
-| `min`              | number                     | `0`         | Left end of the scale.                                                                                     |
-| `max`              | number                     | `100`       | Right end of the scale.                                                                                    |
-| `unit`             | string                     | entity unit | Text after the numbers.                                                                                    |
-| `tolerance`        | number                     | `5`         | Distance from the target that still counts as on target. Twice it is the red level.                        |
-| `decimals`         | number                     | `0`         | Decimals of the numbers.                                                                                   |
-| `direction`        | `below`, `above` or `both` | `both`      | Which side of the target counts as off target: `below` only values above it, `above` only values below it. |
+| Option             | Type                       | Default     | Description                                                                                                                                |
+| ------------------ | -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `entity`           | entity                     | —           | The current value. Without a numeric value the verdict is `NO DATA`.                                                                       |
+| `target_entity`    | entity                     | none        | Entity that gives the target. Ignored when `target` is set.                                                                                |
+| `title`            | string                     | `SETPOINT`  | Title line.                                                                                                                                |
+| `source`           | string                     | —           | Dim text at the right of the title.                                                                                                        |
+| `attribute`        | string                     | state       | Read this attribute of `entity` instead of its state.                                                                                      |
+| `target_attribute` | string                     | state       | Read this attribute of `target_entity` instead of its state.                                                                               |
+| `target`           | number                     | none        | Fixed target. Without any target the verdict is `NO TARGET`.                                                                               |
+| `min`              | number                     | `0`         | Left end of the scale.                                                                                                                     |
+| `max`              | number                     | `100`       | Right end of the scale.                                                                                                                    |
+| `unit`             | string                     | entity unit | Text after the numbers.                                                                                                                    |
+| `tolerance`        | number                     | `5`         | Distance from the target that still counts as on target. Twice it is the red level.                                                        |
+| `decimals`         | number                     | `0`         | Decimals of the numbers.                                                                                                                   |
+| `direction`        | `below`, `above` or `both` | `both`      | Which readings count as off target. `below`: only readings above the target; `above`: only readings below the target; `both`: either side. |
 
 The level is green within `tolerance` of the target, amber up to twice that, and red beyond. The verdict reads `ON TARGET`, `ABOVE TARGET` or `BELOW TARGET`.
 

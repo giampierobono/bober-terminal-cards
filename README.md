@@ -27,8 +27,19 @@ for you, and a matching [theme](https://github.com/giampierobono/bober-terminal-
 2. Add `giampierobono/bober-terminal-cards` with the category **Dashboard**.
 3. Find **Bober Terminal Cards** in HACS, download it and reload the browser.
 
-HACS registers the resource for you on a dashboard in storage mode. Once the package is accepted into the HACS
-default store, it will be listed there and the custom repository step goes away.
+HACS adds the resource automatically; this is a global setting of Home Assistant, not per
+dashboard. If your dashboards are in YAML mode, add the resource yourself in
+`configuration.yaml`:
+
+```yaml
+lovelace:
+  resources:
+    - url: /hacsfiles/bober-terminal-cards/bober-terminal-cards.js
+      type: module
+```
+
+Once the package is accepted into the HACS default store, it will be listed there and the
+custom repository step goes away.
 
 ### Manual
 
@@ -36,7 +47,8 @@ default store, it will be listed there and the custom repository step goes away.
    [release](https://github.com/giampierobono/bober-terminal-cards/releases).
 2. Copy it to `config/www/bober-terminal-cards.js`.
 3. Add it in **Settings → Dashboards → Resources** as `/local/bober-terminal-cards.js`, type
-   **JavaScript module**, then reload the browser.
+   **JavaScript module**, then reload the browser. In YAML mode add the same entry under
+   `lovelace: resources:` with `url: /local/bober-terminal-cards.js` and `type: module`.
 
 Requires Home Assistant 2025.5 or later.
 
@@ -47,10 +59,54 @@ The quick start: let the strategy build a dashboard from your areas and devices.
 1. Go to **Settings → Dashboards → Add dashboard → Bober Terminal**.
 2. Give it a name and create it. Open it.
 
-It generates a **Home** view with a panel for each area, one view per area with its entities
-shown as cards, and an **Other** view for supported entities that belong to no area. Hidden
-entities and entities in the `config` or `diagnostic` category are skipped. On a nearly empty
-instance you still get a Home view, never an error.
+It generates:
+
+- a **Home** view with one panel per area; each shows how many lights, switches and fans are on
+  and opens that area's view;
+- one view per area, with the area's entities grouped under headings (`CONTROLS`, `CLIMATE`,
+  `FANS / VACUUMS`, `COVERS`, `SENSORS`, `CAMERAS`) and a `bober-header` on top;
+- an **Other** view for supported entities that belong to no area. It appears only when it has
+  entities.
+
+On an instance with no areas and no supported entities you still get a Home view, with a
+`NO.DEVICES` panel, never an error.
+
+What is skipped: entities of domains the strategy does not map (see the table below), and, for
+entities that have a registry entry, hidden entities and entities in the `config` or
+`diagnostic` category. That last rule applies only to entities with a registry entry; an entity
+without one (for example a YAML-defined helper) is kept.
+
+| Entity                                | Card                                      |
+| ------------------------------------- | ----------------------------------------- |
+| `light`, `switch`, `input_boolean`    | `bober-control`                           |
+| `select`, `input_select`              | `bober-select`                            |
+| `number`, `input_number`              | `bober-number`                            |
+| `climate`                             | `bober-setpoint` (current against target) |
+| `fan`                                 | `bober-fan`                               |
+| `vacuum`                              | `bober-vacuum`                            |
+| `cover`                               | one `bober-covers` with a row per cover   |
+| `sensor` with a unit or a state class | `bober-tile`                              |
+| `binary_sensor`                       | `bober-tile`                              |
+| other `sensor`                        | rows of one `bober-kv`                    |
+| `camera`                              | `bober-camera`                            |
+| `image`                               | one `bober-gallery`                       |
+
+Sensors are classified by their attributes, not their current state, so an unavailable sensor
+still gets the right card. Binary sensors of a problem-type device class (`battery`, `gas`,
+`moisture`, `problem`, `smoke` and similar) are red while `on`.
+
+### Options
+
+The strategy can also be written in raw YAML (take control of a dashboard, then use the raw
+configuration editor):
+
+```yaml
+strategy:
+  type: custom:bober-terminal
+  prompt: 'bober@home:~$'
+```
+
+`prompt` is the text of the `bober-header` shown on every view; it defaults to `bober@home:~$`.
 
 ![Strategy home view](docs/images/strategy-home.png)
 ![Strategy area view](docs/images/strategy-area.png)

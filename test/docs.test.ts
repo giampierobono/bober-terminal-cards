@@ -35,7 +35,9 @@ describe('card docs', () => {
     const type = `bober-${path.split('/').pop()!.replace('.ts', '')}`;
     it(`${type} doc mentions every config key`, () => {
       const text = readFileSync(docPath(type), 'utf8');
-      const absent = mod.CONFIG_KEYS.filter((k) => !text.includes(`\`${k}\``));
+      const absent = mod.CONFIG_KEYS.filter(
+        (k) => !new RegExp(`^\\| \`${k}\`\\s*\\|`, 'm').test(text),
+      );
       expect(absent).toEqual([]);
     });
   }
