@@ -66,18 +66,6 @@ describe('bober-terminal-control', () => {
     expect(card.shadowRoot!.querySelector('.name')!.textContent).toBe('sensor.gone');
   });
 
-  it('has a one-row grid size', async () => {
-    const card = await mount({ entity: 'light.a' });
-    expect(card.getGridOptions()).toEqual({ columns: 6, rows: 1 });
-  });
-
-  it('throws without entity', () => {
-    const el = new BoberControlCard();
-    expect(() => el.setConfig({ type: 'custom:bober-terminal-control' } as never)).toThrow(
-      'entity is required',
-    );
-  });
-
   it('tap toggles, hold opens more-info', async () => {
     const card = await mount({ entity: 'light.a' }, hass({ 'light.a': ent('on', {}, 'light.a') }));
     const events = collectActions(card);
@@ -90,5 +78,9 @@ describe('bober-terminal-control', () => {
     expect(events.map((e) => e.detail.action)).toEqual(['tap', 'hold']);
     expect(events[0].detail.config.tap_action).toEqual({ action: 'toggle' });
     expect(events[1].detail.config.hold_action).toEqual({ action: 'more-info' });
+  });
+
+  it('stub type is custom:bober-terminal-control', () => {
+    expect(BoberControlCard.getStubConfig(hass({})).type).toBe('custom:bober-terminal-control');
   });
 });

@@ -1,68 +1,18 @@
-import { BoberBaseCard } from 'bober-core/base-card';
-import {
-  actionField,
-  computeLabel,
-  entityField,
-  firstEntityOf,
-  type HaConfigForm,
-  iconField,
-  textField,
-} from 'bober-core/editor';
-import { formatEntityNumber, stateClass } from 'bober-core/format';
+import { ControlCardLogic } from 'bober-core/cards/control';
+import { stateClass } from 'bober-core/format';
 import { renderIcon } from 'bober-core/icon';
 import { registerCard } from 'bober-core/register';
-import type { ActionConfig, HomeAssistant } from 'bober-core/types';
 import { css, html, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
 import { boberStyles, iconStyles, nameStyles } from '../shared/styles';
 
-export interface BoberControlConfig {
-  type: string;
-  entity: string;
-  name?: string;
-  icon?: string;
-  tap_action?: ActionConfig;
-  hold_action?: ActionConfig;
-}
-
-/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
-export const CONFIG_KEYS = [
-  'entity',
-  'name',
-  'icon',
-  'tap_action',
-  'hold_action',
-] as const satisfies readonly (keyof BoberControlConfig)[];
-
-// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
-export type ConfigKeysComplete<
-  T extends true = [
-    Exclude<keyof BoberControlConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
-  ] extends [never]
-    ? true
-    : false,
-> = T;
+// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
+export { CONFIG_KEYS } from 'bober-core/cards/control';
 
 /** Compact control row: icon, name and the bracketed current state. */
-export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
-  static getConfigForm(): HaConfigForm {
-    return {
-      schema: [
-        entityField(),
-        textField('name'),
-        iconField(),
-        actionField('tap_action'),
-        actionField('hold_action'),
-      ],
-      computeLabel,
-    };
-  }
-
-  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntityOf(hass, ['light', 'switch', 'input_boolean', 'fan']);
-    return { type: 'custom:bober-terminal-control', entity: entity ?? 'light.example' };
-  }
+export class BoberControlCard extends ControlCardLogic {
+  static cardType = 'bober-terminal-control';
 
   static styles = [
     boberStyles,
@@ -99,28 +49,12 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
     `,
   ];
 
-  protected validateConfig(config: Partial<BoberControlConfig>): void {
-    if (!config.entity) throw new Error('entity is required');
-  }
-
-  protected defaultActions(): { tap_action: ActionConfig; hold_action: ActionConfig } {
-    return { tap_action: { action: 'toggle' }, hold_action: { action: 'more-info' } };
-  }
-
-  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
-    return { columns: 6, rows: 1 };
-  }
-
   protected renderBody(): TemplateResult {
-    const c = this.config;
-    const s = this.stateObj();
-    const name = c.name ?? (s?.attributes.friendly_name as string | undefined) ?? c.entity;
-    const unit = s?.attributes.unit_of_measurement as string | undefined;
-    const text = (s ? formatEntityNumber(this.hass, s) : 'unavailable').toUpperCase();
-    const full = `${text}${unit ? ` ${unit}` : ''}`;
-    const cls = stateClass(s?.state);
-    return html`${renderIcon(c.icon, 16, { cls, placeholder: true })}
-      <span class="name ell">${name}</span>
+    const m = this.model();
+    const full = `${m.valueText.toUpperCase()}${m.unit ? ` ${m.unit}` : ''}`;
+    const cls = stateClass(m.state);
+    return html`${renderIcon(this.config.icon, 16, { cls, placeholder: true })}
+      <span class="name ell">${m.name}</span>
       <span class="val ${cls}" title=${full}>[ ${full} ]</span>`;
   }
 }
