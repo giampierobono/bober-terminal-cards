@@ -9,6 +9,7 @@ import './cards/fan';
 import './cards/gauges';
 import './cards/gallery';
 import './cards/header';
+import './cards/matrix';
 import './cards/kv';
 import './cards/number';
 import './cards/select';

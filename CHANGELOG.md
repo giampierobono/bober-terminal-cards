@@ -16,6 +16,8 @@
 - `bober-kv`: key/value list with `ago`, `date`, `raw` and scale/decimals formats and
   `good`/`bad` colouring; tapping a row (or Enter/Space) opens its more-info.
   Relative times refresh every 30 s. 12 columns, auto height.
+- `bober-matrix`: number table, one row per metric and one column per period (`columns`, `rows`
+  with `entities`, `scale`, `decimals`, `unit`, `cls`); non-numeric cells show `--`. 12 columns, auto height.
 - `bober-gallery`: grid of `image.*` snapshots with label and age (refreshed every 30 s);
   a failed or missing picture shows `NO DATA`; tapping a thumbnail opens that image's
   more-info. `min` sets the thumbnail width. 12 columns, auto height.
