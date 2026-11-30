@@ -97,7 +97,7 @@ export class BoberSwitchboardCard extends BoberBaseCard<BoberSwitchboardConfig> 
         font-size: 10px;
       }
       .sw-seg {
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sw-min, 64px)), 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sw-min, 64px)), 1fr));
       }
       .btn.ro {
         border-style: dashed;

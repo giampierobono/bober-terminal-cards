@@ -91,6 +91,15 @@ describe('bober-switchboard', () => {
     );
   });
 
+  it('the grid stretches few buttons like the original (auto-fit, not auto-fill)', () => {
+    const css = (BoberSwitchboardCard.styles as unknown[])
+      .flat(Infinity as 1)
+      .map(String)
+      .join('\n');
+    expect(css).toMatch(/repeat\(auto-fit,\s*minmax\(min\(100%, var\(--sw-min/);
+    expect(css).not.toContain('auto-fill');
+  });
+
   it('row tag: state in green, OFFLINE in red, none without entity', async () => {
     const c = await mount();
     const tags = [...root(c).querySelectorAll('.sw-tag')];
