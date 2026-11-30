@@ -70,3 +70,26 @@ describe('doc links', () => {
     });
   }
 });
+
+describe('README colour variables', () => {
+  const sources = import.meta.glob<string>('../src/**/*.ts', {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  });
+  const readme = readFileSync(resolve(__dirname, '..', 'README.md'), 'utf8');
+  const section = readme.split(/^## /m).find((s) => s.startsWith('Customising colours')) ?? '';
+
+  it('has the Customising colours section', () => {
+    expect(section).not.toBe('');
+  });
+
+  it('names every --bober-* variable used in src/', () => {
+    const used = new Set(
+      Object.values(sources).flatMap((text) => text.match(/--bober-[a-z]+(?:-[a-z]+)*/g) ?? []),
+    );
+    expect(used.size).toBeGreaterThan(8);
+    const absent = [...used].filter((name) => !section.includes(`\`${name}\``));
+    expect(absent).toEqual([]);
+  });
+});

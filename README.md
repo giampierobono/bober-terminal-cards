@@ -115,6 +115,11 @@ strategy:
 
 ![Strategy home view](docs/images/strategy-home.png)
 ![Strategy area view](docs/images/strategy-area.png)
+![Strategy climate cards](docs/images/strategy-area-2.png)
+
+On a phone the same views stack in one column:
+
+<img src="docs/images/strategy-mobile.png" width="240" alt="Strategy home view on a phone"> <img src="docs/images/strategy-area-mobile.png" width="240" alt="Strategy area view on a phone">
 
 The generated dashboard is a normal dashboard of `sections` views. Take control of it in the
 dashboard menu to edit it by hand.
@@ -125,6 +130,51 @@ The cards look best with the matching Bober Terminal theme, which sets the colou
 they use:
 [giampierobono/bober-terminal-theme](https://github.com/giampierobono/bober-terminal-theme).
 The cards also work without it, using their built-in colour fallbacks.
+
+## Customising colours
+
+The cards read their colours, font and a few sizes from CSS variables named `--bober-*`. Each one
+has a built-in default, so the cards also work without any theme. The Bober Terminal theme sets
+the palette ones; any other Home Assistant theme can set them too. In a theme file, drop the
+leading `--` (`bober-amber: "#ffb000"` sets `--bober-amber`).
+
+| Variable            | Default                                                                   | What it affects                                                                  |
+| ------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `--bober-green`     | `#00ff9c`                                                                 | Main accent: values, titles, OK level, active buttons.                           |
+| `--bober-cyan`      | `#00e5ff`                                                                 | Secondary accent: targets, info level, units, some icons.                        |
+| `--bober-amber`     | `#ffb000`                                                                 | Warning level.                                                                   |
+| `--bober-red`       | `#ff3b5c`                                                                 | Failure and alarm level, unavailable states.                                     |
+| `--bober-dim`       | `#4f7a66`                                                                 | Labels, secondary text, off states.                                              |
+| `--bober-text`      | `#a8ffd2`                                                                 | Default text colour of the cards.                                                |
+| `--bober-bright`    | `#e6fff3`                                                                 | Names and other emphasised text.                                                 |
+| `--bober-font`      | `'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace` | Font family of the cards (and of the clock card).                                |
+| `--bober-icon-size` | `24px`                                                                    | Size of icons. Cards set it themselves from their `icon` options.                |
+| `--bober-seg-min`   | `52px`                                                                    | Minimum width of the buttons in a button row. Cards set it themselves.           |
+| `--bober-min`       | `120px`                                                                   | Minimum image width of `bober-gallery`. Set it with the card's `min` option.     |
+| `--bober-n`         | `4`                                                                       | Number of columns of `bober-gauges`. The card sets it from its number of gauges. |
+
+The last four are set by the cards from their options; change them in the card, not in a theme.
+The thin card borders, glow and scanline shading use fixed green tints and do not follow
+`--bober-green`.
+
+A theme can be chosen for the whole app (Profile, or the `frontend.set_theme` action), or per
+view with `theme:` in the view's configuration. A strategy dashboard has no `theme:` option of its
+own: take control of it in the dashboard menu, then add `theme:` to each view.
+
+An amber variant of the theme. Save it as `themes/bober-amber.yaml` in your configuration folder
+(`frontend: themes: !include_dir_merge_named themes`), reload themes, and pick it:
+
+```yaml
+Bober Amber:
+  bober-green: '#ffb000'
+  bober-cyan: '#ffd966'
+  bober-amber: '#ff7a00'
+  bober-text: '#ffd9a0'
+  bober-bright: '#fff3dc'
+  bober-dim: '#7a5c1f'
+```
+
+To start from the complete Bober Terminal theme, copy its file and change these values.
 
 ## Card catalogue
 

@@ -4,6 +4,7 @@
 
 ### Cards
 
+- README: a Customising colours section lists every `--bober-*` variable with its default, and an amber theme example.
 - Strategy: an area named "Other" no longer shares the path of the Other view (it gets `area-other`) and keeps its on-count; `1 entity` is singular; climate cards get the instance's temperature unit and the thermostat's `min_temp`/`max_temp` scale.
 - `bober-setpoint`: a `heat_cool` thermostat (no single `temperature`) uses the midpoint of `target_temp_low`/`target_temp_high` as the target and shows `low–high`.
 - `bober-camera`: `idle` counts as live; only `unavailable`, `unknown` and `off` show OFFLINE.
