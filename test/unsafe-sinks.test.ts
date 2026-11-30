@@ -31,13 +31,14 @@ describe('unsafe HTML sinks', () => {
     }
   });
 
-  it('allow innerHTML only on the inert template in markup.ts', () => {
+  // The one allowed innerHTML (the inert template of markup parsing) lives in bober-core.
+  it('assign no innerHTML in src', () => {
     const hits = files.flatMap((file) =>
       readFileSync(file, 'utf8')
         .split('\n')
         .filter((line) => /\.innerHTML\s*=/.test(line))
         .map((line) => `${file.split('/').pop() ?? file}: ${line.trim()}`),
     );
-    expect(hits).toEqual(['markup.ts: parser.innerHTML = source;']);
+    expect(hits).toEqual([]);
   });
 });

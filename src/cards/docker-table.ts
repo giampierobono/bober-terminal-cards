@@ -1,17 +1,19 @@
-import { css, html, type TemplateResult } from 'lit';
-
-import { BoberBaseCard } from '../shared/base-card';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   computeLabel,
   entityField,
   firstEntityWithAttribute,
   type HaConfigForm,
   textField,
-} from '../shared/editor';
-import { formatNumber } from '../shared/format';
-import { attributeOf, type Item, namedItems } from '../shared/lists';
-import { registerCard } from '../shared/register';
-import type { HomeAssistant } from '../shared/types';
+} from 'bober-core/editor';
+import { formatNumber } from 'bober-core/format';
+import { attributeOf, type Item, namedItems } from 'bober-core/lists';
+import { registerCard } from 'bober-core/register';
+import type { HomeAssistant } from 'bober-core/types';
+import { css, html, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
+import { boberStyles } from '../shared/styles';
 
 export interface BoberDockerTableConfig {
   type: string;
@@ -143,7 +145,7 @@ export class BoberDockerTableCard extends BoberBaseCard<BoberDockerTableConfig> 
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     css`
       .procs .row {
         grid-template-columns:
@@ -252,4 +254,5 @@ registerCard(
     description: 'Docker process table: faults first, then by CPU',
   },
   BoberDockerTableCard,
+  DOCS_URL,
 );

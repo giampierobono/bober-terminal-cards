@@ -1,17 +1,18 @@
+import { fireMoreInfo } from 'bober-core/actions';
+import { BoberBaseCard } from 'bober-core/base-card';
+import { computeLabel, firstEntityOf, type HaConfigForm, textField } from 'bober-core/editor';
+import { formatNumber } from 'bober-core/format';
+import { press } from 'bober-core/press';
+import { registerCard } from 'bober-core/register';
+import { callService } from 'bober-core/services';
+import { TemplateController } from 'bober-core/template';
+import type { HassEntity, HomeAssistant } from 'bober-core/types';
 import { css, html, type TemplateResult } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 
-import { fireMoreInfo } from '../shared/actions';
-import { BoberBaseCard } from '../shared/base-card';
-import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
-import { formatNumber } from '../shared/format';
+import { DOCS_URL } from '../shared/docs';
 import { LEVEL_COLOR, renderTitle } from '../shared/panel';
-import { press } from '../shared/press';
-import { registerCard } from '../shared/register';
-import { callService } from '../shared/services';
-import { panelStyles } from '../shared/styles';
-import { TemplateController } from '../shared/template';
-import type { HassEntity, HomeAssistant } from '../shared/types';
+import { boberStyles, panelStyles } from '../shared/styles';
 
 export interface CoverRow {
   label?: string | null;
@@ -107,7 +108,7 @@ export class BoberCoversCard extends BoberBaseCard<BoberCoversConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     panelStyles,
     css`
       .cv-row {
@@ -233,4 +234,5 @@ registerCard(
     description: 'Cover rows with position bar, open/stop/close and optional auto and lock toggles',
   },
   BoberCoversCard,
+  DOCS_URL,
 );

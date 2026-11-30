@@ -1,5 +1,5 @@
-import type { HassActionDetail } from '../src/shared/actions';
-import type { HassEntity, HomeAssistant } from '../src/shared/types';
+import type { HassActionDetail } from 'bober-core/actions';
+import type { HassEntity, HomeAssistant } from 'bober-core/types';
 
 /** A state object; the id defaults to `sensor.x`. */
 export const ent = (

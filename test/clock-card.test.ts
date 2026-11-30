@@ -1,7 +1,7 @@
+import type { HassConnection, HomeAssistant } from 'bober-core/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberClockCard, type BoberClockConfig, formatClock } from '../src/cards/clock';
-import type { HassConnection, HomeAssistant } from '../src/shared/types';
 import { collectActions, ent, haCard, hass, mountCard, root } from './helpers';
 
 const NIGHT = 'input_boolean.night';

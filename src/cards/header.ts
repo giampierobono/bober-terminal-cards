@@ -1,6 +1,4 @@
-import { css, html, nothing, type TemplateResult } from 'lit';
-
-import { BoberBaseCard } from '../shared/base-card';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   boolField,
   computeLabel,
@@ -8,11 +6,15 @@ import {
   firstEntityOf,
   type HaConfigForm,
   textField,
-} from '../shared/editor';
-import { formatTimestamp, toStateList } from '../shared/format';
-import { registerCard } from '../shared/register';
-import { TemplateController } from '../shared/template';
-import type { HomeAssistant } from '../shared/types';
+} from 'bober-core/editor';
+import { formatTimestamp, toStateList } from 'bober-core/format';
+import { registerCard } from 'bober-core/register';
+import { TemplateController } from 'bober-core/template';
+import type { HomeAssistant } from 'bober-core/types';
+import { css, html, nothing, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
+import { boberStyles } from '../shared/styles';
 
 /** An entity that must be in state `ok` (default `on`), or must not be in a `bad` state. */
 export interface HeaderCheck {
@@ -170,7 +172,7 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     css`
       /* The viewport-fixed .sweep lives in this shadow root: containment on the
          host or ha-card would make them its containing block and trap it. */
@@ -356,4 +358,5 @@ registerCard(
     description: 'Shell-prompt banner with a global verdict and the view sweep',
   },
   BoberHeaderCard,
+  DOCS_URL,
 );

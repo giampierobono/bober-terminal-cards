@@ -1,6 +1,4 @@
-import { css, html, type TemplateResult } from 'lit';
-
-import { BoberBaseCard } from '../shared/base-card';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   computeLabel,
   entityField,
@@ -8,11 +6,15 @@ import {
   type HaConfigForm,
   numberField,
   textField,
-} from '../shared/editor';
-import { formatClock, formatDayMonth, formatNumber } from '../shared/format';
-import { attributeOf, isItem } from '../shared/lists';
-import { registerCard } from '../shared/register';
-import type { HomeAssistant } from '../shared/types';
+} from 'bober-core/editor';
+import { formatClock, formatDayMonth, formatNumber } from 'bober-core/format';
+import { attributeOf, isItem } from 'bober-core/lists';
+import { registerCard } from 'bober-core/register';
+import type { HomeAssistant } from 'bober-core/types';
+import { css, html, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
+import { boberStyles } from '../shared/styles';
 
 export interface BoberEventLogConfig {
   type: string;
@@ -157,7 +159,7 @@ export class BoberEventLogCard extends BoberBaseCard<BoberEventLogConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     css`
       .log {
         max-height: 420px;
@@ -247,4 +249,5 @@ registerCard(
     description: 'Terminal log of state changes with day separators and quiet entities',
   },
   BoberEventLogCard,
+  DOCS_URL,
 );

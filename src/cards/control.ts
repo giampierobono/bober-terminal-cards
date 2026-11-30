@@ -1,6 +1,4 @@
-import { css, html, type TemplateResult } from 'lit';
-
-import { BoberBaseCard } from '../shared/base-card';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   actionField,
   computeLabel,
@@ -9,12 +7,15 @@ import {
   type HaConfigForm,
   iconField,
   textField,
-} from '../shared/editor';
-import { formatEntityNumber, stateClass } from '../shared/format';
-import { renderIcon } from '../shared/icon';
-import { registerCard } from '../shared/register';
-import { iconStyles, nameStyles } from '../shared/styles';
-import type { ActionConfig, HomeAssistant } from '../shared/types';
+} from 'bober-core/editor';
+import { formatEntityNumber, stateClass } from 'bober-core/format';
+import { renderIcon } from 'bober-core/icon';
+import { registerCard } from 'bober-core/register';
+import type { ActionConfig, HomeAssistant } from 'bober-core/types';
+import { css, html, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
+import { boberStyles, iconStyles, nameStyles } from '../shared/styles';
 
 export interface BoberControlConfig {
   type: string;
@@ -64,7 +65,7 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     iconStyles,
     nameStyles,
     css`
@@ -131,4 +132,5 @@ registerCard(
     description: 'Compact control with name and bracketed state',
   },
   BoberControlCard,
+  DOCS_URL,
 );

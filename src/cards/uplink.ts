@@ -1,11 +1,13 @@
+import { BoberBaseCard } from 'bober-core/base-card';
+import { computeLabel, firstEntityOf, type HaConfigForm, textField } from 'bober-core/editor';
+import { formatNumber, localizeState } from 'bober-core/format';
+import { registerCard } from 'bober-core/register';
+import type { ColorClass, HomeAssistant } from 'bober-core/types';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
-import { BoberBaseCard } from '../shared/base-card';
-import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
-import { formatNumber, localizeState } from '../shared/format';
+import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
-import { registerCard } from '../shared/register';
-import type { ColorClass, HomeAssistant } from '../shared/types';
+import { boberStyles } from '../shared/styles';
 
 export interface UplinkNode {
   title?: string;
@@ -117,7 +119,7 @@ export class BoberUplinkCard extends BoberBaseCard<BoberUplinkConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     css`
       .route {
         display: flex;
@@ -347,4 +349,5 @@ registerCard(
     description: 'Route trace between two nodes with an animated wire that breaks when down',
   },
   BoberUplinkCard,
+  DOCS_URL,
 );

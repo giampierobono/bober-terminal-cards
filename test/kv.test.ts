@@ -1,7 +1,7 @@
+import type { HassEntity } from 'bober-core/types';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { BoberKvCard, formatKvRow, type KvRow } from '../src/cards/kv';
-import type { HassEntity } from '../src/shared/types';
 import { collectActions, ent, hass, mountCard } from './helpers';
 
 const NOW = Date.parse('2026-11-29T12:00:00Z');

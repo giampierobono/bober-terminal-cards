@@ -1,6 +1,5 @@
+import type { Level } from 'bober-core/types';
 import { html, type TemplateResult } from 'lit';
-
-import type { Level } from './types';
 
 /**
  * Palette colour of each level as a CSS colour string, for inline styles and SVG

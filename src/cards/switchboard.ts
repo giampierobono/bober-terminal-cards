@@ -1,16 +1,17 @@
+import { fireMoreInfo } from 'bober-core/actions';
+import { BoberBaseCard } from 'bober-core/base-card';
+import { computeLabel, firstEntityOf, type HaConfigForm, textField } from 'bober-core/editor';
+import { formatNumber, isUnavailable } from 'bober-core/format';
+import { press } from 'bober-core/press';
+import { registerCard } from 'bober-core/register';
+import { callService } from 'bober-core/services';
+import type { HassEntity, HomeAssistant } from 'bober-core/types';
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 
-import { fireMoreInfo } from '../shared/actions';
-import { BoberBaseCard } from '../shared/base-card';
-import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
-import { formatNumber, isUnavailable } from '../shared/format';
+import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
-import { press } from '../shared/press';
-import { registerCard } from '../shared/register';
-import { callService } from '../shared/services';
-import { panelStyles } from '../shared/styles';
-import type { HassEntity, HomeAssistant } from '../shared/types';
+import { boberStyles, panelStyles } from '../shared/styles';
 
 export interface SwitchboardButton {
   label: string;
@@ -98,7 +99,7 @@ export class BoberSwitchboardCard extends BoberBaseCard<BoberSwitchboardConfig> 
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     panelStyles,
     css`
       .sw-row {
@@ -233,4 +234,5 @@ registerCard(
     description: 'Rows of toggle buttons; tap toggles, hold opens the entity',
   },
   BoberSwitchboardCard,
+  DOCS_URL,
 );

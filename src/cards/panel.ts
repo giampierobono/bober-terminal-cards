@@ -1,6 +1,4 @@
-import { css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
-
-import { BoberBaseCard } from '../shared/base-card';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   actionField,
   computeLabel,
@@ -8,12 +6,16 @@ import {
   type HaConfigForm,
   selectField,
   textField,
-} from '../shared/editor';
-import { MARKUP_HELP, renderMarkup } from '../shared/markup';
+} from 'bober-core/editor';
+import { MARKUP_HELP, renderMarkup } from 'bober-core/markup';
+import { registerCard } from 'bober-core/register';
+import { TemplateController } from 'bober-core/template';
+import type { ActionConfig } from 'bober-core/types';
+import { css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
-import { registerCard } from '../shared/register';
-import { TemplateController } from '../shared/template';
-import type { ActionConfig } from '../shared/types';
+import { boberStyles } from '../shared/styles';
 
 /** Base font scale of the panel (the table is on {@link BoberPanelCard.styles}). */
 export type PanelSize = 's' | 'm' | 'l';
@@ -103,7 +105,7 @@ export class BoberPanelCard extends BoberBaseCard<BoberPanelConfig> {
    * (14-24px); `s` is dense.
    */
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     css`
       :host([data-size='s']) ha-card {
         font-size: 10px;
@@ -198,4 +200,5 @@ registerCard(
     description: 'Free-form panel: title row, source and a templated markup body',
   },
   BoberPanelCard,
+  DOCS_URL,
 );

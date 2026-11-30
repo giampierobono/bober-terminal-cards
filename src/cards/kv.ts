@@ -1,9 +1,7 @@
-import { css, html, nothing, type TemplateResult } from 'lit';
-
-import { fireAction } from '../shared/actions';
-import { BoberBaseCard } from '../shared/base-card';
-import { CLOCK_MS } from '../shared/clock';
-import { computeLabel, firstEntity, type HaConfigForm, textField } from '../shared/editor';
+import { fireAction } from 'bober-core/actions';
+import { BoberBaseCard } from 'bober-core/base-card';
+import { CLOCK_MS } from 'bober-core/clock';
+import { computeLabel, firstEntity, type HaConfigForm, textField } from 'bober-core/editor';
 import {
   formatAgo,
   formatDateTime,
@@ -12,10 +10,14 @@ import {
   localizeNumeric,
   toStateList,
   valueText,
-} from '../shared/format';
+} from 'bober-core/format';
+import { registerCard } from 'bober-core/register';
+import type { ColorClass, HassEntity, HomeAssistant } from 'bober-core/types';
+import { css, html, nothing, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
-import { registerCard } from '../shared/register';
-import type { ColorClass, HassEntity, HomeAssistant } from '../shared/types';
+import { boberStyles } from '../shared/styles';
 
 export interface KvRow {
   entity: string;
@@ -125,7 +127,7 @@ export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     css`
       .kv-row {
         grid-template-columns: minmax(0, 1fr) auto;
@@ -218,4 +220,5 @@ registerCard(
     description: 'Key/value list; tap a row to open its entity',
   },
   BoberKvCard,
+  DOCS_URL,
 );

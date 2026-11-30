@@ -1,6 +1,4 @@
-import { css, html, nothing, type TemplateResult } from 'lit';
-
-import { BoberBaseCard } from '../shared/base-card';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   computeLabel,
   entityField,
@@ -9,12 +7,15 @@ import {
   numberField,
   selectField,
   textField,
-} from '../shared/editor';
-import { formatNumber, levelClass } from '../shared/format';
+} from 'bober-core/editor';
+import { formatNumber, levelClass } from 'bober-core/format';
+import { registerCard } from 'bober-core/register';
+import type { HassEntity, HomeAssistant, Level } from 'bober-core/types';
+import { css, html, nothing, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
 import { LEVEL_COLOR, renderTitle } from '../shared/panel';
-import { registerCard } from '../shared/register';
-import { panelStyles } from '../shared/styles';
-import type { HassEntity, HomeAssistant, Level } from '../shared/types';
+import { boberStyles, panelStyles } from '../shared/styles';
 
 export type SetpointDirection = 'below' | 'above' | 'both';
 
@@ -140,7 +141,7 @@ export class BoberSetpointCard extends BoberBaseCard<BoberSetpointConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     panelStyles,
     css`
       .sp-top {
@@ -282,4 +283,5 @@ registerCard(
     description: 'A value against its target on a scale with a tolerance band',
   },
   BoberSetpointCard,
+  DOCS_URL,
 );

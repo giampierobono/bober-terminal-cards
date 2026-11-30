@@ -1,7 +1,7 @@
+import type { HomeAssistant } from 'bober-core/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberCameraCard, cameraLive, INNER_CARD_MOD } from '../src/cards/camera';
-import type { HomeAssistant } from '../src/shared/types';
 import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 /** Stand-in for hui-picture-entity-card: records its config and every `hass` set. */

@@ -1,19 +1,20 @@
-import { css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
-
-import { BoberBaseCard } from '../shared/base-card';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   computeLabel,
   entityField,
   firstEntityOf,
   type HaConfigForm,
   textField,
-} from '../shared/editor';
-import { formatClock } from '../shared/format';
-import { press } from '../shared/press';
-import { registerCard } from '../shared/register';
-import { callService } from '../shared/services';
-import { panelStyles } from '../shared/styles';
-import type { HomeAssistant } from '../shared/types';
+} from 'bober-core/editor';
+import { formatClock } from 'bober-core/format';
+import { press } from 'bober-core/press';
+import { registerCard } from 'bober-core/register';
+import { callService } from 'bober-core/services';
+import type { HomeAssistant } from 'bober-core/types';
+import { css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
+import { boberStyles, panelStyles } from '../shared/styles';
 
 export interface CameraPtz {
   left?: string;
@@ -110,7 +111,7 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     panelStyles,
     css`
       ha-card.camera {
@@ -422,4 +423,5 @@ registerCard(
     description: 'Live camera with a HUD and an optional pan/tilt pad',
   },
   BoberCameraCard,
+  DOCS_URL,
 );

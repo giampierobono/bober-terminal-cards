@@ -1,12 +1,14 @@
+import { BoberBaseCard } from 'bober-core/base-card';
+import { computeLabel, type HaConfigForm, textField } from 'bober-core/editor';
+import { formatNumber } from 'bober-core/format';
+import { registerCard } from 'bober-core/register';
+import type { ColorClass, HomeAssistant } from 'bober-core/types';
 import { css, html, type TemplateResult } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 
-import { BoberBaseCard } from '../shared/base-card';
-import { computeLabel, type HaConfigForm, textField } from '../shared/editor';
-import { formatNumber } from '../shared/format';
+import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
-import { registerCard } from '../shared/register';
-import type { ColorClass, HomeAssistant } from '../shared/types';
+import { boberStyles } from '../shared/styles';
 
 export interface MatrixRow {
   label: string;
@@ -77,7 +79,7 @@ export class BoberMatrixCard extends BoberBaseCard<BoberMatrixConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     css`
       .mrow {
         grid-template-columns: minmax(0, 1.4fr) repeat(var(--cols, 1), minmax(0, 1fr));
@@ -160,4 +162,5 @@ registerCard(
     description: 'Number table: one row per metric, one column per period',
   },
   BoberMatrixCard,
+  DOCS_URL,
 );

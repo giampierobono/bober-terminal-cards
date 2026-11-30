@@ -1,3 +1,4 @@
+import type { HassConnection, HassEntity } from 'bober-core/types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -6,7 +7,6 @@ import {
   headerHealthy,
   headerIssues,
 } from '../src/cards/header';
-import type { HassConnection, HassEntity } from '../src/shared/types';
 import { collectActions, ent, flush, haCard, hass, mountCard } from './helpers';
 
 const cfg = (c: Partial<BoberHeaderConfig>): BoberHeaderConfig => ({

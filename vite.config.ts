@@ -40,6 +40,8 @@ function minifyBundle(): Plugin {
 export default defineConfig({
   define: { __VERSION__: JSON.stringify(pkg.version) },
   plugins: [minifyBundle()],
+  // bober-core is consumed as source and must share the app's single copy of Lit.
+  resolve: { dedupe: ['lit', 'lit-html', 'lit-element', '@lit/reactive-element'] },
   build: {
     lib: {
       entry: 'src/index.ts',

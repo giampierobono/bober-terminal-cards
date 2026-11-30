@@ -1,6 +1,4 @@
-import { css, html, type TemplateResult } from 'lit';
-
-import { BoberBaseCard } from '../shared/base-card';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   actionField,
   computeLabel,
@@ -9,13 +7,16 @@ import {
   type HaConfigForm,
   iconField,
   textField,
-} from '../shared/editor';
-import { formatNumber } from '../shared/format';
-import { renderIcon } from '../shared/icon';
-import { attributeOf, isItem, namedItems } from '../shared/lists';
-import { registerCard } from '../shared/register';
-import { iconStyles, nameStyles } from '../shared/styles';
-import type { ActionConfig, HomeAssistant } from '../shared/types';
+} from 'bober-core/editor';
+import { formatNumber } from 'bober-core/format';
+import { renderIcon } from 'bober-core/icon';
+import { attributeOf, isItem, namedItems } from 'bober-core/lists';
+import { registerCard } from 'bober-core/register';
+import type { ActionConfig, HomeAssistant } from 'bober-core/types';
+import { css, html, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
+import { boberStyles, iconStyles, nameStyles } from '../shared/styles';
 
 export interface BoberRestartButtonConfig {
   type: string;
@@ -153,7 +154,7 @@ export class BoberRestartButtonCard extends BoberBaseCard<BoberRestartButtonConf
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     iconStyles,
     nameStyles,
     css`
@@ -258,4 +259,5 @@ registerCard(
     description: 'Container restart button with live state, cpu, memory and uptime',
   },
   BoberRestartButtonCard,
+  DOCS_URL,
 );

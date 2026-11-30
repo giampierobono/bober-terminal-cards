@@ -20,6 +20,7 @@
     "screenshots": "node tools/screenshots.mjs --demo"
   },
   "dependencies": {
+    "bober-core": "file:../../bober-core",
     "lit": "^3.3.3"
   },
   "devDependencies": {

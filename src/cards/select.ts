@@ -1,20 +1,21 @@
-import { css, html, type TemplateResult } from 'lit';
-
-import { fireMoreInfo } from '../shared/actions';
-import { BoberBaseCard } from '../shared/base-card';
+import { fireMoreInfo } from 'bober-core/actions';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   computeLabel,
   entityField,
   firstEntityOf,
   type HaConfigForm,
   textField,
-} from '../shared/editor';
-import { isUnavailable } from '../shared/format';
-import { press } from '../shared/press';
-import { registerCard } from '../shared/register';
-import { callService } from '../shared/services';
-import { nameStyles, panelStyles } from '../shared/styles';
-import type { HomeAssistant } from '../shared/types';
+} from 'bober-core/editor';
+import { isUnavailable } from 'bober-core/format';
+import { press } from 'bober-core/press';
+import { registerCard } from 'bober-core/register';
+import { callService } from 'bober-core/services';
+import type { HomeAssistant } from 'bober-core/types';
+import { css, html, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
+import { boberStyles, nameStyles, panelStyles } from '../shared/styles';
 
 export interface BoberSelectConfig {
   type: string;
@@ -58,7 +59,7 @@ export class BoberSelectCard extends BoberBaseCard<BoberSelectConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     nameStyles,
     panelStyles,
     css`
@@ -140,4 +141,5 @@ registerCard(
     description: 'Segmented selector for select and input_select entities',
   },
   BoberSelectCard,
+  DOCS_URL,
 );

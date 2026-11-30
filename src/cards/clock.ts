@@ -1,12 +1,14 @@
+import { BoberBaseCard } from 'bober-core/base-card';
+import { computeLabel, type HaConfigForm, textField } from 'bober-core/editor';
+import { MARKUP_HELP, renderMarkup } from 'bober-core/markup';
+import { registerCard } from 'bober-core/register';
+import { TemplateController } from 'bober-core/template';
+import type { ActionConfig } from 'bober-core/types';
 import { css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { state } from 'lit/decorators.js';
 
-import { BoberBaseCard } from '../shared/base-card';
-import { computeLabel, type HaConfigForm, textField } from '../shared/editor';
-import { MARKUP_HELP, renderMarkup } from '../shared/markup';
-import { registerCard } from '../shared/register';
-import { TemplateController } from '../shared/template';
-import type { ActionConfig } from '../shared/types';
+import { DOCS_URL } from '../shared/docs';
+import { boberStyles } from '../shared/styles';
 
 /**
  * Wall-tablet clock: the time, the date and a free-form `body` (weather and
@@ -134,7 +136,7 @@ export class BoberClockCard extends BoberBaseCard<BoberClockConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     css`
       /* The night overlay is position: fixed in this shadow root: containment
          on the host or ha-card would make them its containing block and trap it. */
@@ -336,4 +338,5 @@ registerCard(
     description: 'Wall clock with date, a templated body and a full-screen night overlay',
   },
   BoberClockCard,
+  DOCS_URL,
 );

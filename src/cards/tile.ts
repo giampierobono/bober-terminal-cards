@@ -1,6 +1,4 @@
-import { css, html, nothing, type TemplateResult } from 'lit';
-
-import { BoberBaseCard } from '../shared/base-card';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   actionField,
   boolField,
@@ -12,7 +10,7 @@ import {
   numberField,
   selectField,
   textField,
-} from '../shared/editor';
+} from 'bober-core/editor';
 import {
   formatEntityNumber,
   isUnavailable,
@@ -20,12 +18,15 @@ import {
   levelClass,
   levelTag,
   toStateList,
-} from '../shared/format';
-import { renderIcon } from '../shared/icon';
-import { registerCard } from '../shared/register';
-import { iconStyles } from '../shared/styles';
-import { isTemplate, TemplateController } from '../shared/template';
-import type { ActionConfig, HassEntity, HomeAssistant, Level } from '../shared/types';
+} from 'bober-core/format';
+import { renderIcon } from 'bober-core/icon';
+import { registerCard } from 'bober-core/register';
+import { isTemplate, TemplateController } from 'bober-core/template';
+import type { ActionConfig, HassEntity, HomeAssistant, Level } from 'bober-core/types';
+import { css, html, nothing, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
+import { boberStyles, iconStyles } from '../shared/styles';
 
 /**
  * `label`, `value`, `sub`, `level`, `icon`, `icon_color` and `icon_anim` also
@@ -135,7 +136,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     iconStyles,
     css`
       /* A column centred vertically, so a tile taller than its content
@@ -280,4 +281,5 @@ registerCard(
     description: 'Status tile with level, value and optional animated icon',
   },
   BoberTileCard,
+  DOCS_URL,
 );

@@ -1,6 +1,6 @@
+import type { HassEntity, HomeAssistant } from 'bober-core/types';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { HassEntity, HomeAssistant } from '../src/shared/types';
 import { ent, hass } from './helpers';
 
 const TAG = 'll-strategy-dashboard-bober-terminal';

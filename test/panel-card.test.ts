@@ -1,7 +1,7 @@
+import type { HassConnection, HomeAssistant } from 'bober-core/types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberPanelCard, type BoberPanelConfig } from '../src/cards/panel';
-import type { HassConnection, HomeAssistant } from '../src/shared/types';
 import { collectActions, ent, flush, haCard, hass, mountCard, root, tap } from './helpers';
 
 const mount = (config: Partial<BoberPanelConfig>, h: HomeAssistant = hass({})) =>

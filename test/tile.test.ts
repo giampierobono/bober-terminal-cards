@@ -1,7 +1,7 @@
+import type { HassConnection, HomeAssistant } from 'bober-core/types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberTileCard, type BoberTileConfig, resolveLevel } from '../src/cards/tile';
-import type { HassConnection, HomeAssistant } from '../src/shared/types';
 import { ent, flush, hass, mountCard } from './helpers';
 
 async function mount(config: Partial<BoberTileConfig>, h: HomeAssistant): Promise<BoberTileCard> {

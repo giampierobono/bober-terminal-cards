@@ -1,7 +1,5 @@
-import { css, html, nothing, svg, type TemplateResult } from 'lit';
-
-import { fireMoreInfo } from '../shared/actions';
-import { BoberBaseCard } from '../shared/base-card';
+import { fireMoreInfo } from 'bober-core/actions';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   boolField,
   computeLabel,
@@ -9,14 +7,17 @@ import {
   firstEntityOf,
   type HaConfigForm,
   textField,
-} from '../shared/editor';
-import { formatNumber } from '../shared/format';
+} from 'bober-core/editor';
+import { formatNumber } from 'bober-core/format';
+import { press } from 'bober-core/press';
+import { registerCard } from 'bober-core/register';
+import { callService } from 'bober-core/services';
+import type { HassEntity, HomeAssistant } from 'bober-core/types';
+import { css, html, nothing, svg, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
 import { LEVEL_COLOR, renderTitle } from '../shared/panel';
-import { press } from '../shared/press';
-import { registerCard } from '../shared/register';
-import { callService } from '../shared/services';
-import { panelStyles } from '../shared/styles';
-import type { HassEntity, HomeAssistant } from '../shared/types';
+import { boberStyles, panelStyles } from '../shared/styles';
 
 export interface BoberFanConfig {
   type: string;
@@ -107,7 +108,7 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     panelStyles,
     css`
       .link {
@@ -345,4 +346,5 @@ registerCard(
     description: 'Fan panel with a spinning rotor, speed steps and presets',
   },
   BoberFanCard,
+  DOCS_URL,
 );

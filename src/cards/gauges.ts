@@ -1,11 +1,13 @@
+import { BoberBaseCard } from 'bober-core/base-card';
+import { computeLabel, firstEntityOf, type HaConfigForm, textField } from 'bober-core/editor';
+import { formatNumber, formatRate, localizeState } from 'bober-core/format';
+import { registerCard } from 'bober-core/register';
+import type { ColorClass, HomeAssistant, Level } from 'bober-core/types';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
-import { BoberBaseCard } from '../shared/base-card';
-import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
-import { formatNumber, formatRate, localizeState } from '../shared/format';
+import { DOCS_URL } from '../shared/docs';
 import { LEVEL_COLOR, renderRing, renderTitle } from '../shared/panel';
-import { registerCard } from '../shared/register';
-import type { ColorClass, HomeAssistant, Level } from '../shared/types';
+import { boberStyles } from '../shared/styles';
 
 export interface GaugeItem {
   entity: string;
@@ -95,7 +97,7 @@ export class BoberGaugesCard extends BoberBaseCard<BoberGaugesConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     css`
       .gauges {
         display: grid;
@@ -218,4 +220,5 @@ registerCard(
     description: 'Row of ring gauges with thresholds and a footer of values',
   },
   BoberGaugesCard,
+  DOCS_URL,
 );

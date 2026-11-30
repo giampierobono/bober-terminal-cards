@@ -1,17 +1,19 @@
-import { css, html, type TemplateResult } from 'lit';
-
-import { BoberBaseCard } from '../shared/base-card';
+import { BoberBaseCard } from 'bober-core/base-card';
 import {
   computeLabel,
   entityField,
   firstEntityWithAttribute,
   type HaConfigForm,
   textField,
-} from '../shared/editor';
-import { formatNumber } from '../shared/format';
-import { attributeOf, isItem, type Item } from '../shared/lists';
-import { registerCard } from '../shared/register';
-import type { HomeAssistant } from '../shared/types';
+} from 'bober-core/editor';
+import { formatNumber } from 'bober-core/format';
+import { attributeOf, isItem, type Item } from 'bober-core/lists';
+import { registerCard } from 'bober-core/register';
+import type { HomeAssistant } from 'bober-core/types';
+import { css, html, type TemplateResult } from 'lit';
+
+import { DOCS_URL } from '../shared/docs';
+import { boberStyles } from '../shared/styles';
 
 export interface BoberWgPeersConfig {
   type: string;
@@ -96,7 +98,7 @@ export class BoberWgPeersCard extends BoberBaseCard<BoberWgPeersConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     css`
       .peers .row {
         grid-template-columns: minmax(0, 1.3fr) 70px 110px minmax(0, 1.4fr) 92px minmax(0, 1fr);
@@ -180,4 +182,5 @@ registerCard(
     description: 'WireGuard peer table: link, endpoint, handshake and traffic',
   },
   BoberWgPeersCard,
+  DOCS_URL,
 );

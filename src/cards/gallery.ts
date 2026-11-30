@@ -1,14 +1,16 @@
+import { fireMoreInfo } from 'bober-core/actions';
+import { BoberBaseCard } from 'bober-core/base-card';
+import { CLOCK_MS } from 'bober-core/clock';
+import { computeLabel, firstEntityOf, type HaConfigForm, textField } from 'bober-core/editor';
+import { formatAgoShort } from 'bober-core/format';
+import { press } from 'bober-core/press';
+import { registerCard } from 'bober-core/register';
+import type { HomeAssistant } from 'bober-core/types';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
-import { fireMoreInfo } from '../shared/actions';
-import { BoberBaseCard } from '../shared/base-card';
-import { CLOCK_MS } from '../shared/clock';
-import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
-import { formatAgoShort } from '../shared/format';
+import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
-import { press } from '../shared/press';
-import { registerCard } from '../shared/register';
-import type { HomeAssistant } from '../shared/types';
+import { boberStyles } from '../shared/styles';
 
 export interface GalleryImage {
   entity: string;
@@ -59,7 +61,7 @@ export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
   }
 
   static styles = [
-    BoberBaseCard.styles,
+    boberStyles,
     css`
       .gallery {
         display: grid;
@@ -178,4 +180,5 @@ registerCard(
     description: 'Grid of snapshot images with age; tap to open',
   },
   BoberGalleryCard,
+  DOCS_URL,
 );
