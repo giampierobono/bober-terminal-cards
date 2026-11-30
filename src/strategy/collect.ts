@@ -20,6 +20,8 @@ export interface StrategyEntity {
   entity_id: string;
   name: string;
   kind: Kind;
+  /** The state's `device_class` attribute at generation time, when it is a string. */
+  device_class?: string;
 }
 
 export interface Group {
@@ -113,7 +115,9 @@ export function collectGroups(hass: HomeAssistant): { areas: Group[]; other: Gro
         areaId = isItem(device) ? str(device.area_id) : undefined;
       }
     }
-    const entry = { entity_id: entityId, name: nameOf(entityId, state), kind };
+    const entry: StrategyEntity = { entity_id: entityId, name: nameOf(entityId, state), kind };
+    const deviceClass = isItem(state.attributes) ? str(state.attributes.device_class) : undefined;
+    if (deviceClass) entry.device_class = deviceClass;
     const area = areaId ? areaRegistry[areaId] : undefined;
     if (areaId && isItem(area)) {
       const list = buckets.get(areaId);

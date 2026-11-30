@@ -160,4 +160,23 @@ describe('collectGroups', () => {
     });
     expect(collectGroups(h2).other.entities).toHaveLength(1);
   });
+
+  it('records a string device_class and ignores other values', () => {
+    const h = hass({
+      ...st('binary_sensor.a', { device_class: 'smoke' }),
+      ...st('binary_sensor.b', { device_class: 5 }),
+      ...st('binary_sensor.c'),
+    });
+    const byId = Object.fromEntries(
+      collectGroups(h).other.entities.map((x) => [x.entity_id, x.device_class]),
+    );
+    expect(byId).toEqual({
+      'binary_sensor.a': 'smoke',
+      'binary_sensor.b': undefined,
+      'binary_sensor.c': undefined,
+    });
+    expect(
+      collectGroups(h).other.entities.find((x) => x.entity_id === 'binary_sensor.b'),
+    ).not.toHaveProperty('device_class');
+  });
 });

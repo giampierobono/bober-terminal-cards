@@ -1,0 +1,186 @@
+import type { Group, Kind, StrategyEntity } from './collect';
+
+export interface StrategyOptions {
+  prompt: string;
+}
+
+export interface LovelaceSection {
+  type: 'grid';
+  column_span?: number;
+  cards: Record<string, unknown>[];
+}
+
+export interface LovelaceView {
+  title: string;
+  path: string;
+  icon?: string;
+  type: 'sections';
+  max_columns?: number;
+  sections: LovelaceSection[];
+}
+
+type Card = Record<string, unknown>;
+
+/** Binary-sensor device classes where `on` means something is wrong. */
+const PROBLEM_CLASSES = new Set([
+  'battery',
+  'carbon_monoxide',
+  'gas',
+  'moisture',
+  'problem',
+  'safety',
+  'smoke',
+  'tamper',
+]);
+
+/** Only ids of this shape are ever embedded in a Jinja template. */
+const SAFE_ID = /^[a-z0-9_]+$/;
+
+const MAX_COLUMNS = 4;
+
+const title = (text: string): Card => ({ type: 'custom:bober-panel', title: text });
+
+const header = (opts: StrategyOptions, command: string): LovelaceSection => ({
+  type: 'grid',
+  column_span: MAX_COLUMNS,
+  cards: [{ type: 'custom:bober-header', prompt: opts.prompt, command, sweep: true }],
+});
+
+const section = (heading: string, cards: Card[]): LovelaceSection => ({
+  type: 'grid',
+  cards: [title(heading), ...cards],
+});
+
+function binaryTile(e: StrategyEntity): Card {
+  const card: Card = { type: 'custom:bober-tile', entity: e.entity_id, label: e.name };
+  if (e.device_class && PROBLEM_CLASSES.has(e.device_class)) {
+    card.good_states = ['off'];
+    card.bad_states = ['on'];
+  }
+  return card;
+}
+
+function textRow(e: StrategyEntity): Card {
+  const row: Card = { entity: e.entity_id, label: e.name };
+  if (e.device_class === 'timestamp') row.format = 'ago';
+  return row;
+}
+
+/** One entity of `kind` per card, keyed by the card type. */
+const simple = (type: string) => (e: StrategyEntity) => ({ type, entity: e.entity_id });
+
+function sectionsFor(entities: StrategyEntity[]): LovelaceSection[] {
+  const of = (...kinds: Kind[]): StrategyEntity[] => entities.filter((e) => kinds.includes(e.kind));
+  const out: LovelaceSection[] = [];
+  const add = (heading: string, cards: Card[]): void => {
+    if (cards.length > 0) out.push(section(heading, cards));
+  };
+
+  add(
+    'CONTROLS',
+    of('control', 'select', 'number').map((e) =>
+      simple(`custom:bober-${e.kind === 'control' ? 'control' : e.kind}`)(e),
+    ),
+  );
+  add(
+    'CLIMATE',
+    of('climate').map((e) => ({
+      type: 'custom:bober-setpoint',
+      entity: e.entity_id,
+      target_entity: e.entity_id,
+      attribute: 'current_temperature',
+      target_attribute: 'temperature',
+      title: e.name.toUpperCase(),
+    })),
+  );
+  add('FANS / VACUUMS', [
+    ...of('fan').map(simple('custom:bober-fan')),
+    ...of('vacuum').map(simple('custom:bober-vacuum')),
+  ]);
+  const covers = of('cover');
+  add(
+    'COVERS',
+    covers.length > 0
+      ? [
+          {
+            type: 'custom:bober-covers',
+            rows: covers.map((e) => ({ label: e.name, entity: e.entity_id })),
+          },
+        ]
+      : [],
+  );
+  const texts = of('text');
+  add('SENSORS', [
+    ...of('measure').map((e) => ({
+      type: 'custom:bober-tile',
+      entity: e.entity_id,
+      label: e.name,
+    })),
+    ...of('binary').map(binaryTile),
+    ...(texts.length > 0 ? [{ type: 'custom:bober-kv', rows: texts.map(textRow) }] : []),
+  ]);
+  const images = of('image');
+  add('CAMERAS', [
+    ...of('camera').map(simple('custom:bober-camera')),
+    ...(images.length > 0
+      ? [
+          {
+            type: 'custom:bober-gallery',
+            images: images.map((e) => ({ entity: e.entity_id, label: e.name })),
+          },
+        ]
+      : []),
+  ]);
+  return out;
+}
+
+/** The view of one area (or of the entities without an area). */
+export function viewForGroup(group: Group, opts: StrategyOptions): LovelaceView {
+  const view: LovelaceView = {
+    title: group.name,
+    path: group.id === 'other' ? 'other' : `area-${group.id}`,
+    type: 'sections',
+    max_columns: MAX_COLUMNS,
+    sections: [header(opts, `ls ${group.id}`), ...sectionsFor(group.entities)],
+  };
+  if (group.icon) view.icon = group.icon;
+  return view;
+}
+
+function groupPanel(group: Group): Card {
+  const count = `${group.entities.length} entities`;
+  const path = group.id === 'other' ? 'other' : `area-${group.id}`;
+  // Names and friendly names stay out of templates; only a safe area id is embedded.
+  const body =
+    group.id !== 'other' && SAFE_ID.test(group.id)
+      ? `{{ area_entities('${group.id}') | select('match', '(light|switch|fan)\\\\.') | select('is_state', 'on') | list | count }} on · ${count}`
+      : count;
+  return {
+    type: 'custom:bober-panel',
+    title: group.name,
+    body,
+    tap_action: { action: 'navigate', navigation_path: path },
+  };
+}
+
+/** The landing view: one panel per area that opens its view. */
+export function homeView(areas: Group[], other: Group, opts: StrategyOptions): LovelaceView {
+  const groups = other.entities.length > 0 ? [...areas, other] : areas;
+  const cards: Card[] =
+    groups.length > 0
+      ? groups.map(groupPanel)
+      : [
+          {
+            type: 'custom:bober-panel',
+            title: 'NO.DEVICES',
+            body: 'add devices or areas in Home Assistant, then reload this dashboard',
+          },
+        ];
+  return {
+    title: 'Home',
+    path: 'home',
+    type: 'sections',
+    max_columns: MAX_COLUMNS,
+    sections: [header(opts, 'status'), { type: 'grid', cards }],
+  };
+}
