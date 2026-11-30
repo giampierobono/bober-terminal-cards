@@ -1,0 +1,131 @@
+import { css, html, type TemplateResult } from 'lit';
+
+import { BoberBaseCard } from '../shared/base-card';
+import {
+  computeLabel,
+  entityField,
+  firstEntity,
+  type HaConfigForm,
+  textField,
+} from '../shared/editor';
+import { isUnavailable } from '../shared/format';
+import { press } from '../shared/press';
+import { registerCard } from '../shared/register';
+import { callService } from '../shared/services';
+import { nameStyles, panelStyles } from '../shared/styles';
+import type { HomeAssistant } from '../shared/types';
+
+export interface BoberSelectConfig {
+  type: string;
+  entity?: string;
+  name?: string;
+  options?: unknown[] | null;
+  min?: string | null;
+}
+
+/** Segmented selector for `select` / `input_select`: one button per option, the current one lit. */
+export class BoberSelectCard extends BoberBaseCard<BoberSelectConfig> {
+  static getConfigForm(): HaConfigForm {
+    return {
+      schema: [entityField(), textField('name'), textField('min')],
+      computeLabel,
+      computeHelper: (s: { name: string }) =>
+        s.name === 'entity' ? 'Options are edited in YAML (use the code editor).' : undefined,
+    };
+  }
+
+  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
+    const entity = firstEntity(hass, ['select', 'input_select']);
+    return { type: 'custom:bober-select', entity: entity ?? 'select.example' };
+  }
+
+  static styles = [
+    BoberBaseCard.styles,
+    nameStyles,
+    panelStyles,
+    css`
+      ha-card.bober-card {
+        padding: 10px 12px;
+      }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      .name {
+        cursor: pointer;
+      }
+      .name:hover {
+        color: var(--bober-cyan, #00e5ff);
+      }
+    `,
+  ];
+
+  protected validateConfig(config: Partial<BoberSelectConfig>): void {
+    if (config.options != null && !Array.isArray(config.options)) {
+      throw new Error('options must be a list');
+    }
+  }
+
+  getCardSize(): number {
+    return 2;
+  }
+
+  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
+    return { columns: 12, rows: 'auto' };
+  }
+
+  private openInfo(entityId: string): void {
+    this.dispatchEvent(
+      new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId } }),
+    );
+  }
+
+  private choose(entityId: string, option: string): void {
+    callService(this.hass, entityId.split('.')[0], 'select_option', {
+      entity_id: entityId,
+      option,
+    });
+  }
+
+  protected renderBody(): TemplateResult {
+    const c = this.config;
+    const s = this.stateObj();
+    if (!c.entity || !s) return html`<span class="r">NO ENTITY</span>`;
+    const id = c.entity;
+    const attrOptions = s.attributes.options;
+    const options: unknown[] =
+      c.options ?? (Array.isArray(attrOptions) ? (attrOptions as unknown[]) : []);
+    const name = c.name || (s.attributes.friendly_name as string | undefined) || id;
+    const dead = isUnavailable(s.state);
+    return html`<div class="head">
+        <span class="name w ell" ${press({ tap: () => this.openInfo(id) })}>${name}</span>
+        <span class=${dead ? 'r' : 'c'}>[ ${s.state.replace(/_/g, ' ').toUpperCase()} ]</span>
+      </div>
+      <div class="seg" style="--bober-seg-min: ${c.min ?? '52px'}">
+        ${options.map((o) => {
+          const opt = String(o);
+          return html`<button
+            class="btn ${opt === s.state ? 'on' : ''}"
+            ?disabled=${dead}
+            ${press({ tap: () => this.choose(id, opt) })}
+          >
+            ${opt.replace(/_/g, ' ')}
+          </button>`;
+        })}
+      </div>`;
+  }
+}
+
+registerCard(
+  {
+    type: 'bober-select',
+    name: 'Bober Select',
+    description: 'Segmented selector for select and input_select entities',
+  },
+  BoberSelectCard,
+);

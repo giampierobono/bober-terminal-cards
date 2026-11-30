@@ -19,6 +19,9 @@
 - `bober-gallery`: grid of `image.*` snapshots with label and age (refreshed every 30 s);
   a failed or missing picture shows `NO DATA`; tapping a thumbnail opens that image's
   more-info. `min` sets the thumbnail width. 12 columns, auto height.
+- `bober-select`: segmented selector for `select` / `input_select`; one button per
+  option (all of the entity's, or `options` for a subset and order), the current one lit,
+  `min` sets the button width. Tapping the name opens more-info. 12 columns, auto height.
 - `bober-gauges`: row of ring gauges (up to 4 columns, 2 on narrow screens) with
   `warn`/`bad` thresholds (`invert` for low-is-bad), `max` and `unit`, plus a footer of
   values (`text`, `rate` or fixed `decimals`, several entities per entry). 12 columns, auto height.

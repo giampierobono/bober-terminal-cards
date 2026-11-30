@@ -6,6 +6,7 @@ import { BoberActionCard } from '../src/cards/action';
 import { BoberButtonCard } from '../src/cards/button';
 import { BoberControlCard } from '../src/cards/control';
 import { BoberKvCard } from '../src/cards/kv';
+import { BoberSelectCard } from '../src/cards/select';
 import { BoberTileCard } from '../src/cards/tile';
 import type { HomeAssistant } from '../src/shared/types';
 import { ent, hass } from './helpers';
@@ -52,6 +53,7 @@ const cases: [string, string, Cls, string[]][] = [
     ['entity', 'name', 'icon', 'tap_action', 'hold_action'],
   ],
   ['kv', 'bober-kv', BoberKvCard, ['title', 'source']],
+  ['select', 'bober-select', BoberSelectCard, ['entity', 'name', 'min']],
 ];
 
 const full = hass({
@@ -100,6 +102,11 @@ describe('stub choices', () => {
     expect(BoberControlCard.getStubConfig(full).entity).toBe('light.k');
     expect(BoberButtonCard.getStubConfig(full).entity).toBe('light.k');
     expect(BoberActionCard.getStubConfig(full).entity).toBe('camera.a');
+    const sel = hass({
+      'light.k': ent('on', {}, 'light.k'),
+      'input_select.m': ent('a', {}, 'input_select.m'),
+    });
+    expect(BoberSelectCard.getStubConfig(sel).entity).toBe('input_select.m');
     const kv = BoberKvCard.getStubConfig(full);
     expect((kv.rows as { entity: string }[])[0].entity).toBe('sensor.t');
   });
@@ -110,5 +117,6 @@ describe('stub choices', () => {
       action: 'none',
     });
     expect(BoberKvCard.getStubConfig(e).rows).toEqual([]);
+    expect(BoberSelectCard.getStubConfig(e).entity).toBe('select.example');
   });
 });
