@@ -8,6 +8,7 @@ import './cards/gauges';
 import './cards/gallery';
 import './cards/header';
 import './cards/kv';
+import './cards/number';
 import './cards/select';
 import './cards/tile';
 import './cards/uplink';

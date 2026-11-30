@@ -22,6 +22,9 @@
 - `bober-select`: segmented selector for `select` / `input_select`; one button per
   option (all of the entity's, or `options` for a subset and order), the current one lit,
   `min` sets the button width. Tapping the name opens more-info. 12 columns, auto height.
+- `bober-number`: stepper for `number` / `input_number` (minus, value, plus). `step` overrides
+  the entity's step (decimals follow it); the buttons stop at the entity's `min` / `max`,
+  shown as a range label. Tapping the value opens more-info. 12 columns, auto height.
 - `bober-gauges`: row of ring gauges (up to 4 columns, 2 on narrow screens) with
   `warn`/`bad` thresholds (`invert` for low-is-bad), `max` and `unit`, plus a footer of
   values (`text`, `rate` or fixed `decimals`, several entities per entry). 12 columns, auto height.
