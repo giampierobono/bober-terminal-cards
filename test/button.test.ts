@@ -53,4 +53,17 @@ describe('bober-button', () => {
     expect(card.shadowRoot!.querySelector('.name')!.textContent).toBe('A<i>b</i>');
     expect(card.shadowRoot!.querySelector('ha-icon')).not.toBeNull();
   });
+
+  it('icon_color overrides the icon colour, and the editor offers the field', async () => {
+    const card = await mount({ icon: 'mdi:lamp', icon_color: '#ffb000' });
+    const icon = card.shadowRoot!.querySelector<HTMLElement>('ha-icon')!;
+    expect(icon.style.color).toBe('#ffb000');
+    document.body.replaceChildren();
+    const plain = await mount({ icon: 'mdi:lamp' });
+    expect(plain.shadowRoot!.querySelector<HTMLElement>('ha-icon')!.style.color).toBe('');
+    const names = (customElements.get('bober-button') as typeof BoberButtonCard)
+      .getConfigForm()
+      .schema.map((f) => f.name);
+    expect(names).toContain('icon_color');
+  });
 });

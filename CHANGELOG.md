@@ -11,7 +11,8 @@
   `icon`, `icon_color` and `icon_anim` also accept a Home Assistant template. Default size 6×2.
 - `bober-action`: small command button (icon, optional `icon_color`, name, required `tap_action`). 6×1.
 - `bober-button`: large or `size: small` touch button that lights up while its entity
-  is on; tap toggles the entity by default. 6×1 (large), 3×2 (small).
+  is on; tap toggles the entity by default; `icon_color` overrides the icon colour.
+  6×1 (large), 3×2 (small).
 - `bober-control`: compact row with icon, name and the bracketed state
   (`[ 21.5 °C ]`); tap toggles, hold opens more-info. 6×1.
 - `bober-kv`: key/value list with `ago`, `date`, `raw` and scale/decimals formats and

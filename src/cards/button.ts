@@ -20,6 +20,7 @@ export interface BoberButtonConfig {
   type: string;
   name: string;
   icon?: string;
+  icon_color?: string;
   entity?: string;
   size?: 'large' | 'small';
   tap_action?: ActionConfig;
@@ -33,6 +34,7 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
       schema: [
         textField('name'),
         iconField(),
+        textField('icon_color'),
         entityField(),
         selectField('size', ['large', 'small']),
         actionField('tap_action'),
@@ -129,7 +131,8 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
 
   protected renderBody(): TemplateResult {
     const c = this.config;
-    return html`${renderIcon(c.icon, this.small ? 30 : 34, { placeholder: true })}
+    const style: Record<string, string> = c.icon_color ? { color: c.icon_color } : {};
+    return html`${renderIcon(c.icon, this.small ? 30 : 34, { placeholder: true, style })}
       <span class="name ${this.small ? '' : 'ell'}">${c.name}</span>`;
   }
 }
