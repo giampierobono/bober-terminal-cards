@@ -146,6 +146,23 @@ describe('bober-panel', () => {
     expect(unsub).toHaveBeenCalledTimes(3);
   });
 
+  it('re-subscribes all three templates when reconnected', async () => {
+    const unsub = vi.fn(() => Promise.resolve());
+    const subscribe = vi.fn(() => Promise.resolve(unsub));
+    const connection = { subscribeMessage: subscribe } as unknown as HassConnection;
+    const card = await mount(
+      { title: '{{ 1 }}', source: '{{ 2 }}', body: '{{ 3 }}' },
+      hass({}, { connection }),
+    );
+    await flush();
+    card.remove();
+    await flush();
+    document.body.appendChild(card);
+    await card.updateComplete;
+    await flush();
+    expect(subscribe).toHaveBeenCalledTimes(6);
+  });
+
   it('swaps the body subscription when setConfig changes the body template', async () => {
     const unsubs = new Map<string, ReturnType<typeof vi.fn>>();
     const subscribe = vi.fn((_cb: Callback, msg: Record<string, unknown>) => {

@@ -142,6 +142,17 @@ describe('actions (Review Focus 3)', () => {
     expect(callService).not.toHaveBeenCalled();
   });
 
+  it('Enter on the focused card fires the tap action exactly once', async () => {
+    const card = await mount({ tap_action: TAP });
+    const events = collectActions(card);
+    haCard(card).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }),
+    );
+    expect(events).toHaveLength(1);
+    expect(events[0].detail.action).toBe('tap');
+    expect(events[0].detail.config.tap_action).toEqual(TAP);
+  });
+
   it('a hold fires more-info of the containers sensor', async () => {
     vi.useFakeTimers();
     const card = await mount({ tap_action: TAP });

@@ -29,7 +29,7 @@ function mockConnection() {
     return Promise.resolve(() => Promise.resolve());
   });
   const connection = { subscribeMessage: subscribe } as unknown as HassConnection;
-  return { connection, subs };
+  return { connection, subs, subscribe };
 }
 
 beforeEach(() => {
@@ -266,5 +266,57 @@ describe('editor', () => {
     const card = await mount({});
     expect(card.getGridOptions()).toEqual({ columns: 6, rows: 'auto' });
     expect(card.getCardSize()).toBe(5);
+  });
+});
+
+describe('clock lifecycle', () => {
+  it('leaves no hide timeout once the night entity turns off', async () => {
+    const card = await mount({ night_entity: NIGHT }, night('on'));
+    const baseline = vi.getTimerCount();
+    root(card).querySelector<HTMLElement>('.night')!.click();
+    await card.updateComplete;
+    expect(vi.getTimerCount()).toBe(baseline + 1);
+    card.hass = night('off');
+    await card.updateComplete;
+    expect(vi.getTimerCount()).toBe(baseline);
+  });
+
+  it('hides on Space as well', async () => {
+    const card = await mount({ night_entity: NIGHT }, night('on'));
+    const el = root(card).querySelector<HTMLElement>('.night')!;
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    await card.updateComplete;
+    expect(root(card).querySelector('.night')).toBeNull();
+  });
+
+  it('opens no subscription for a plain body', async () => {
+    const { connection, subs, subscribe } = mockConnection();
+    await mount({ body: 'plain <b>text</b>' }, hass({}, { connection }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(subscribe).not.toHaveBeenCalled();
+    expect(subs.size).toBe(0);
+  });
+
+  it('connects before setConfig without throwing', () => {
+    const card = document.createElement('bober-clock');
+    expect(() => document.body.appendChild(card)).not.toThrow();
+  });
+
+  it('re-subscribes the body template and restarts the tick on reconnect', async () => {
+    const { connection, subscribe } = mockConnection();
+    const card = await mount({ body: '{{ 1 }}' }, hass({}, { connection }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(subscribe).toHaveBeenCalledTimes(1);
+    card.remove();
+    expect(vi.getTimerCount()).toBe(0);
+    document.body.appendChild(card);
+    await card.updateComplete;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(subscribe).toHaveBeenCalledTimes(2);
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    vi.setSystemTime(new Date(2026, 11, 1, 9, 30, 0));
+    await vi.advanceTimersByTimeAsync(10_000);
+    await card.updateComplete;
+    expect(text(card, '.time')).toBe('09:30');
   });
 });

@@ -76,6 +76,15 @@ describe('eventLines', () => {
     expect(eventLines(ev, [], 25).map((l) => l.daySep)).toEqual(['05 DEC', undefined, '04 DEC']);
   });
 
+  it('does not repeat the day separator across an invalid line between same-day lines', () => {
+    const ev = [
+      { t: at(2026, 11, 5, 9), id: 'a.b', to: 'on' },
+      { t: 'garbage', id: 'a.b', to: 'on' },
+      { t: at(2026, 11, 5, 8), id: 'a.b', to: 'on' },
+    ];
+    expect(eventLines(ev, [], 25).map((l) => l.daySep)).toEqual(['05 DEC', undefined]);
+  });
+
   it('limits to rows lines', () => {
     const ev = Array.from({ length: 5 }, (_, i) => ({
       t: at(2026, 11, 5, 9, i),

@@ -78,6 +78,7 @@ export function eventLines(events: unknown, quiet: string[], rows: number): Even
       label: textOf(e.name || e.id, '?')
         .toUpperCase()
         .replace(/\s+/g, '.'),
+      // `—` marks a missing from/to (e.g. the first state of a new entity).
       from: textOf(e.from, '—').toUpperCase(),
       to: textOf(e.to, '—').toUpperCase(),
       cls: stateClass(e.id, e.to, quiet),
