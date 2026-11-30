@@ -78,6 +78,11 @@
   `s`/`m`/`l` sets the base font (10/12/16px; `l` with the `t-` classes reaches
   wall-tablet sizes). A title-only panel drops the title margin. `entity`, `tap_action`
   and `hold_action` (default `none`). 12 columns.
+- `bober-docker-table`: Docker process table from a `containers_entity` sensor (list in its
+  `containers` attribute) joined by name with an optional `stats_entity` (CPU bar scaled to 25%,
+  memory). Faults (restarting or unhealthy) first, then running, then by CPU; the summary line
+  counts procs, up and faults and sums CPU and memory. Below 760 px rows collapse to two
+  columns with a one-line summary. Malformed data shows `no container data`. 12 columns, auto height.
 - Visual editors (`getConfigForm`) and stub configs for every card.
 
 ### Shared foundation

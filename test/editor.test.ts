@@ -8,6 +8,7 @@ import { BoberCameraCard } from '../src/cards/camera';
 import { BoberControlCard } from '../src/cards/control';
 import { BoberCountdownCard } from '../src/cards/countdown';
 import { BoberCoversCard } from '../src/cards/covers';
+import { BoberDockerTableCard } from '../src/cards/docker-table';
 import { BoberFanCard } from '../src/cards/fan';
 import { BoberGalleryCard } from '../src/cards/gallery';
 import { BoberGaugesCard } from '../src/cards/gauges';
@@ -65,6 +66,12 @@ const cases: [string, string, Cls, string[]][] = [
     'bober-control',
     BoberControlCard,
     ['entity', 'name', 'icon', 'tap_action', 'hold_action'],
+  ],
+  [
+    'docker-table',
+    'bober-docker-table',
+    BoberDockerTableCard,
+    ['title', 'containers_entity', 'stats_entity'],
   ],
   ['fan', 'bober-fan', BoberFanCard, ['entity', 'title', 'source', 'speeds']],
   ['kv', 'bober-kv', BoberKvCard, ['title', 'source']],

@@ -5,6 +5,7 @@ import './cards/button';
 import './cards/camera';
 import './cards/control';
 import './cards/countdown';
+import './cards/docker-table';
 import './cards/covers';
 import './cards/fan';
 import './cards/gallery';
