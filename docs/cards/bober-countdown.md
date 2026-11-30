@@ -2,7 +2,7 @@
 
 Countdown ring: the time remaining against the total, the device status and optional detail rows.
 
-![bober-countdown](../images/bober-countdown.png)
+![bober-countdown](../images/countdown.png)
 
 ## Options
 

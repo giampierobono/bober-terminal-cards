@@ -2,7 +2,7 @@
 
 Fan panel: a spinning rotor, status, mode, thrust bars, a power button, speed buttons and preset buttons.
 
-![bober-fan](../images/bober-fan.png)
+![bober-fan](../images/fan.png)
 
 ## Options
 

@@ -2,7 +2,7 @@
 
 Rows of covers with a position bar, OPEN / STOP / CLOSE buttons and optional AUTO and LOCK toggles.
 
-![bober-covers](../images/bober-covers.png)
+![bober-covers](../images/covers.png)
 
 ## Options
 

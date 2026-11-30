@@ -2,7 +2,7 @@
 
 Row of ring gauges with warn and bad thresholds, and an optional footer of values.
 
-![bober-gauges](../images/bober-gauges.png)
+![bober-gauges](../images/gauges.png)
 
 ## Options
 

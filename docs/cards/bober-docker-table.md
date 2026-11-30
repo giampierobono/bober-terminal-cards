@@ -2,7 +2,7 @@
 
 Docker process table: containers with state, health, CPU and memory, faults first, then by CPU.
 
-![bober-docker-table](../images/bober-docker-table.png)
+![bober-docker-table](../images/docker-table.png)
 
 Advanced card: the attribute shapes are in [data formats](../data-formats.md#bober-docker-table).
 

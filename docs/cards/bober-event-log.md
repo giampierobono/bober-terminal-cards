@@ -2,7 +2,7 @@
 
 Terminal log of state changes, one line per event with day separators; it scrolls inside its box.
 
-![bober-event-log](../images/bober-event-log.png)
+![bober-event-log](../images/event-log.png)
 
 Advanced card: the `events` attribute shape is in [data formats](../data-formats.md#bober-event-log).
 

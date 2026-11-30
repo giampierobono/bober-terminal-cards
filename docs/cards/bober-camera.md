@@ -2,7 +2,7 @@
 
 Live camera stream with a HUD (REC or OFFLINE, label, clock, name, state) and an optional pan/tilt pad.
 
-![bober-camera](../images/bober-camera.png)
+![bober-camera](../images/camera.png)
 
 ## Options
 

@@ -4,7 +4,7 @@
 
 ### Cards
 
-- Documentation: `docs/cards/<type>.md` per card (part 1: 13 cards); the card's `documentationURL` now points to it.
+- Documentation: `docs/cards/<type>.md` for every card, and a rewritten README; the card's `documentationURL` points to its page.
 
 - `bober-tile`: status tile with label, level tag (`OK`/`WARN`/`FAIL`/`N/A`), value,
   sub-line and optional animated icon. Level from `level`, `good_states`/`bad_states`

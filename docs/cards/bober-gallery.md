@@ -2,7 +2,7 @@
 
 Grid of `image` snapshots, each with a label and its age.
 
-![bober-gallery](../images/bober-gallery.png)
+![bober-gallery](../images/gallery.png)
 
 ## Options
 

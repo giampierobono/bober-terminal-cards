@@ -2,7 +2,7 @@
 
 Large or small touch button that lights up while its entity is `on`.
 
-![bober-button](../images/bober-button.png)
+![bober-button](../images/button.png)
 
 ## Options
 

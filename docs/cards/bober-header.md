@@ -2,7 +2,7 @@
 
 Shell-prompt banner with a global verdict (`[ OK ]` or an anomaly list); it also draws the view-wide sweep band.
 
-![bober-header](../images/bober-header.png)
+![bober-header](../images/header.png)
 
 ## Options
 

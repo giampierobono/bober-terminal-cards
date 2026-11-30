@@ -2,7 +2,7 @@
 
 Compact control row: icon, name and the bracketed current state, e.g. `[ ON ]`.
 
-![bober-control](../images/bober-control.png)
+![bober-control](../images/control.png)
 
 ## Options
 

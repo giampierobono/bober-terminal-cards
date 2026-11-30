@@ -2,21 +2,21 @@
 
 Wall-tablet clock: the time, the date, a free-form templated body and an optional full-screen night overlay.
 
-![bober-clock](../images/bober-clock.png)
+![bober-clock](../images/clock.png)
 
 Advanced card: see [data formats](../data-formats.md#bober-clock).
 
 ## Options
 
-| Option         | Type   | Default      | Description                                                                                            |
-| -------------- | ------ | ------------ | ------------------------------------------------------------------------------------------------------ |
-| `entity`       | entity | —            | Optional. Re-renders the card on its changes; the target of `tap_action` and `hold_action`.            |
-| `body`         | string | —            | Text or a Home Assistant template shown under the date, through the markup whitelist (see the README). |
-| `night_entity` | entity | —            | `input_boolean` or `binary_sensor`. While it is `on`, a full-screen overlay shows the time.            |
-| `time_format`  | string | `HH:mm`      | Tokens `HH H hh h mm A`; `[text]` is literal.                                                          |
-| `date_format`  | string | `ddd D MMMM` | Tokens `dddd ddd D DD MMMM MMM MM M YYYY`; names are English.                                          |
-| `tap_action`   | action | none         | Optional action on the clock.                                                                          |
-| `hold_action`  | action | none         | Optional action on a press held for 500 ms.                                                            |
+| Option         | Type   | Default      | Description                                                                                                                                            |
+| -------------- | ------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `entity`       | entity | —            | Optional. Re-renders the card on its changes; the target of `tap_action` and `hold_action`.                                                            |
+| `body`         | string | —            | Text or a Home Assistant template shown under the date, through the markup whitelist (see the [markup vocabulary](../../README.md#markup-vocabulary)). |
+| `night_entity` | entity | —            | `input_boolean` or `binary_sensor`. While it is `on`, a full-screen overlay shows the time.                                                            |
+| `time_format`  | string | `HH:mm`      | Tokens `HH H hh h mm A`; `[text]` is literal.                                                                                                          |
+| `date_format`  | string | `ddd D MMMM` | Tokens `dddd ddd D DD MMMM MMM MM M YYYY`; names are English.                                                                                          |
+| `tap_action`   | action | none         | Optional action on the clock.                                                                                                                          |
+| `hold_action`  | action | none         | Optional action on a press held for 500 ms.                                                                                                            |
 
 `time_format` and `date_format` must be text. Other letters in a format are tokens too; wrap fixed text in `[...]`.
 

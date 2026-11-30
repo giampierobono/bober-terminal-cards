@@ -2,7 +2,7 @@
 
 Small command button: an icon, a name and a required tap action.
 
-![bober-action](../images/bober-action.png)
+![bober-action](../images/action.png)
 
 ## Options
 
