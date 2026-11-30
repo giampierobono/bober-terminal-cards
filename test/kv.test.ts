@@ -9,7 +9,7 @@ const st = (state: string, attrs: Record<string, unknown> = {}): HassEntity =>
   ent(state, attrs, 's.a');
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 describe('formatKvRow', () => {

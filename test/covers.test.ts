@@ -27,7 +27,7 @@ const rowEls = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLElement>('.c
 const btns = (r: Element) => [...r.querySelectorAll<HTMLButtonElement>('.btn')];
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 describe('before setConfig', () => {

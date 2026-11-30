@@ -75,7 +75,7 @@ describe('ActionController', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     vi.useRealTimers();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   it('taps on pointerup and holds at 500 ms', async () => {
@@ -187,7 +187,7 @@ describe('ActionController without a hold action', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     vi.useRealTimers();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   it('a long press is a tap', async () => {
@@ -220,7 +220,7 @@ describe('ActionController non-primary pointers', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     vi.useRealTimers();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   it('ignores a press by a non-primary pointer', async () => {
@@ -247,7 +247,7 @@ describe('ActionController touch hardening', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     vi.useRealTimers();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   it('prevents contextmenu during an active press and still holds at 500 ms', async () => {

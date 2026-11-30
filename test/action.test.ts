@@ -4,7 +4,7 @@ import { BoberActionCard } from '../src/cards/action';
 import { hass, mountCard } from './helpers';
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 describe('bober-action', () => {

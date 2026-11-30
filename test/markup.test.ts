@@ -5,7 +5,7 @@ import { MARKUP_CLASSES, MARKUP_MAX_DEPTH, renderMarkup } from '../src/shared/ma
 import { boberStyles } from '../src/shared/styles';
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 /** Renders `renderMarkup(source)` into a fresh container attached to the document. */
@@ -60,17 +60,36 @@ describe('renderMarkup', () => {
     expect(div.querySelector(':scope > small.t-xs')!.textContent).toBe('y');
   });
 
-  it('turns a script into its text only (brief: the text is kept)', () => {
+  // Ruling R5 (DOMPurify convention): raw-text containers lose their text too.
+  it('drops a script with its text', () => {
     const el = mount('<script>alert(1)</script>x');
     expect(el.querySelector('script')).toBeNull();
     expect(shape(el)).toEqual([]);
-    expect(el.textContent).toBe('alert(1)x');
+    expect(el.textContent).toBe('x');
   });
 
-  it('handles an uppercase SCRIPT and a style the same way', () => {
-    const el = mount('<SCRIPT>a()</SCRIPT><style>p{color:red}</style>s');
+  it('drops an uppercase SCRIPT, style, noscript and template with their text', () => {
+    const el = mount(
+      '<SCRIPT>a()</SCRIPT><style>p{color:red}</style><noscript><b>n</b>o</noscript>' +
+        '<template>t<b>u</b></template>s',
+    );
     expect(shape(el)).toEqual([]);
-    expect(el.textContent).toBe('a()p{color:red}s');
+    expect(el.textContent).toBe('s');
+  });
+
+  it('drops raw-text content inside an unknown element and past the depth cap', () => {
+    expect(mount('<a>l<script>x()</script><style>y</style>k</a>').textContent).toBe('lk');
+    const levels = MARKUP_MAX_DEPTH + 4;
+    const deep = mount('<i>'.repeat(levels) + 'd<script>x()</script>' + '</i>'.repeat(levels));
+    expect(deep.textContent).toBe('d');
+  });
+
+  it('treats tag names that match Object.prototype members as unknown', () => {
+    for (const tag of ['constructor', '__proto__', 'hasownproperty', 'tostring', 'valueof']) {
+      const el = mount(`<${tag} class="g">x</${tag}>`);
+      expect(shape(el)).toEqual([]);
+      expect(el.textContent).toBe('x');
+    }
   });
 
   it('drops an img with onerror entirely', () => {
@@ -111,6 +130,12 @@ describe('renderMarkup', () => {
     expect(el.querySelector('b')!.hasAttribute('class')).toBe(false);
   });
 
+  it('splits class tokens on ASCII whitespace only', () => {
+    const el = mount('<span class="g\u00a0r">t</span><b class="g\fr\nc">u</b>');
+    expect(el.querySelector('span')!.hasAttribute('class')).toBe(false);
+    expect(el.querySelector('b')!.className).toBe('g r c');
+  });
+
   it('renders plain text and entities as text', () => {
     expect(mount('5 < 6 & ok').textContent).toBe('5 < 6 & ok');
     const el = mount('&lt;b&gt;x&lt;/b&gt; &amp;');
@@ -138,6 +163,7 @@ describe('renderMarkup', () => {
     expect(el.querySelector('svg, math, script, img, foreignObject')).toBeNull();
     expectOnlyWhitelisted(el);
     expect(el.textContent).toContain('z');
+    expect(el.textContent).not.toContain('alert');
   });
 
   it('never produces a template element from a nested template', () => {
@@ -192,16 +218,14 @@ describe('renderMarkup', () => {
 
     // An absolute budget cannot hold here: happy-dom alone needs ~225 ms to
     // parse 100 KB on a Raspberry Pi 5 (Chromium on the same Pi: ~22 ms parse,
-    // ~42 ms renderMarkup, ~120 ms Lit commit). So the walk is pinned
-    // relative to the bare parse: it must stay linear, with no blow-up.
-    it('builds its templates in at most three times the bare parse', () => {
-      const parser = document.createElement('template');
-      renderMarkup(unit); // warm up
-      const parse = median(() => {
-        parser.innerHTML = source;
-      });
-      const build = median(() => renderMarkup(source));
-      expect(build).toBeLessThan(parse * 3);
+    // ~42 ms renderMarkup, ~120 ms Lit commit). So the walk is pinned as
+    // linear: doubling the input at most 2.5x the time (medians, generous margin).
+    it('builds its templates in linear time', () => {
+      const half = unit.repeat(Math.ceil(copies / 2));
+      renderMarkup(half); // warm up
+      const t50 = median(() => renderMarkup(half));
+      const t100 = median(() => renderMarkup(source));
+      expect(t100).toBeLessThanOrEqual(t50 * 2.5);
     });
   });
 });

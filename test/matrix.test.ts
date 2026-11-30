@@ -4,7 +4,7 @@ import { BoberMatrixCard, formatMatrixCell } from '../src/cards/matrix';
 import { ent, hass, mountCard } from './helpers';
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 const cfg = {

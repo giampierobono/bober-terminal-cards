@@ -11,7 +11,7 @@ const mount = (cfg: Record<string, unknown>, h = light('off')) =>
 const haCard = (c: BoberButtonCard) => c.shadowRoot!.querySelector('ha-card')!;
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 describe('bober-button', () => {
@@ -19,7 +19,7 @@ describe('bober-button', () => {
     expect(haCard(await mount({ entity: 'light.a' }, light('on'))).classList.contains('lit')).toBe(
       true,
     );
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
     expect(haCard(await mount({ entity: 'light.a' }, light('off'))).classList.contains('lit')).toBe(
       false,
     );

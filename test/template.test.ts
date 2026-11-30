@@ -37,7 +37,7 @@ async function mount(source: TemplateHost['source']): Promise<TemplateHost> {
 }
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
   vi.restoreAllMocks();
 });
 

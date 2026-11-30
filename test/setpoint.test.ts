@@ -15,7 +15,7 @@ const q = (c: HTMLElement, sel: string) => c.shadowRoot!.querySelector<HTMLEleme
 const style = (c: HTMLElement, sel: string) => q(c, sel)?.getAttribute('style') ?? '';
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 describe('setpointModel', () => {

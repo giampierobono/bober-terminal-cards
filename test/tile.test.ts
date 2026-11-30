@@ -9,7 +9,7 @@ async function mount(config: Partial<BoberTileConfig>, h: HomeAssistant): Promis
 }
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
   vi.restoreAllMocks();
 });
 

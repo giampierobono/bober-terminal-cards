@@ -39,7 +39,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
   delete (window as HelperWindow).loadCardHelpers;
   vi.useRealTimers();
   vi.restoreAllMocks();

@@ -22,6 +22,17 @@ export default defineConfig(
       // One import statement per module (plus a separate `import type` where
       // a side-effect import registers a card whose class is only a type).
       'no-duplicate-imports': ['error', { allowSeparateTypeImports: true }],
+      // Markup from strings goes through renderMarkup (src/shared/markup.ts),
+      // whose inert <template> parse is the one allowed innerHTML.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "AssignmentExpression > MemberExpression.left:matches([property.name='innerHTML'], [property.value='innerHTML'])",
+          message:
+            'Do not assign innerHTML: render with Lit, or use renderMarkup() for markup strings.',
+        },
+      ],
     },
   },
 

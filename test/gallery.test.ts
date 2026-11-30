@@ -21,7 +21,7 @@ const shots = (c: HTMLElement) => [...c.shadowRoot!.querySelectorAll<HTMLElement
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 describe('bober-gallery', () => {

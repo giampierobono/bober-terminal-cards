@@ -22,7 +22,7 @@ function sweeps(): Element[] {
 }
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });

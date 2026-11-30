@@ -16,7 +16,7 @@ const btns = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLButtonElement>
 const label = (b: HTMLElement) => b.textContent.trim();
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 describe('vacuumModel', () => {

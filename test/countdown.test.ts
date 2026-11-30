@@ -24,7 +24,7 @@ const mount = (cfg: Record<string, unknown> = {}, h = hass(st('cooking'))) =>
 const q = (c: HTMLElement, sel: string) => root(c).querySelector<HTMLElement>(sel);
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 describe('countdownModel', () => {

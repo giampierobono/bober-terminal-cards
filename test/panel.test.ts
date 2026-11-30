@@ -5,7 +5,7 @@ import { LEVEL_COLOR, renderRing, renderTitle } from '../src/shared/panel';
 import { boberStyles, panelStyles } from '../src/shared/styles';
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 /** Renders a template into a fresh container attached to the document. */

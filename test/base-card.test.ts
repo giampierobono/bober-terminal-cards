@@ -51,7 +51,7 @@ describe('BoberBaseCard', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     vi.useRealTimers();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   it('renders ha-card with class bober-card', async () => {

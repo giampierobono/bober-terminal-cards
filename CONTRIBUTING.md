@@ -29,7 +29,9 @@ LF, 2-space indent, final newline, no trailing whitespace except in Markdown).
   on a rendered card is the natural way to write a query that must match.
 - `tools/*.mjs` and `*.js` configs: plain JavaScript rules with Node globals.
 - Everywhere: sorted imports and exports (`simple-import-sort`), one import per
-  module, and `eslint-config-prettier` last so no rule fights the formatter.
+  module, no `innerHTML` assignment (`no-restricted-syntax`; markup strings go
+  through `renderMarkup`), and `eslint-config-prettier` last so no rule fights
+  the formatter.
 
 Fix a finding rather than silencing it. When a disable is the honest answer,
 use `// eslint-disable-next-line <rule> -- <reason>`; an unused disable is
@@ -192,6 +194,12 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
     layouts `t-row` (wrapping flex row, 1.2em column gap) and `t-line`
     (block). The `t-` classes live in `boberStyles`;
   - every other attribute, comments and processing instructions are dropped;
-    any other element (`script`, `style`, `a`, `img`, `svg`, ...) keeps only
-    its text, as does nesting deeper than `MARKUP_MAX_DEPTH` (32). Text is
-    always rendered as text, so `5 < 6 & ok` shows as written.
+    `script`, `style`, `template` and `noscript` are dropped with their text
+    (the DOMPurify convention), so `<script>alert(1)</script>x` shows `x`;
+    any other element (`a`, `img`, `svg`, `math`, `constructor`, ...) keeps
+    only its text, as does nesting deeper than `MARKUP_MAX_DEPTH` (32). Class
+    tokens split on ASCII whitespace only. Text is always rendered as text,
+    so `5 < 6 & ok` shows as written.
+
+  Assigning `innerHTML` is an ESLint error (`no-restricted-syntax`); the
+  template parse in `markup.ts` is the one disabled line.

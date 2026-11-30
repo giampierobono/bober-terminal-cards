@@ -33,7 +33,7 @@ const mount = (cfg: Record<string, unknown> = {}, h = states()) =>
 const btns = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLButtonElement>('.btn')];
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
   vi.useRealTimers();
 });
 

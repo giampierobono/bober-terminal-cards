@@ -4,7 +4,7 @@ import { BoberUplinkCard, nodeSub, nodeText } from '../src/cards/uplink';
 import { collectActions, ent, hass, mountCard, root } from './helpers';
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 const h = hass({

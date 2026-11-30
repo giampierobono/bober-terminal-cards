@@ -13,7 +13,7 @@ const btns = (c: HTMLElement) => [...c.shadowRoot!.querySelectorAll<HTMLButtonEl
 const val = (c: HTMLElement) => c.shadowRoot!.querySelector<HTMLElement>('.step-val')!;
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 describe('nextValue', () => {

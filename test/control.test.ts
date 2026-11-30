@@ -9,7 +9,7 @@ const mount = (cfg: Record<string, unknown>, h = hass({})) =>
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 describe('bober-control', () => {

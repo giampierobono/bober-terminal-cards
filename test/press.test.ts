@@ -70,7 +70,7 @@ describe('press directive', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     vi.useRealTimers();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   it('a short press taps once', async () => {
@@ -219,7 +219,7 @@ describe('press inside a card with its own tap action', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     vi.useRealTimers();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   it('pressing the inner element runs its tap and fires no hass-action', async () => {

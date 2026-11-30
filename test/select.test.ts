@@ -15,7 +15,7 @@ const btns = (c: HTMLElement) => [
 ];
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 describe('bober-select', () => {

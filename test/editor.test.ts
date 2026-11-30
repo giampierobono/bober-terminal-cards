@@ -25,7 +25,7 @@ import type { HomeAssistant } from '../src/shared/types';
 import { ent, hass } from './helpers';
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 interface Cls {

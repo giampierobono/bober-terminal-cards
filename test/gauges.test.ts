@@ -4,7 +4,7 @@ import { BoberGaugesCard, gaugeLevel, gaugePct } from '../src/cards/gauges';
 import { collectActions, ent, hass, mountCard, root } from './helpers';
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
 });
 
 const item = (extra: Record<string, unknown> = {}) => ({

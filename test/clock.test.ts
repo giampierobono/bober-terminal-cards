@@ -29,7 +29,7 @@ const mount = (tick: boolean) => mountCard<TickCard>('bober-tick-test-card', { t
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
   vi.useRealTimers();
 });
 

@@ -17,7 +17,7 @@ const btns = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLButtonElement>
 const rotor = (c: HTMLElement) => root(c).querySelector<HTMLElement>('.rotor')!;
 
 afterEach(() => {
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
   vi.useRealTimers();
 });
 
