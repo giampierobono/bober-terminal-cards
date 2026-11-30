@@ -250,7 +250,7 @@ export const nameStyles = css`
  * - `.scale`: a 0–100% track with `.fill`, a target `.band`, a `.mark` and its
  *   `.tgt` label above, all positioned with inline `left`/`width`.
  * - `.bars > i`: a row of level bars, lit with `.on`.
- * - `.panel`: a visual (ring, rotor, radar) beside its details; stacked under 520px.
+ * - `.panel`: a visual (ring, rotor, radar) beside its details (two columns at every width).
  */
 export const panelStyles = css`
   .btn {
@@ -367,15 +367,5 @@ export const panelStyles = css`
     grid-template-columns: minmax(96px, 168px) minmax(0, 1fr);
     gap: 12px 16px;
     align-items: center;
-  }
-  /* Phones: the visual on top (at its desktop width at most), details below. */
-  @media (max-width: 520px) {
-    .panel {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .panel > :first-child {
-      justify-self: center;
-      width: min(100%, 168px);
-    }
   }
 `;

@@ -99,8 +99,8 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
       .rotor-box {
         position: relative;
       }
+      /* The rings svg stays inline like the original (its baseline gap is part of the height). */
       .rotor-box svg {
-        display: block;
         width: 100%;
       }
       .rotor-box .over {
@@ -117,6 +117,7 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
         aspect-ratio: 1;
       }
       .rotor svg {
+        display: block;
         height: 100%;
       }
       .rotor.spin-on {

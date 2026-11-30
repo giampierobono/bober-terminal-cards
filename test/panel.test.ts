@@ -147,10 +147,8 @@ describe('panelStyles', () => {
     );
   });
 
-  it('stacks the panel under 520px', () => {
-    expect(css).toMatch(
-      /@media \(max-width: 520px\) \{ \.panel \{ grid-template-columns: minmax\(0, 1fr\); \}/,
-    );
+  it('keeps the panel two-column on narrow screens', () => {
+    expect(css).not.toContain('max-width: 520px');
   });
 
   it('uses palette variables and no source class names', () => {
