@@ -8,6 +8,7 @@ import {
   type HaConfigForm,
   textField,
 } from '../shared/editor';
+import { attributeOf, type Item, namedItems } from '../shared/lists';
 import { registerCard } from '../shared/register';
 import type { HomeAssistant } from '../shared/types';
 
@@ -37,20 +38,6 @@ export interface DockerSummary {
   faults: number;
   cpuSum: number;
   memSumMiB: number;
-}
-
-type Item = Record<string, unknown>;
-
-/** The array items that are objects with a non-empty string `name`; anything else is dropped. */
-function namedItems(list: unknown): Item[] {
-  if (!Array.isArray(list)) return [];
-  return (list as unknown[]).filter(
-    (x): x is Item =>
-      typeof x === 'object' &&
-      x !== null &&
-      typeof (x as Item).name === 'string' &&
-      (x as Item).name !== '',
-  );
 }
 
 /** A finite number, else 0. */
@@ -113,16 +100,6 @@ export function dockerSummary(rows: DockerRow[]): DockerSummary {
 /** Filled cells (0..8) of a bar of 8 cells that is full at `max`. */
 function cells(v: number, max: number): number {
   return Math.max(0, Math.min(8, Math.round((v / max) * 8)));
-}
-
-/** The attribute `containers` of an entity, if any. */
-function listOf(hass: HomeAssistant | undefined, id: string | undefined): unknown {
-  const attrs = id
-    ? (hass?.states[id] as { attributes?: unknown } | undefined)?.attributes
-    : undefined;
-  return typeof attrs === 'object' && attrs !== null
-    ? (attrs as Record<string, unknown>).containers
-    : undefined;
 }
 
 const HEADS = ['#', 'CONTAINER', 'STATE', 'HEALTH', 'CPU', 'MEM', 'STATUS'];
@@ -226,8 +203,8 @@ export class BoberDockerTableCard extends BoberBaseCard<BoberDockerTableConfig> 
   protected renderBody(): TemplateResult {
     const c = this.config;
     const rows = dockerRows(
-      listOf(this.hass, c.containers_entity),
-      c.stats_entity ? listOf(this.hass, c.stats_entity) : undefined,
+      attributeOf(this.hass, c.containers_entity, 'containers'),
+      attributeOf(this.hass, c.stats_entity, 'containers'),
     );
     const s = dockerSummary(rows);
     return html`<div class="title">

@@ -21,6 +21,7 @@ import { BoberSwitchboardCard } from '../src/cards/switchboard';
 import { BoberTileCard } from '../src/cards/tile';
 import { BoberUplinkCard } from '../src/cards/uplink';
 import { BoberVacuumCard } from '../src/cards/vacuum';
+import { BoberWgPeersCard } from '../src/cards/wg-peers';
 import { firstEntityOf } from '../src/shared/editor';
 import type { HomeAssistant } from '../src/shared/types';
 import { ent, hass } from './helpers';
@@ -77,6 +78,7 @@ const cases: [string, string, Cls, string[]][] = [
   ['kv', 'bober-kv', BoberKvCard, ['title', 'source']],
   ['select', 'bober-select', BoberSelectCard, ['entity', 'name', 'min']],
   ['switchboard', 'bober-switchboard', BoberSwitchboardCard, ['title', 'source', 'min']],
+  ['wg-peers', 'bober-wg-peers', BoberWgPeersCard, ['title', 'entity']],
 ];
 
 const full = hass({

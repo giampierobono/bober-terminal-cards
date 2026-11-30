@@ -21,6 +21,7 @@ import './cards/switchboard';
 import './cards/tile';
 import './cards/uplink';
 import './cards/vacuum';
+import './cards/wg-peers';
 
 // eslint-disable-next-line no-console -- the version banner tells users which build Home Assistant loaded.
 console.info(`BOBER-TERMINAL-CARDS ${__VERSION__}`);

@@ -83,6 +83,10 @@
   memory). Faults (restarting or unhealthy) first, then running, then by CPU; the summary line
   counts procs, up and faults and sums CPU and memory. Below 760 px rows collapse to two
   columns with a one-line summary. Malformed data shows `no container data`. 12 columns, auto height.
+- `bober-wg-peers`: WireGuard peer table from an `entity` sensor (`interfaces` attribute, each with
+  `peers`): name without `peer_`, `● LIVE` / `○ idle`, VPN IP, endpoint, handshake age and RX / TX;
+  the title shows `K live / N known`. Below 760 px rows collapse to two columns with a one-line
+  summary. Malformed data shows `wireguard peers unavailable`. 12 columns, auto height.
 - Visual editors (`getConfigForm`) and stub configs for every card.
 
 ### Shared foundation
