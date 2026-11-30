@@ -9,7 +9,7 @@ import {
   selectField,
   textField,
 } from '../shared/editor';
-import { renderMarkup } from '../shared/markup';
+import { MARKUP_HELP, renderMarkup } from '../shared/markup';
 import { renderTitle } from '../shared/panel';
 import { registerCard } from '../shared/register';
 import { TemplateController } from '../shared/template';
@@ -37,10 +37,6 @@ export interface BoberPanelConfig {
 }
 
 const SIZES: readonly PanelSize[] = ['s', 'm', 'l'];
-
-/** Editor help for the two markup fields. */
-const MARKUP_HELP =
-  'Text or a template. Markup: span, b, i, div, br, small with the classes g c a r d w alarm blink ell t-xs t-s t-m t-l t-xl t-row t-line.';
 
 const FIELDS = ['title', 'source', 'body'] as const;
 type Field = (typeof FIELDS)[number];

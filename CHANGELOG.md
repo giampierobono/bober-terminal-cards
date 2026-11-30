@@ -96,6 +96,11 @@
   No built-in service: your `tap_action` (with `confirmation`) is fired as a standard action, so tapping
   does nothing without one. Hold opens more-info of the containers sensor. `icon_color`, `border_color`.
   Malformed data shows `● UNKNOWN`. 6 columns, 1 row.
+- `bober-clock`: wall-tablet clock with the time (`time_format`, default `HH:mm`), the date
+  (`date_format`, default `ddd D MMMM`, shown uppercase) and a `body` (text or a template, through the
+  markup whitelist) below. Format tokens: `YYYY MMMM MMM MM M dddd ddd DD D HH H hh h mm A` and
+  `[literal]`, English names. Ticks every 10 s. While `night_entity` is `on` a full-screen black
+  overlay shows the dimmed time; a tap hides it for 60 s. 6 columns, auto height.
 - Visual editors (`getConfigForm`) and stub configs for every card.
 
 ### Shared foundation

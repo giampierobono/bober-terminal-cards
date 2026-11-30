@@ -3,6 +3,7 @@
 import './cards/action';
 import './cards/button';
 import './cards/camera';
+import './cards/clock';
 import './cards/control';
 import './cards/countdown';
 import './cards/docker-table';
