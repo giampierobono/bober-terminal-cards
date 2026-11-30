@@ -35,6 +35,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+describe('before setConfig', () => {
+  it('connects without throwing', () => {
+    const card = document.createElement('bober-covers');
+    expect(() => document.body.appendChild(card)).not.toThrow();
+  });
+});
+
 describe('coverModel', () => {
   const m = (state: string, attrs: Record<string, unknown> = {}, locked = false) =>
     coverModel(ent(state, attrs, COV), locked);

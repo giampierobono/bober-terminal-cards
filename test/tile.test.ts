@@ -29,6 +29,13 @@ function mockConnection() {
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
+describe('before setConfig', () => {
+  it('connects without throwing', () => {
+    const card = document.createElement('bober-tile');
+    expect(() => document.body.appendChild(card)).not.toThrow();
+  });
+});
+
 describe('resolveLevel', () => {
   it.each([
     [{ warn: 70, bad: 90 }, '95', 'bad'],

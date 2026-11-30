@@ -200,7 +200,7 @@ export class BoberCoversCard extends BoberBaseCard<BoberCoversConfig> {
   /** `source` as plain text or a Home Assistant template. */
   private readonly source = new TemplateController(this, () => ({
     hass: this.hass,
-    template: (this.config as Partial<BoberCoversConfig> | undefined)?.source,
+    template: this.maybeConfig?.source,
   }));
 
   protected renderBody(): TemplateResult {

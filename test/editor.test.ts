@@ -124,3 +124,22 @@ describe('stub choices', () => {
     expect(BoberSelectCard.getStubConfig(e).entity).toBe('select.example');
   });
 });
+
+describe('every card before setConfig', () => {
+  const tags = (window.customCards ?? []).map((c) => c.type).filter((t) => t.startsWith('bober-'));
+
+  it('lists every card', () => {
+    expect(tags.length).toBeGreaterThanOrEqual(19);
+  });
+
+  it.each(tags)('%s connects, gets hass and disconnects without throwing', async (tag) => {
+    const card = document.createElement(tag) as HTMLElement & {
+      hass?: HomeAssistant;
+      updateComplete: Promise<boolean>;
+    };
+    expect(() => document.body.appendChild(card)).not.toThrow();
+    card.hass = full;
+    await card.updateComplete;
+    expect(() => card.remove()).not.toThrow();
+  });
+});

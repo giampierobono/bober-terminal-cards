@@ -58,6 +58,14 @@ export abstract class BoberBaseCard<
     return this.cardConfig;
   }
 
+  /**
+   * The config, or `undefined` before `setConfig()`. For code that may run
+   * before it, e.g. a `TemplateController` source read when the card connects.
+   */
+  protected get maybeConfig(): C | undefined {
+    return this.cardConfig;
+  }
+
   private readonly actionController = new ActionController(this, {
     getTarget: () => this.shadowRoot?.querySelector<HTMLElement>('ha-card') ?? null,
     onAction: (a) => this.handleAction(a),

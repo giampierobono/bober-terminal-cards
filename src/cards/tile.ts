@@ -171,8 +171,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
   ) as Record<Templated, TemplateController>;
 
   private templateOf(key: Templated): string | undefined {
-    // Read before setConfig too (a controller may sync on connect).
-    const value = (this.config as Partial<BoberTileConfig> | undefined)?.[key];
+    const value = this.maybeConfig?.[key];
     return isTemplate(value) ? value : undefined;
   }
 
