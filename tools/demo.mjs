@@ -18,6 +18,8 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const FALLBACK_IMAGE = 'ghcr.io/home-assistant/home-assistant:stable';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIR = join(tmpdir(), NAME);
+const DEMO_PKG = '/usr/src/homeassistant/homeassistant/components/demo';
+const CAMERA_FRAMES = [0, 1, 2, 3];
 const MARKER = '.bober-demo';
 const THEME = 'Bober Terminal';
 const CLIENT_ID = `${BASE}/`;
@@ -226,6 +228,7 @@ async function up() {
   writeFileSync(join(DIR, MARKER), 'bober-demo\n');
   cpSync(bundle, join(DIR, 'config', 'www', 'bober-terminal-cards.js'));
   cpSync(join(ROOT, 'tools', 'demo', 'www'), join(DIR, 'config', 'www'), { recursive: true });
+  cpSync(join(ROOT, 'tools', 'demo', 'camera'), join(DIR, 'camera'), { recursive: true });
   cpSync(themes, join(DIR, 'config', 'themes'), { recursive: true });
   let yaml = readFileSync(join(ROOT, 'tools', 'demo', 'configuration.yaml'), 'utf8');
   if (process.env.DEMO_EMPTY === '1') {
@@ -253,6 +256,11 @@ async function up() {
       `127.0.0.1:${PORT}:8123`,
       '-v',
       `${join(DIR, 'config')}:/config`,
+      // The demo camera cycles four stock frames (a TV cartoon): replace them with generated ones.
+      ...CAMERA_FRAMES.flatMap((i) => [
+        '-v',
+        `${join(DIR, 'camera', `demo_${i}.jpg`)}:${DEMO_PKG}/demo_${i}.jpg:ro`,
+      ]),
       '-e',
       'TZ=UTC',
       haImage(),

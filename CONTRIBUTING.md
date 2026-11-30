@@ -234,3 +234,12 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
   Assigning `innerHTML` (and the other string-to-DOM sinks and Lit's unsafe
   directives) is an ESLint error; the template parse in `markup.ts` is the one
   disabled line. `test/unsafe-sinks.test.ts` backs the lint rules up.
+
+## Screenshots and GIFs
+
+`npm run screenshots` builds nothing: run `npm run build` first. It starts the throwaway
+demo instance (`demo:up`), takes every image in `docs/images/` (and the theme shots in
+`../bober-terminal-theme/docs/images/`), then removes the demo, even when a step fails.
+Needs Docker, Chromium (`CHROMIUM_PATH`, default `/usr/bin/chromium`), `ffmpeg`, and once
+`npx playwright-core install ffmpeg` for the video recording. Images come only from the demo
+instance, never from a real one. Do not tap anything in the demo script.

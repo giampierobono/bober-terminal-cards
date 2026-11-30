@@ -150,6 +150,8 @@
 - `node tools/screenshots.mjs`: screenshots of every card, the strategy and the GIFs from the demo
   instance into `docs/images/`; the demo now has template sensors for the advanced cards and
   three generated `image.*` entities.
+- `npm run screenshots`: demo up, all images, demo down (always). The demo camera frames are
+  generated pictures.
 
 ## 0.1.0
 

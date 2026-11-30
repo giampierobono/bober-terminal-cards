@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Screenshots and GIFs for the READMEs, taken from the throwaway demo instance only.
-// Usage: npm run demo:up && node tools/screenshots.mjs [--only cards|strategy|gifs|theme]
+// Usage: npm run screenshots   (demo up, shoot, demo down, even on failure)
+//    or: npm run demo:up && node tools/screenshots.mjs [--only cards|strategy|gifs|theme]; npm run demo:down
 // Needs CHROMIUM_PATH (default /usr/bin/chromium) and ffmpeg for the GIFs. It never taps a card.
 // Output: docs/images/*.png|gif here, and ../bober-terminal-theme/docs/images/themes-*.png.
 /* global document, window, getComputedStyle -- browser globals used only inside page.evaluate callbacks */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,12 +23,15 @@ const THEME_IMAGES = join(ROOT, '..', 'bober-terminal-theme', 'docs', 'images');
 const CHROMIUM = process.env.CHROMIUM_PATH ?? '/usr/bin/chromium';
 const GALLERY_PATH = 'bober-gallery';
 const DESKTOP = { width: 1280, height: 800 };
+const AREA_HEIGHT = 600;
 const MOBILE = { width: 390, height: 844 };
 
-const { values } = parseArgs({ options: { only: { type: 'string' } } });
+const { values } = parseArgs({
+  options: { only: { type: 'string' }, demo: { type: 'boolean', default: false } },
+});
 const wanted = (part) => !values.only || values.only === part;
 
-const token = readFileSync(join(DEMO_DIR, 'token'), 'utf8').trim();
+let token = ''; // read once the demo is up
 
 // One card per registered type, on demo entities. Wide cards get a wider section.
 const E = {
@@ -359,6 +363,10 @@ async function newContext(
 async function open(page, path, { cards = true } = {}) {
   await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
   if (cards) await page.waitForFunction(hasDeepCard, null, { timeout: 90_000, polling: 200 });
+  // The launch splash stays on top until the first panel is ready.
+  await page.waitForFunction(() => !document.querySelector('#ha-launch-screen'), null, {
+    timeout: 60_000,
+  });
   // Wait for the dark theme: the default light page is #fafafa, not pure white.
   await page.waitForFunction(
     () => {
@@ -420,7 +428,11 @@ async function strategyShots(browser) {
   const names = ['strategy-area.png', 'strategy-area-2.png'];
   for (const [i, area] of areas.entries()) {
     await open(page, `/bober-terminal/${area}`);
-    await page.screenshot({ path: join(IMAGES, names[i]) });
+    // Shorter than the other shots: keeps the PNG under 600 KB without any lossy step.
+    await page.screenshot({
+      path: join(IMAGES, names[i]),
+      clip: { x: 0, y: 0, width: DESKTOP.width, height: AREA_HEIGHT },
+    });
   }
   await desktop.close();
   const mobile = await newContext(browser, { mobile: true });
@@ -477,7 +489,7 @@ async function gifs(browser) {
   const sweep = await recorded(browser, 'sweep', '/bober-terminal', async (page, mark) => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(hasDeepCard, null, { timeout: 60_000 });
-    const start = mark() - 0.3;
+    const start = mark() - 0.1;
     await page.waitForTimeout(5000);
     return { start };
   });
@@ -510,7 +522,7 @@ async function themeShots(browser) {
   for (const [path, name, mobile, hideMap] of shots) {
     const context = await newContext(browser, { mobile });
     const page = await context.newPage();
-    await open(page, path, { cards: false });
+    await open(page, path);
     if (hideMap) {
       // The Home information page draws a map of the host's location: remove it before shooting.
       await page.evaluate(() => {
@@ -530,15 +542,51 @@ async function themeShots(browser) {
   }
 }
 
-const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true });
+// Lossless recompression of the PNGs (best effort: needs python3 with Pillow).
+function optimise() {
+  const code = [
+    'import sys, os',
+    'from PIL import Image',
+    'for f in sys.argv[1:]:',
+    '    im = Image.open(f); im.load(); tmp = f + ".tmp"',
+    '    im.save(tmp, format="PNG", optimize=True, compress_level=9)',
+    '    os.replace(tmp, f) if os.path.getsize(tmp) < os.path.getsize(f) else os.remove(tmp)',
+  ].join('\n');
+  const files = [IMAGES, THEME_IMAGES].flatMap((dir) =>
+    readdirSync(dir)
+      .filter((f) => f.endsWith('.png'))
+      .map((f) => join(dir, f)),
+  );
+  const r = spawnSync('python3', ['-I', '-c', code, ...files], { stdio: 'inherit' });
+  if (r.status !== 0) console.warn('PNG optimisation skipped (python3 with Pillow needed).');
+}
+
+const demo = (cmd) =>
+  spawnSync('node', [join(ROOT, 'tools', 'demo.mjs'), cmd], { stdio: 'inherit' });
+
+if (values.demo && demo('up').status !== 0) {
+  demo('down');
+  process.exit(1);
+}
 try {
-  mkdirSync(IMAGES, { recursive: true });
-  mkdirSync(THEME_IMAGES, { recursive: true });
-  await prepareInstance();
-  if (wanted('cards')) await cardShots(browser);
-  if (wanted('strategy')) await strategyShots(browser);
-  if (wanted('gifs')) await gifs(browser);
-  if (wanted('theme')) await themeShots(browser);
+  const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true });
+  try {
+    mkdirSync(IMAGES, { recursive: true });
+    mkdirSync(THEME_IMAGES, { recursive: true });
+    token = readFileSync(join(DEMO_DIR, 'token'), 'utf8').trim();
+    await prepareInstance();
+    if (wanted('cards')) await cardShots(browser);
+    if (wanted('strategy')) await strategyShots(browser);
+    if (wanted('gifs')) await gifs(browser);
+    if (wanted('theme')) await themeShots(browser);
+    optimise();
+  } finally {
+    await browser.close();
+  }
+} catch (err) {
+  console.error(err);
+  process.exitCode = 1;
 } finally {
-  await browser.close();
+  // `npm run screenshots` always removes the demo, even after a failure.
+  if (values.demo) demo('down');
 }

@@ -16,7 +16,8 @@
     "perf": "node tools/perf.mjs",
     "prepare": "simple-git-hooks",
     "demo:up": "node tools/demo.mjs up",
-    "demo:down": "node tools/demo.mjs down"
+    "demo:down": "node tools/demo.mjs down",
+    "screenshots": "node tools/screenshots.mjs --demo"
   },
   "dependencies": {
     "lit": "^3.3.3"
