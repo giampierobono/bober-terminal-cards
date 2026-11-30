@@ -128,7 +128,9 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
   `validateConfig()`, `watchedEntities()`, `defaultActions()`, `cardClass()`,
   `tickMs()` (shared clock, e.g. `CLOCK_MS` for relative times; a plain
   `requestUpdate()` from a controller always renders), `fillsCell()`
-  (default true: the card fills its sections/layout-card cell), `getCardSize()`
+  (default true: the card fills its sections/layout-card cell; the common YAML
+  option `fill: true|false` overrides it per instance and is validated in
+  `setConfig()` for every card), `getCardSize()`
   and `getGridOptions()`. Read `this.config` (throws before `setConfig()`), or
   `this.maybeConfig` in code that can run earlier, such as a
   `TemplateController` source read on connect. `stateObj()` is the card

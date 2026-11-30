@@ -41,7 +41,7 @@ interface CardActions {
  * unmarked inner element would therefore also fire the card's own tap action.
  */
 export abstract class BoberBaseCard<
-  C extends { type: string; entity?: string },
+  C extends { type: string; entity?: string; fill?: boolean },
 > extends LitElement {
   static styles: CSSResultGroup = [boberStyles];
 
@@ -79,6 +79,10 @@ export abstract class BoberBaseCard<
   );
 
   setConfig(config: C): void {
+    // Common options are checked here so that every card accepts them.
+    if (config.fill !== undefined && typeof config.fill !== 'boolean') {
+      throw new Error('fill must be true or false');
+    }
     this.validateConfig(config);
     this.cardConfig = { ...config };
   }
@@ -149,7 +153,8 @@ export abstract class BoberBaseCard<
    * span, layout-card area, horizontal-stack row). It sets the host attribute
    * `data-bober-fill`, styled in `boberStyles`; where the cell has no definite
    * height the card keeps its content height. Card CSS should centre its
-   * content vertically where that makes sense. Default: true.
+   * content vertically where that makes sense. Default: true. The common
+   * config option `fill` overrides it per card instance.
    */
   protected fillsCell(): boolean {
     return true;
@@ -157,7 +162,8 @@ export abstract class BoberBaseCard<
 
   protected willUpdate(changed: PropertyValues<this>): void {
     super.willUpdate(changed);
-    this.toggleAttribute('data-bober-fill', this.fillsCell());
+    const fill = this.cardConfig?.fill;
+    this.toggleAttribute('data-bober-fill', fill ?? this.fillsCell());
   }
 
   /**

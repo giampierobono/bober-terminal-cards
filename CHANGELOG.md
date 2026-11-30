@@ -117,6 +117,9 @@
 
 ### Shared foundation
 
+- Common option `fill` (YAML only): `fill: false` keeps a card at its content height
+  instead of stretching to its grid cell; `fill: true` stretches a card that does
+  not by default. Validated in the base class, so every card accepts it.
 - `BoberBaseCard`: config validation, re-render only on watched entity changes,
   `ha-card` shell, tap/hold actions, the shared clock (`tickMs()`) and filling the
   grid cell (`fillsCell()`).

@@ -10,6 +10,7 @@ interface TestConfig {
   entity?: string;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
+  fill?: boolean;
 }
 
 class TestCard extends BoberBaseCard<TestConfig> {
@@ -107,6 +108,52 @@ describe('BoberBaseCard', () => {
     expect(css).toContain(
       ':host([data-bober-fill]) ha-card { height: 100%; box-sizing: border-box; }',
     );
+  });
+
+  it('fill: false removes the attribute from a card that fills by default', async () => {
+    const card = await mount({ type: 'custom:test', fill: false });
+    expect(card.hasAttribute('data-bober-fill')).toBe(false);
+  });
+
+  it('fill: true sets the attribute on a card that does not fill by default', async () => {
+    const card = await mountCard<NoFillCard>('bober-nofill-test-card', { fill: true }, hass({}));
+    expect(card.hasAttribute('data-bober-fill')).toBe(true);
+  });
+
+  it('rejects a non-boolean fill', () => {
+    const card = new TestCard();
+    expect(() => card.setConfig({ type: 'custom:test', fill: 'no' as unknown as boolean })).toThrow(
+      'fill must be true or false',
+    );
+  });
+
+  it('every registered card accepts fill: false and rejects a non-boolean fill', async () => {
+    await import('../src/index');
+    const types = window.customCards!.map((c) => c.type).filter((t) => t.startsWith('bober-'));
+    expect(types.length).toBeGreaterThan(20);
+    for (const type of types) {
+      const card = document.createElement(type) as unknown as {
+        setConfig(c: Record<string, unknown>): void;
+      };
+      const base = {
+        type: `custom:${type}`,
+        entity: 'sensor.x',
+        tap_action: { action: 'none' },
+      };
+      // Some cards need more than this (rows, ...): `fill` must change nothing about
+      // their own verdict, and a bad `fill` is rejected before their validation runs.
+      const verdict = (extra: Record<string, unknown>): string | null => {
+        try {
+          card.setConfig({ ...base, ...extra });
+          return null;
+        } catch (e) {
+          return (e as Error).message;
+        }
+      };
+      expect(verdict({ fill: false }), type).toBe(verdict({}));
+      expect(verdict({ fill: true }), type).toBe(verdict({}));
+      expect(verdict({ fill: 'no' }), type).toBe('fill must be true or false');
+    }
   });
 
   it('does not fill when fillsCell() is false', async () => {
