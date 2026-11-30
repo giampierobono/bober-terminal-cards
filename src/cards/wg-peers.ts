@@ -142,7 +142,7 @@ export class BoberWgPeersCard extends BoberBaseCard<BoberWgPeersConfig> {
     const peers = wgPeers(attributeOf(this.hass, c.entity, 'interfaces'));
     const live = peers.filter((p) => p.connected).length;
     return html`<div class="title">
-        <span><b>&gt; ${c.title ?? 'WG0.PEERS'}</b> · wireguard</span>
+        <span><b>&gt; ${c.title || 'WG0.PEERS'}</b> · wireguard</span>
         <span><span class="g">${live} live</span> / ${peers.length} known</span>
       </div>
       <div class="peers">

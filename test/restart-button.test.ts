@@ -222,3 +222,12 @@ describe('editor', () => {
     expect(BoberRestartButtonCard.getStubConfig(withAttr).containers_entity).toBe('sensor.u');
   });
 });
+
+describe('empty icon', () => {
+  it('falls back to mdi:restart', async () => {
+    const card = await mount({ icon: '' });
+    expect((card.shadowRoot!.querySelector('ha-icon') as unknown as { icon: string }).icon).toBe(
+      'mdi:restart',
+    );
+  });
+});

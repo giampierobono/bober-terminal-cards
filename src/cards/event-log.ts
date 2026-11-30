@@ -190,7 +190,7 @@ export class BoberEventLogCard extends BoberBaseCard<BoberEventLogConfig> {
     const rows = typeof c.rows === 'number' && c.rows > 0 ? c.rows : DEFAULT_ROWS;
     const lines = eventLines(events, c.quiet ?? [], rows);
     return html`<div class="title">
-        <span><b>&gt; ${c.title ?? 'EVENT.LOG'}</b></span>
+        <span><b>&gt; ${c.title || 'EVENT.LOG'}</b></span>
         <span>${lines.length} events · ${lastAgo(events, Date.now())}</span>
       </div>
       <div class="log">

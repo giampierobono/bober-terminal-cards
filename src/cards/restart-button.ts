@@ -215,7 +215,7 @@ export class BoberRestartButtonCard extends BoberBaseCard<BoberRestartButtonConf
       attributeOf(this.hass, c.stats_entity, 'containers'),
     );
     const style: Record<string, string> = c.icon_color ? { color: c.icon_color } : {};
-    return html`${renderIcon(c.icon ?? 'mdi:restart', 18, { placeholder: true, style })}
+    return html`${renderIcon(c.icon || 'mdi:restart', 18, { placeholder: true, style })}
       <span class="name">${c.name ?? ''}</span>
       <span class="details"
         ><span class=${d.cls}>${d.text}</span><span class="d">${d.sub}</span></span

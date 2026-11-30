@@ -208,7 +208,7 @@ export class BoberDockerTableCard extends BoberBaseCard<BoberDockerTableConfig> 
     );
     const s = dockerSummary(rows);
     return html`<div class="title">
-        <span><b>&gt; ${c.title ?? 'PROC.TABLE'}</b> · docker</span>
+        <span><b>&gt; ${c.title || 'PROC.TABLE'}</b> · docker</span>
         <span
           >${s.total} procs · <span class="g">${s.running} up</span> ·
           ${s.faults ? html`<span class="r alarm">${s.faults} fault</span>` : 'no faults'} · cpu Σ

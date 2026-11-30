@@ -305,3 +305,10 @@ describe('editor', () => {
     expect(BoberEventLogCard.getStubConfig(withAttr).entity).toBe('sensor.u');
   });
 });
+
+describe('empty title', () => {
+  it('falls back to the default title', async () => {
+    const card = await mount({ title: '' });
+    expect(card.shadowRoot!.textContent).toContain('> EVENT.LOG');
+  });
+});

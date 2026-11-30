@@ -319,3 +319,10 @@ describe('editor', () => {
     expect(BoberDockerTableCard.getStubConfig(withAttr).containers_entity).toBe('sensor.u');
   });
 });
+
+describe('empty title', () => {
+  it('falls back to the default title', async () => {
+    const card = await mount({ containers_entity: C, title: '' });
+    expect(card.shadowRoot!.textContent).toContain('> PROC.TABLE');
+  });
+});
