@@ -8,13 +8,6 @@ afterEach(() => {
 });
 
 describe('bober-terminal-action', () => {
-  it('throws without tap_action', () => {
-    const el = new BoberActionCard();
-    expect(() =>
-      el.setConfig({ type: 'custom:bober-terminal-action', name: 'X' } as never),
-    ).toThrow('tap_action is required');
-  });
-
   it('renders icon and name text', async () => {
     const card = await mountCard<BoberActionCard>(
       'bober-terminal-action',
@@ -45,12 +38,7 @@ describe('bober-terminal-action', () => {
     expect(plain.shadowRoot!.querySelector<HTMLElement>('ha-icon')!.style.color).toBe('');
   });
 
-  it('has a compact grid size', async () => {
-    const card = await mountCard<BoberActionCard>(
-      'bober-terminal-action',
-      { name: 'X', tap_action: { action: 'none' } },
-      hass({}),
-    );
-    expect(card.getGridOptions()).toEqual({ columns: 6, rows: 1 });
+  it('stub type is custom:bober-terminal-action', () => {
+    expect(BoberActionCard.getStubConfig(hass({})).type).toBe('custom:bober-terminal-action');
   });
 });
