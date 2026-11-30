@@ -245,7 +245,7 @@ describe('bober-terminal-camera', () => {
     let resolve: (v: unknown) => void = () => undefined;
     (window as HelperWindow).loadCardHelpers = () =>
       new Promise((r) => {
-        resolve = r;
+        resolve = r as (v: unknown) => void;
       });
     const c = await mountCard<BoberCameraCard>(
       'bober-terminal-camera',
