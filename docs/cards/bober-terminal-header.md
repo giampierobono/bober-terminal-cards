@@ -1,8 +1,8 @@
-# bober-header
+# bober-terminal-header
 
 Shell-prompt banner with a global verdict (`[ OK ]` or an anomaly list); it also draws the view-wide sweep band.
 
-![bober-header](../images/header.png)
+![bober-terminal-header](../images/header.png)
 
 ## Options
 
@@ -48,13 +48,13 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-header
+type: custom:bober-terminal-header
 health_entity: binary_sensor.example_healthy
 uptime_entity: sensor.example_uptime
 ```
 
 ```yaml
-type: custom:bober-header
+type: custom:bober-terminal-header
 prompt: 'admin@home:~$'
 command: ./check
 tagline: HOME

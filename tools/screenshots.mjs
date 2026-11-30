@@ -21,7 +21,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const IMAGES = join(ROOT, 'docs', 'images');
 const THEME_IMAGES = join(ROOT, '..', 'bober-terminal-theme', 'docs', 'images');
 const CHROMIUM = process.env.CHROMIUM_PATH ?? '/usr/bin/chromium';
-const GALLERY_PATH = 'bober-gallery';
+const GALLERY_PATH = 'bober-terminal-gallery';
 const DESKTOP = { width: 1280, height: 800 };
 const AREA_HEIGHT = 600;
 const MOBILE = { width: 390, height: 844 };
@@ -259,7 +259,7 @@ const CARDS = [
 ].map(([type, span, config]) => ({
   type,
   span,
-  card: { type: `custom:bober-${type}`, ...config },
+  card: { type: `custom:bober-terminal-${type}`, ...config },
 }));
 
 const galleryConfig = {
@@ -415,7 +415,7 @@ async function cardShots(browser) {
   if (missing.length) throw new Error(`no gallery config for: ${missing.join(', ')}`);
   console.log(`registered card types: ${types.length}`);
   for (const { type, card } of CARDS) {
-    const host = page.locator(`bober-${type}`).first();
+    const host = page.locator(`bober-terminal-${type}`).first();
     await host.scrollIntoViewIfNeeded();
     await page.waitForTimeout(700);
     const text = (await host.innerText().catch(() => '')) ?? '';

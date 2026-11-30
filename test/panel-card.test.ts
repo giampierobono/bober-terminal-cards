@@ -5,7 +5,7 @@ import type { HassConnection, HomeAssistant } from '../src/shared/types';
 import { collectActions, ent, flush, haCard, hass, mountCard, root, tap } from './helpers';
 
 const mount = (config: Partial<BoberPanelConfig>, h: HomeAssistant = hass({})) =>
-  mountCard<BoberPanelCard>('bober-panel', config, h);
+  mountCard<BoberPanelCard>('bober-terminal-panel', config, h);
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -27,12 +27,12 @@ function mockConnection() {
 
 describe('before setConfig', () => {
   it('connects without throwing', () => {
-    const card = document.createElement('bober-panel');
+    const card = document.createElement('bober-terminal-panel');
     expect(() => document.body.appendChild(card)).not.toThrow();
   });
 });
 
-describe('bober-panel', () => {
+describe('bober-terminal-panel', () => {
   it('renders a title-only panel as the > TITLE row with margin 0 and no body', async () => {
     const card = await mount({ title: 'ROUTINES', source: 'scripts' });
     const title = root(card).querySelector<HTMLElement>('.title')!;
@@ -174,7 +174,7 @@ describe('bober-panel', () => {
     const card = await mount({ title: 'T', body: '{{ "old" }}' }, hass({}, { connection }));
     await flush();
     expect(subscribe).toHaveBeenCalledTimes(1);
-    card.setConfig({ type: 'bober-panel', title: 'T', body: '{{ "new" }}' });
+    card.setConfig({ type: 'bober-terminal-panel', title: 'T', body: '{{ "new" }}' });
     await card.updateComplete;
     await flush();
     expect(unsubs.get('{{ "old" }}')).toHaveBeenCalledTimes(1);
@@ -247,14 +247,14 @@ describe('bober-panel', () => {
   it('rejects an empty panel and an unknown size with readable errors', () => {
     const card = new BoberPanelCard();
     const set = (cfg: object) => () => {
-      card.setConfig({ type: 'bober-panel', ...cfg });
+      card.setConfig({ type: 'bober-terminal-panel', ...cfg });
     };
-    expect(set({})).toThrow('bober-panel: set at least one of title, source, body');
+    expect(set({})).toThrow('bober-terminal-panel: set at least one of title, source, body');
     expect(set({ title: '', source: null, body: '' })).toThrow(
-      'bober-panel: set at least one of title, source, body',
+      'bober-terminal-panel: set at least one of title, source, body',
     );
     expect(set({ title: 'T', size: 'xl' })).toThrow(
-      'bober-panel: size must be one of s, m, l (got "xl")',
+      'bober-terminal-panel: size must be one of s, m, l (got "xl")',
     );
     expect(set({ title: 'T', size: null })).not.toThrow();
     expect(set({ source: 'S' })).not.toThrow();
@@ -321,7 +321,7 @@ describe('editor', () => {
 
   it('stubs a titled panel with a body', () => {
     expect(BoberPanelCard.getStubConfig()).toEqual({
-      type: 'custom:bober-panel',
+      type: 'custom:bober-terminal-panel',
       title: 'PANEL',
       body: 'hello',
     });

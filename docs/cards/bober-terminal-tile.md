@@ -1,8 +1,8 @@
-# bober-tile
+# bober-terminal-tile
 
 Status tile with a level, a value and an optional animated icon.
 
-![bober-tile](../images/tile.png)
+![bober-terminal-tile](../images/tile.png)
 
 ## Options
 
@@ -33,7 +33,7 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-tile
+type: custom:bober-terminal-tile
 entity: sensor.example_cpu_temperature
 label: CPU
 warn: 65
@@ -42,7 +42,7 @@ icon: mdi:chip
 ```
 
 ```yaml
-type: custom:bober-tile
+type: custom:bober-terminal-tile
 entity: binary_sensor.example_door
 label: Door
 good_states: ['off']

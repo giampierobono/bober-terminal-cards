@@ -64,7 +64,7 @@ It generates:
 - a **Home** view with one panel per area, plus one for Other when it has entities; each area
   panel shows how many lights, switches and fans are on, and every panel opens its view;
 - one view per area, with the area's entities grouped under headings (`CONTROLS`, `CLIMATE`,
-  `FANS / VACUUMS`, `COVERS`, `SENSORS`, `CAMERAS`) and a `bober-header` on top;
+  `FANS / VACUUMS`, `COVERS`, `SENSORS`, `CAMERAS`) and a `bober-terminal-header` on top;
 - an **Other** view for supported entities that belong to no area. It appears only when it has
   entities.
 
@@ -79,20 +79,20 @@ without one (for example a YAML-defined helper) is kept.
 An entity goes to its own area. Without one it takes its device's area. An entity whose own
 `area_id` names an area that does not exist goes to Other, without looking at its device.
 
-| Entity                                | Card                                      |
-| ------------------------------------- | ----------------------------------------- |
-| `light`, `switch`, `input_boolean`    | `bober-control`                           |
-| `select`, `input_select`              | `bober-select`                            |
-| `number`, `input_number`              | `bober-number`                            |
-| `climate`                             | `bober-setpoint` (current against target) |
-| `fan`                                 | `bober-fan`                               |
-| `vacuum`                              | `bober-vacuum`                            |
-| `cover`                               | one `bober-covers` with a row per cover   |
-| `sensor` with a unit or a state class | `bober-tile`                              |
-| `binary_sensor`                       | `bober-tile`                              |
-| other `sensor`                        | rows of one `bober-kv`                    |
-| `camera`                              | `bober-camera`                            |
-| `image`                               | one `bober-gallery`                       |
+| Entity                                | Card                                               |
+| ------------------------------------- | -------------------------------------------------- |
+| `light`, `switch`, `input_boolean`    | `bober-terminal-control`                           |
+| `select`, `input_select`              | `bober-terminal-select`                            |
+| `number`, `input_number`              | `bober-terminal-number`                            |
+| `climate`                             | `bober-terminal-setpoint` (current against target) |
+| `fan`                                 | `bober-terminal-fan`                               |
+| `vacuum`                              | `bober-terminal-vacuum`                            |
+| `cover`                               | one `bober-terminal-covers` with a row per cover   |
+| `sensor` with a unit or a state class | `bober-terminal-tile`                              |
+| `binary_sensor`                       | `bober-terminal-tile`                              |
+| other `sensor`                        | rows of one `bober-terminal-kv`                    |
+| `camera`                              | `bober-terminal-camera`                            |
+| `image`                               | one `bober-terminal-gallery`                       |
 
 Sensors are classified by their attributes, not their current state, so an unavailable sensor
 still gets the right card. Climate cards use the temperature unit of your instance and the
@@ -111,7 +111,7 @@ strategy:
   prompt: 'bober@home:~$'
 ```
 
-`prompt` is the text of the `bober-header` shown on every view; it defaults to `bober@home:~$`.
+`prompt` is the text of the `bober-terminal-header` shown on every view; it defaults to `bober@home:~$`.
 
 ![Strategy home view](docs/images/strategy-home.png)
 ![Strategy area view](docs/images/strategy-area.png)
@@ -138,20 +138,20 @@ has a built-in default, so the cards also work without any theme. The Bober Term
 the palette ones; any other Home Assistant theme can set them too. In a theme file, drop the
 leading `--` (`bober-amber: "#ffb000"` sets `--bober-amber`).
 
-| Variable            | Default                                                                   | What it affects                                                                  |
-| ------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `--bober-green`     | `#00ff9c`                                                                 | Main accent: values, titles, OK level, active buttons.                           |
-| `--bober-cyan`      | `#00e5ff`                                                                 | Secondary accent: targets, info level, units, some icons.                        |
-| `--bober-amber`     | `#ffb000`                                                                 | Warning level.                                                                   |
-| `--bober-red`       | `#ff3b5c`                                                                 | Failure and alarm level, unavailable states.                                     |
-| `--bober-dim`       | `#4f7a66`                                                                 | Labels, secondary text, off states.                                              |
-| `--bober-text`      | `#a8ffd2`                                                                 | Default text colour of the cards.                                                |
-| `--bober-bright`    | `#e6fff3`                                                                 | Names and other emphasised text.                                                 |
-| `--bober-font`      | `'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace` | Font family of the cards (and of the clock card).                                |
-| `--bober-icon-size` | `24px`                                                                    | Size of icons. Cards set it themselves from their `icon` options.                |
-| `--bober-seg-min`   | `52px`                                                                    | Minimum width of the buttons in a button row. Cards set it themselves.           |
-| `--bober-min`       | `120px`                                                                   | Minimum image width of `bober-gallery`. Set it with the card's `min` option.     |
-| `--bober-n`         | `4`                                                                       | Number of columns of `bober-gauges`. The card sets it from its number of gauges. |
+| Variable            | Default                                                                   | What it affects                                                                           |
+| ------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `--bober-green`     | `#00ff9c`                                                                 | Main accent: values, titles, OK level, active buttons.                                    |
+| `--bober-cyan`      | `#00e5ff`                                                                 | Secondary accent: targets, info level, units, some icons.                                 |
+| `--bober-amber`     | `#ffb000`                                                                 | Warning level.                                                                            |
+| `--bober-red`       | `#ff3b5c`                                                                 | Failure and alarm level, unavailable states.                                              |
+| `--bober-dim`       | `#4f7a66`                                                                 | Labels, secondary text, off states.                                                       |
+| `--bober-text`      | `#a8ffd2`                                                                 | Default text colour of the cards.                                                         |
+| `--bober-bright`    | `#e6fff3`                                                                 | Names and other emphasised text.                                                          |
+| `--bober-font`      | `'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace` | Font family of the cards (and of the clock card).                                         |
+| `--bober-icon-size` | `24px`                                                                    | Size of icons. Cards set it themselves from their `icon` options.                         |
+| `--bober-seg-min`   | `52px`                                                                    | Minimum width of the buttons in a button row. Cards set it themselves.                    |
+| `--bober-min`       | `120px`                                                                   | Minimum image width of `bober-terminal-gallery`. Set it with the card's `min` option.     |
+| `--bober-n`         | `4`                                                                       | Number of columns of `bober-terminal-gauges`. The card sets it from its number of gauges. |
 
 The last four are set by the cards from their options; change them in the card, not in a theme.
 The thin card borders, glow and scanline shading use fixed green tints and do not follow
@@ -180,33 +180,33 @@ To start from the complete Bober Terminal theme, copy its file and change these 
 
 Every card has its own page with all options, YAML examples and editor fields.
 
-| Card                                                         | Preview                                                                           | What it does                                                                      |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [`bober-action`](docs/cards/bober-action.md)                 | <img src="docs/images/action.png" width="240" alt="bober-action">                 | Small command button with icon and name.                                          |
-| [`bober-button`](docs/cards/bober-button.md)                 | <img src="docs/images/button.png" width="240" alt="bober-button">                 | Large or small touch button that lights up while on.                              |
-| [`bober-camera`](docs/cards/bober-camera.md)                 | <img src="docs/images/camera.png" width="240" alt="bober-camera">                 | Live camera with a HUD and an optional pan/tilt pad.                              |
-| [`bober-clock`](docs/cards/bober-clock.md)                   | <img src="docs/images/clock.png" width="240" alt="bober-clock">                   | Wall clock with date, a templated body and a full-screen night overlay.           |
-| [`bober-control`](docs/cards/bober-control.md)               | <img src="docs/images/control.png" width="240" alt="bober-control">               | Compact control with name and bracketed state.                                    |
-| [`bober-countdown`](docs/cards/bober-countdown.md)           | <img src="docs/images/countdown.png" width="240" alt="bober-countdown">           | Countdown ring with the device status and detail rows.                            |
-| [`bober-covers`](docs/cards/bober-covers.md)                 | <img src="docs/images/covers.png" width="240" alt="bober-covers">                 | Cover rows with position bar, open/stop/close and optional auto and lock toggles. |
-| [`bober-docker-table`](docs/cards/bober-docker-table.md)     | <img src="docs/images/docker-table.png" width="240" alt="bober-docker-table">     | Docker process table: faults first, then by CPU.                                  |
-| [`bober-event-log`](docs/cards/bober-event-log.md)           | <img src="docs/images/event-log.png" width="240" alt="bober-event-log">           | Terminal log of state changes with day separators and quiet entities.             |
-| [`bober-fan`](docs/cards/bober-fan.md)                       | <img src="docs/images/fan.png" width="240" alt="bober-fan">                       | Fan panel with a spinning rotor, speed steps and presets.                         |
-| [`bober-gallery`](docs/cards/bober-gallery.md)               | <img src="docs/images/gallery.png" width="240" alt="bober-gallery">               | Grid of snapshot images with age; tap to open.                                    |
-| [`bober-gauges`](docs/cards/bober-gauges.md)                 | <img src="docs/images/gauges.png" width="240" alt="bober-gauges">                 | Row of ring gauges with thresholds and a footer of values.                        |
-| [`bober-header`](docs/cards/bober-header.md)                 | <img src="docs/images/header.png" width="240" alt="bober-header">                 | Shell-prompt banner with a global verdict and the view sweep.                     |
-| [`bober-kv`](docs/cards/bober-kv.md)                         | <img src="docs/images/kv.png" width="240" alt="bober-kv">                         | Key/value list; tap a row to open its entity.                                     |
-| [`bober-matrix`](docs/cards/bober-matrix.md)                 | <img src="docs/images/matrix.png" width="240" alt="bober-matrix">                 | Number table: one row per metric, one column per period.                          |
-| [`bober-number`](docs/cards/bober-number.md)                 | <img src="docs/images/number.png" width="240" alt="bober-number">                 | Stepper for number and input_number entities.                                     |
-| [`bober-panel`](docs/cards/bober-panel.md)                   | <img src="docs/images/panel.png" width="240" alt="bober-panel">                   | Free-form panel: title row, source and a templated markup body.                   |
-| [`bober-restart-button`](docs/cards/bober-restart-button.md) | <img src="docs/images/restart-button.png" width="240" alt="bober-restart-button"> | Container restart button with live state, cpu, memory and uptime.                 |
-| [`bober-select`](docs/cards/bober-select.md)                 | <img src="docs/images/select.png" width="240" alt="bober-select">                 | Segmented selector for select and input_select entities.                          |
-| [`bober-setpoint`](docs/cards/bober-setpoint.md)             | <img src="docs/images/setpoint.png" width="240" alt="bober-setpoint">             | A value against its target on a scale with a tolerance band.                      |
-| [`bober-switchboard`](docs/cards/bober-switchboard.md)       | <img src="docs/images/switchboard.png" width="240" alt="bober-switchboard">       | Rows of toggle buttons; tap toggles, hold opens the entity.                       |
-| [`bober-tile`](docs/cards/bober-tile.md)                     | <img src="docs/images/tile.png" width="240" alt="bober-tile">                     | Status tile with level, value and optional animated icon.                         |
-| [`bober-uplink`](docs/cards/bober-uplink.md)                 | <img src="docs/images/uplink.png" width="240" alt="bober-uplink">                 | Route trace between two nodes with an animated wire that breaks when down.        |
-| [`bober-vacuum`](docs/cards/bober-vacuum.md)                 | <img src="docs/images/vacuum.png" width="240" alt="bober-vacuum">                 | Robot vacuum panel with a radar, battery bars and control buttons.                |
-| [`bober-wg-peers`](docs/cards/bober-wg-peers.md)             | <img src="docs/images/wg-peers.png" width="240" alt="bober-wg-peers">             | WireGuard peer table: link, endpoint, handshake and traffic.                      |
+| Card                                                                           | Preview                                                                                    | What it does                                                                      |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| [`bober-terminal-action`](docs/cards/bober-terminal-action.md)                 | <img src="docs/images/action.png" width="240" alt="bober-terminal-action">                 | Small command button with icon and name.                                          |
+| [`bober-terminal-button`](docs/cards/bober-terminal-button.md)                 | <img src="docs/images/button.png" width="240" alt="bober-terminal-button">                 | Large or small touch button that lights up while on.                              |
+| [`bober-terminal-camera`](docs/cards/bober-terminal-camera.md)                 | <img src="docs/images/camera.png" width="240" alt="bober-terminal-camera">                 | Live camera with a HUD and an optional pan/tilt pad.                              |
+| [`bober-terminal-clock`](docs/cards/bober-terminal-clock.md)                   | <img src="docs/images/clock.png" width="240" alt="bober-terminal-clock">                   | Wall clock with date, a templated body and a full-screen night overlay.           |
+| [`bober-terminal-control`](docs/cards/bober-terminal-control.md)               | <img src="docs/images/control.png" width="240" alt="bober-terminal-control">               | Compact control with name and bracketed state.                                    |
+| [`bober-terminal-countdown`](docs/cards/bober-terminal-countdown.md)           | <img src="docs/images/countdown.png" width="240" alt="bober-terminal-countdown">           | Countdown ring with the device status and detail rows.                            |
+| [`bober-terminal-covers`](docs/cards/bober-terminal-covers.md)                 | <img src="docs/images/covers.png" width="240" alt="bober-terminal-covers">                 | Cover rows with position bar, open/stop/close and optional auto and lock toggles. |
+| [`bober-terminal-docker-table`](docs/cards/bober-terminal-docker-table.md)     | <img src="docs/images/docker-table.png" width="240" alt="bober-terminal-docker-table">     | Docker process table: faults first, then by CPU.                                  |
+| [`bober-terminal-event-log`](docs/cards/bober-terminal-event-log.md)           | <img src="docs/images/event-log.png" width="240" alt="bober-terminal-event-log">           | Terminal log of state changes with day separators and quiet entities.             |
+| [`bober-terminal-fan`](docs/cards/bober-terminal-fan.md)                       | <img src="docs/images/fan.png" width="240" alt="bober-terminal-fan">                       | Fan panel with a spinning rotor, speed steps and presets.                         |
+| [`bober-terminal-gallery`](docs/cards/bober-terminal-gallery.md)               | <img src="docs/images/gallery.png" width="240" alt="bober-terminal-gallery">               | Grid of snapshot images with age; tap to open.                                    |
+| [`bober-terminal-gauges`](docs/cards/bober-terminal-gauges.md)                 | <img src="docs/images/gauges.png" width="240" alt="bober-terminal-gauges">                 | Row of ring gauges with thresholds and a footer of values.                        |
+| [`bober-terminal-header`](docs/cards/bober-terminal-header.md)                 | <img src="docs/images/header.png" width="240" alt="bober-terminal-header">                 | Shell-prompt banner with a global verdict and the view sweep.                     |
+| [`bober-terminal-kv`](docs/cards/bober-terminal-kv.md)                         | <img src="docs/images/kv.png" width="240" alt="bober-terminal-kv">                         | Key/value list; tap a row to open its entity.                                     |
+| [`bober-terminal-matrix`](docs/cards/bober-terminal-matrix.md)                 | <img src="docs/images/matrix.png" width="240" alt="bober-terminal-matrix">                 | Number table: one row per metric, one column per period.                          |
+| [`bober-terminal-number`](docs/cards/bober-terminal-number.md)                 | <img src="docs/images/number.png" width="240" alt="bober-terminal-number">                 | Stepper for number and input_number entities.                                     |
+| [`bober-terminal-panel`](docs/cards/bober-terminal-panel.md)                   | <img src="docs/images/panel.png" width="240" alt="bober-terminal-panel">                   | Free-form panel: title row, source and a templated markup body.                   |
+| [`bober-terminal-restart-button`](docs/cards/bober-terminal-restart-button.md) | <img src="docs/images/restart-button.png" width="240" alt="bober-terminal-restart-button"> | Container restart button with live state, cpu, memory and uptime.                 |
+| [`bober-terminal-select`](docs/cards/bober-terminal-select.md)                 | <img src="docs/images/select.png" width="240" alt="bober-terminal-select">                 | Segmented selector for select and input_select entities.                          |
+| [`bober-terminal-setpoint`](docs/cards/bober-terminal-setpoint.md)             | <img src="docs/images/setpoint.png" width="240" alt="bober-terminal-setpoint">             | A value against its target on a scale with a tolerance band.                      |
+| [`bober-terminal-switchboard`](docs/cards/bober-terminal-switchboard.md)       | <img src="docs/images/switchboard.png" width="240" alt="bober-terminal-switchboard">       | Rows of toggle buttons; tap toggles, hold opens the entity.                       |
+| [`bober-terminal-tile`](docs/cards/bober-terminal-tile.md)                     | <img src="docs/images/tile.png" width="240" alt="bober-terminal-tile">                     | Status tile with level, value and optional animated icon.                         |
+| [`bober-terminal-uplink`](docs/cards/bober-terminal-uplink.md)                 | <img src="docs/images/uplink.png" width="240" alt="bober-terminal-uplink">                 | Route trace between two nodes with an animated wire that breaks when down.        |
+| [`bober-terminal-vacuum`](docs/cards/bober-terminal-vacuum.md)                 | <img src="docs/images/vacuum.png" width="240" alt="bober-terminal-vacuum">                 | Robot vacuum panel with a radar, battery bars and control buttons.                |
+| [`bober-terminal-wg-peers`](docs/cards/bober-terminal-wg-peers.md)             | <img src="docs/images/wg-peers.png" width="240" alt="bober-terminal-wg-peers">             | WireGuard peer table: link, endpoint, handshake and traffic.                      |
 
 ## Common options
 
@@ -224,12 +224,12 @@ options the editor does not show.
 - Templates: where a card page says an option is a template, it accepts a Home Assistant
   [template](https://www.home-assistant.io/docs/configuration/templating/) such as
   `"{{ states('sensor.example_temp') }}"`, rendered live and re-rendered when its entities change.
-  Text options of `bober-panel` and `bober-clock` go through the
+  Text options of `bober-terminal-panel` and `bober-terminal-clock` go through the
   [markup vocabulary](#markup-vocabulary) below.
 
 ## Markup vocabulary
 
-`source` and `body` of `bober-panel`, and `body` of `bober-clock`, accept plain text or a Home
+`source` and `body` of `bober-terminal-panel`, and `body` of `bober-terminal-clock`, accept plain text or a Home
 Assistant template, rendered live; the result goes through a whitelist, so only these survive:
 
 - tags `span`, `b`, `i`, `div`, `br`, `small`;
@@ -239,7 +239,7 @@ Assistant template, rendered live; the result goes through a whitelist, so only 
 Everything else (`script`, `style`, `href`, `on*`) shows as text or is dropped.
 
 ```yaml
-type: custom:bober-panel
+type: custom:bober-terminal-panel
 title: STATUS
 size: l
 source: "{{ states('sensor.example_dock_status') }}"
@@ -253,15 +253,15 @@ tap_action:
 
 ## Advanced cards
 
-`bober-docker-table`, `bober-wg-peers`, `bober-event-log`, `bober-restart-button`,
-`bober-panel` and `bober-clock` read lists from entity attributes or render templates.
+`bober-terminal-docker-table`, `bober-terminal-wg-peers`, `bober-terminal-event-log`, `bober-terminal-restart-button`,
+`bober-terminal-panel` and `bober-terminal-clock` read lists from entity attributes or render templates.
 The attribute shapes, options and examples are in [docs/data-formats.md](docs/data-formats.md);
 [examples/event-log-package.yaml](examples/event-log-package.yaml) is a template sensor that
 feeds the event log.
 
 ## Performance notes
 
-- One sweep animation per view: the `bober-header` card draws it, and no other card runs an
+- One sweep animation per view: the `bober-terminal-header` card draws it, and no other card runs an
   endless animation of its own while idle.
 - Cards outside the screen skip rendering work (`content-visibility`).
 - `prefers-reduced-motion: reduce` stops every animation, including the sweep, the animated

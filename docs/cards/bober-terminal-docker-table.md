@@ -1,10 +1,10 @@
-# bober-docker-table
+# bober-terminal-docker-table
 
 Docker process table: containers with state, health, CPU and memory, faults first, then by CPU.
 
-![bober-docker-table](../images/docker-table.png)
+![bober-terminal-docker-table](../images/docker-table.png)
 
-Advanced card: the attribute shapes are in [data formats](../data-formats.md#bober-docker-table).
+Advanced card: the attribute shapes are in [data formats](../data-formats.md#bober-terminal-docker-table).
 
 ## Options
 
@@ -21,12 +21,12 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-docker-table
+type: custom:bober-terminal-docker-table
 containers_entity: sensor.example_docker_containers
 ```
 
 ```yaml
-type: custom:bober-docker-table
+type: custom:bober-terminal-docker-table
 title: DOCKER
 containers_entity: sensor.example_docker_containers
 stats_entity: sensor.example_docker_stats

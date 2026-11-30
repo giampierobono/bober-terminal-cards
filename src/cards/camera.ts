@@ -104,7 +104,7 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['camera']);
     return {
-      type: 'custom:bober-camera',
+      type: 'custom:bober-terminal-camera',
       entity: entity ?? 'camera.example',
       label: 'CAM',
     };
@@ -408,7 +408,7 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
 
 registerCard(
   {
-    type: 'bober-camera',
+    type: 'bober-terminal-camera',
     name: 'Bober Camera',
     description: 'Live camera with a HUD and an optional pan/tilt pad',
   },

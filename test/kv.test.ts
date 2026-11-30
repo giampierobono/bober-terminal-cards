@@ -89,7 +89,7 @@ describe('formatKvRow', () => {
   });
 });
 
-describe('bober-kv', () => {
+describe('bober-terminal-kv', () => {
   const cfg = {
     title: 'SYS',
     source: 'src',
@@ -101,7 +101,7 @@ describe('bober-kv', () => {
   const h = () => hass({ 's.a': ent('on', {}, 's.a'), 's.b': ent('off', {}, 's.b') });
 
   it('renders title, source and rows', async () => {
-    const card = await mountCard<BoberKvCard>('bober-kv', cfg, h());
+    const card = await mountCard<BoberKvCard>('bober-terminal-kv', cfg, h());
     const r = card.shadowRoot!;
     expect(r.querySelector('.title b')!.textContent).toBe('> SYS');
     expect(r.querySelectorAll('.kv-row').length).toBe(2);
@@ -111,7 +111,7 @@ describe('bober-kv', () => {
   });
 
   it('row click opens more-info for that row only', async () => {
-    const card = await mountCard<BoberKvCard>('bober-kv', cfg, h());
+    const card = await mountCard<BoberKvCard>('bober-terminal-kv', cfg, h());
     const events = collectActions(card);
     const rows = card.shadowRoot!.querySelectorAll<HTMLElement>('.kv-row');
     expect(rows[1].hasAttribute('data-bober-own-action')).toBe(true);
@@ -129,7 +129,7 @@ describe('bober-kv', () => {
   });
 
   it('card itself has no tap action', async () => {
-    const card = await mountCard<BoberKvCard>('bober-kv', cfg, h());
+    const card = await mountCard<BoberKvCard>('bober-terminal-kv', cfg, h());
     const events = collectActions(card);
     card.shadowRoot!.querySelector<HTMLElement>('.title')!.click();
     expect(events.length).toBe(0);
@@ -137,16 +137,16 @@ describe('bober-kv', () => {
 
   it('rows not a list throws', () => {
     const card = new BoberKvCard();
-    expect(() => card.setConfig({ type: 'bober-kv', rows: 'x' } as never)).toThrow(
+    expect(() => card.setConfig({ type: 'bober-terminal-kv', rows: 'x' } as never)).toThrow(
       'rows must be a list',
     );
-    expect(() => card.setConfig({ type: 'bober-kv', rows: [{ entity: 'a' }] } as never)).toThrow(
-      'each row needs entity and label',
-    );
+    expect(() =>
+      card.setConfig({ type: 'bober-terminal-kv', rows: [{ entity: 'a' }] } as never),
+    ).toThrow('each row needs entity and label');
   });
 
   it('re-renders when any row entity changes', async () => {
-    const card = await mountCard<BoberKvCard>('bober-kv', cfg, h());
+    const card = await mountCard<BoberKvCard>('bober-terminal-kv', cfg, h());
     card.hass = hass({ 's.a': ent('on', {}, 's.a'), 's.b': ent('on', {}, 's.b') });
     await card.updateComplete;
     expect(card.shadowRoot!.querySelectorAll('.kv-row')[1].classList.contains('bad')).toBe(false);

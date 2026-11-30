@@ -1,8 +1,8 @@
-# bober-fan
+# bober-terminal-fan
 
 Fan panel: a spinning rotor, status, mode, thrust bars, a power button, speed buttons and preset buttons.
 
-![bober-fan](../images/fan.png)
+![bober-terminal-fan](../images/fan.png)
 
 ## Options
 
@@ -21,12 +21,12 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-fan
+type: custom:bober-terminal-fan
 entity: fan.example_fan
 ```
 
 ```yaml
-type: custom:bober-fan
+type: custom:bober-terminal-fan
 entity: fan.example_fan
 title: EXTRACTOR
 speeds: false

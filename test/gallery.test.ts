@@ -16,7 +16,7 @@ const states = () => ({
   [B]: ent('2026-11-29T09:00:00Z', {}, B),
 });
 const mount = (cfg: Record<string, unknown> = {}) =>
-  mountCard<BoberGalleryCard>('bober-gallery', { images: IMAGES, ...cfg }, hass(states()));
+  mountCard<BoberGalleryCard>('bober-terminal-gallery', { images: IMAGES, ...cfg }, hass(states()));
 const shots = (c: HTMLElement) => [...c.shadowRoot!.querySelectorAll<HTMLElement>('.shot')];
 
 afterEach(() => {
@@ -24,7 +24,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe('bober-gallery', () => {
+describe('bober-terminal-gallery', () => {
   it('renders lazy images, labels, ages and NO DATA', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     vi.setSystemTime(NOW);
@@ -89,7 +89,11 @@ describe('bober-gallery', () => {
   });
 
   it('missing entities show NO DATA and never throw', async () => {
-    const c = await mountCard<BoberGalleryCard>('bober-gallery', { images: IMAGES }, hass({}));
+    const c = await mountCard<BoberGalleryCard>(
+      'bober-terminal-gallery',
+      { images: IMAGES },
+      hass({}),
+    );
     expect(shots(c).map((s) => s.querySelector('.empty')!.textContent)).toEqual([
       'NO DATA',
       'NO DATA',
@@ -119,12 +123,14 @@ describe('bober-gallery', () => {
 
   it('validates images', () => {
     const card = new BoberGalleryCard();
-    expect(() => card.setConfig({ type: 'bober-gallery' } as never)).toThrow(/images/);
-    expect(() => card.setConfig({ type: 'bober-gallery', images: 'x' } as never)).toThrow(/images/);
-    expect(() => card.setConfig({ type: 'bober-gallery', images: [null] } as never)).toThrow(
-      /entity/,
+    expect(() => card.setConfig({ type: 'bober-terminal-gallery' } as never)).toThrow(/images/);
+    expect(() => card.setConfig({ type: 'bober-terminal-gallery', images: 'x' } as never)).toThrow(
+      /images/,
     );
-    expect(() => card.setConfig({ type: 'bober-gallery', images: [] })).not.toThrow();
+    expect(() =>
+      card.setConfig({ type: 'bober-terminal-gallery', images: [null] } as never),
+    ).toThrow(/entity/);
+    expect(() => card.setConfig({ type: 'bober-terminal-gallery', images: [] })).not.toThrow();
   });
 
   it('has an editor schema and a stub config', () => {
@@ -135,7 +141,10 @@ describe('bober-gallery', () => {
     const stub = BoberGalleryCard.getStubConfig(
       hass({ 'light.k': ent('on', {}, 'light.k'), 'image.i': ent('x', {}, 'image.i') }),
     );
-    expect(stub).toMatchObject({ type: 'custom:bober-gallery', images: [{ entity: 'image.i' }] });
+    expect(stub).toMatchObject({
+      type: 'custom:bober-terminal-gallery',
+      images: [{ entity: 'image.i' }],
+    });
     expect(BoberGalleryCard.getStubConfig(hass({}))).toMatchObject({
       images: [{ entity: 'image.example' }],
     });

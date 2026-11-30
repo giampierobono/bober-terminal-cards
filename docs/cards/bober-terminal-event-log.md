@@ -1,10 +1,10 @@
-# bober-event-log
+# bober-terminal-event-log
 
 Terminal log of state changes, one line per event with day separators; it scrolls inside its box.
 
-![bober-event-log](../images/event-log.png)
+![bober-terminal-event-log](../images/event-log.png)
 
-Advanced card: the `events` attribute shape is in [data formats](../data-formats.md#bober-event-log).
+Advanced card: the `events` attribute shape is in [data formats](../data-formats.md#bober-terminal-event-log).
 
 ## Options
 
@@ -22,12 +22,12 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-event-log
+type: custom:bober-terminal-event-log
 entity: sensor.example_event_log
 ```
 
 ```yaml
-type: custom:bober-event-log
+type: custom:bober-terminal-event-log
 entity: sensor.example_event_log
 title: ACTIVITY
 rows: 40

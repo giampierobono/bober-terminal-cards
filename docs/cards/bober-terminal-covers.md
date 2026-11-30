@@ -1,8 +1,8 @@
-# bober-covers
+# bober-terminal-covers
 
 Rows of covers with a position bar, OPEN / STOP / CLOSE buttons and optional AUTO and LOCK toggles.
 
-![bober-covers](../images/covers.png)
+![bober-terminal-covers](../images/covers.png)
 
 ## Options
 
@@ -28,14 +28,14 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-covers
+type: custom:bober-terminal-covers
 rows:
   - label: LIVING ROOM
     entity: cover.example_living_room
 ```
 
 ```yaml
-type: custom:bober-covers
+type: custom:bober-terminal-covers
 title: SHUTTERS
 source: "{{ states('sensor.example_wind') }} km/h"
 rows:

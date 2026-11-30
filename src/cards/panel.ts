@@ -86,7 +86,7 @@ export class BoberPanelCard extends BoberBaseCard<BoberPanelConfig> {
   }
 
   static getStubConfig(): Record<string, unknown> {
-    return { type: 'custom:bober-panel', title: 'PANEL', body: 'hello' };
+    return { type: 'custom:bober-terminal-panel', title: 'PANEL', body: 'hello' };
   }
 
   /**
@@ -141,12 +141,12 @@ export class BoberPanelCard extends BoberBaseCard<BoberPanelConfig> {
 
   protected validateConfig(config: Partial<BoberPanelConfig>): void {
     if (FIELDS.every((key) => text(config[key]) === '')) {
-      throw new Error('bober-panel: set at least one of title, source, body');
+      throw new Error('bober-terminal-panel: set at least one of title, source, body');
     }
     const size: unknown = config.size;
     if (size != null && !SIZES.includes(size as PanelSize)) {
       throw new Error(
-        `bober-panel: size must be one of ${SIZES.join(', ')} (got ${JSON.stringify(size)})`,
+        `bober-terminal-panel: size must be one of ${SIZES.join(', ')} (got ${JSON.stringify(size)})`,
       );
     }
   }
@@ -193,7 +193,7 @@ export class BoberPanelCard extends BoberBaseCard<BoberPanelConfig> {
 
 registerCard(
   {
-    type: 'bober-panel',
+    type: 'bober-terminal-panel',
     name: 'Bober Panel',
     description: 'Free-form panel: title row, source and a templated markup body',
   },

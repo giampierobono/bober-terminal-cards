@@ -1,8 +1,8 @@
-# bober-switchboard
+# bober-terminal-switchboard
 
 Rows of toggle buttons: tap toggles, hold opens the entity; sensors are read-only indicators.
 
-![bober-switchboard](../images/switchboard.png)
+![bober-terminal-switchboard](../images/switchboard.png)
 
 ## Options
 
@@ -36,7 +36,7 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-switchboard
+type: custom:bober-terminal-switchboard
 rows:
   - label: LIVING ROOM
     buttons:
@@ -47,7 +47,7 @@ rows:
 ```
 
 ```yaml
-type: custom:bober-switchboard
+type: custom:bober-terminal-switchboard
 title: RACK
 min: 90px
 rows:

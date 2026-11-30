@@ -135,7 +135,7 @@ export class BoberDockerTableCard extends BoberBaseCard<BoberDockerTableConfig> 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const first = firstEntityWithAttribute(hass, 'sensor', 'containers');
     return {
-      type: 'custom:bober-docker-table',
+      type: 'custom:bober-terminal-docker-table',
       containers_entity: first ?? 'sensor.docker_containers',
       stats_entity: 'sensor.docker_container_stats',
     };
@@ -244,7 +244,7 @@ export class BoberDockerTableCard extends BoberBaseCard<BoberDockerTableConfig> 
 
 registerCard(
   {
-    type: 'bober-docker-table',
+    type: 'bober-terminal-docker-table',
     name: 'Bober Docker Table',
     description: 'Docker process table: faults first, then by CPU',
   },

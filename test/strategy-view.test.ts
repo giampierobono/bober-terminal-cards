@@ -56,7 +56,12 @@ describe('viewForGroup', () => {
         type: 'grid',
         column_span: 4,
         cards: [
-          { type: 'custom:bober-header', prompt: opts.prompt, command: 'ls kitchen', sweep: true },
+          {
+            type: 'custom:bober-terminal-header',
+            prompt: opts.prompt,
+            command: 'ls kitchen',
+            sweep: true,
+          },
         ],
       },
     ]);
@@ -84,17 +89,17 @@ describe('viewForGroup', () => {
     const secs = cardsOf(g);
     expect(secs.map((s) => s.cards[0])).toEqual(
       ['CONTROLS', 'CLIMATE', 'FANS / VACUUMS', 'COVERS', 'SENSORS', 'CAMERAS'].map((t) => ({
-        type: 'custom:bober-panel',
+        type: 'custom:bober-terminal-panel',
         title: t,
       })),
     );
     expect(secs[0]?.cards.slice(1).map((c) => c.type)).toEqual([
-      'custom:bober-control',
-      'custom:bober-select',
-      'custom:bober-number',
+      'custom:bober-terminal-control',
+      'custom:bober-terminal-select',
+      'custom:bober-terminal-number',
     ]);
     expect(secs[1]?.cards[1]).toEqual({
-      type: 'custom:bober-setpoint',
+      type: 'custom:bober-terminal-setpoint',
       entity: 'climate.h',
       target_entity: 'climate.h',
       attribute: 'current_temperature',
@@ -106,19 +111,19 @@ describe('viewForGroup', () => {
         ?.cards[1],
     ).toMatchObject({ unit: '°C' });
     expect(secs[2]?.cards.slice(1).map((c) => c.type)).toEqual([
-      'custom:bober-fan',
-      'custom:bober-vacuum',
+      'custom:bober-terminal-fan',
+      'custom:bober-terminal-vacuum',
     ]);
     expect(secs[3]?.cards[1]).toEqual({
-      type: 'custom:bober-covers',
+      type: 'custom:bober-terminal-covers',
       rows: [
         { label: 'A', entity: 'cover.a' },
         { label: 'B', entity: 'cover.b' },
       ],
     });
     expect(secs[5]?.cards.slice(1)).toEqual([
-      { type: 'custom:bober-camera', entity: 'camera.c' },
-      { type: 'custom:bober-gallery', images: [{ entity: 'image.i', label: 'I' }] },
+      { type: 'custom:bober-terminal-camera', entity: 'camera.c' },
+      { type: 'custom:bober-terminal-gallery', images: [{ entity: 'image.i', label: 'I' }] },
     ]);
   });
 
@@ -135,17 +140,17 @@ describe('viewForGroup', () => {
       e('text', 'sensor.ts', 'TS', 'timestamp'),
     ]);
     expect(cardsOf(g)[0]?.cards.slice(1)).toEqual([
-      { type: 'custom:bober-tile', entity: 'sensor.w', label: 'W' },
-      { type: 'custom:bober-tile', entity: 'binary_sensor.d', label: 'Door' },
+      { type: 'custom:bober-terminal-tile', entity: 'sensor.w', label: 'W' },
+      { type: 'custom:bober-terminal-tile', entity: 'binary_sensor.d', label: 'Door' },
       {
-        type: 'custom:bober-tile',
+        type: 'custom:bober-terminal-tile',
         entity: 'binary_sensor.s',
         label: 'Smoke',
         good_states: ['off'],
         bad_states: ['on'],
       },
       {
-        type: 'custom:bober-kv',
+        type: 'custom:bober-terminal-kv',
         rows: [
           { entity: 'sensor.a', label: 'A' },
           { entity: 'sensor.ts', label: 'TS', format: 'ago' },
@@ -164,7 +169,10 @@ describe('viewForGroup', () => {
     'smoke',
     'tamper',
   ])('marks binary class %s as a problem sensor', (dc) => {
-    const [tile] = find(grp([e('binary', 'binary_sensor.x', 'X', dc)]), 'custom:bober-tile');
+    const [tile] = find(
+      grp([e('binary', 'binary_sensor.x', 'X', dc)]),
+      'custom:bober-terminal-tile',
+    );
     expect(tile).toMatchObject({ good_states: ['off'], bad_states: ['on'] });
   });
 
@@ -248,13 +256,13 @@ describe('homeView', () => {
     const panels = v.sections[1]?.cards ?? [];
     expect(panels).toEqual([
       {
-        type: 'custom:bober-panel',
+        type: 'custom:bober-terminal-panel',
         title: 'Kitchen',
         body: "{{ area_entities('kitchen') | select('match', '(light|switch|fan)\\\\.') | select('is_state', 'on') | list | count }} on · 2 entities",
         tap_action: { action: 'navigate', navigation_path: 'area-kitchen' },
       },
       {
-        type: 'custom:bober-panel',
+        type: 'custom:bober-terminal-panel',
         title: 'Other',
         body: '1 entity',
         tap_action: { action: 'navigate', navigation_path: 'other' },
@@ -277,7 +285,7 @@ describe('homeView', () => {
     expect(v.sections).toHaveLength(2);
     expect(v.sections[1]?.cards).toEqual([
       {
-        type: 'custom:bober-panel',
+        type: 'custom:bober-terminal-panel',
         title: 'NO.DEVICES',
         body: 'add devices or areas in Home Assistant, then reload this dashboard',
       },
@@ -331,7 +339,7 @@ describe('unsafe text', () => {
     );
     const views = [viewForGroup(bad, opts), homeView([bad], other(), opts)];
     // Cards whose title/label/body are templates: any markup there must be a literal.
-    const templated = new Set(['custom:bober-tile', 'custom:bober-panel']);
+    const templated = new Set(['custom:bober-terminal-tile', 'custom:bober-terminal-panel']);
     let literals = 0;
     const walk = (x: unknown, key: string, type: string): void => {
       if (typeof x === 'string') {
@@ -360,7 +368,7 @@ describe('unsafe text', () => {
   });
 
   it('never sends the original expression to render_template', async () => {
-    const [card] = find(grp([e('measure', 'sensor.m', nasty)]), 'custom:bober-tile');
+    const [card] = find(grp([e('measure', 'sensor.m', nasty)]), 'custom:bober-terminal-tile');
     const sent: string[] = [];
     const h = hass(
       { 'sensor.m': ent('1') },
@@ -373,7 +381,7 @@ describe('unsafe text', () => {
         },
       },
     );
-    await mountCard('bober-tile', card, h);
+    await mountCard('bober-terminal-tile', card, h);
     await flush();
     expect(sent).toEqual([`{{ ${JSON.stringify(nasty)} }}`]);
   });

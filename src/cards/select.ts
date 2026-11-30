@@ -54,7 +54,7 @@ export class BoberSelectCard extends BoberBaseCard<BoberSelectConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['select', 'input_select']);
-    return { type: 'custom:bober-select', entity: entity ?? 'select.example' };
+    return { type: 'custom:bober-terminal-select', entity: entity ?? 'select.example' };
   }
 
   static styles = [
@@ -135,7 +135,7 @@ export class BoberSelectCard extends BoberBaseCard<BoberSelectConfig> {
 
 registerCard(
   {
-    type: 'bober-select',
+    type: 'bober-terminal-select',
     name: 'Bober Select',
     description: 'Segmented selector for select and input_select entities',
   },

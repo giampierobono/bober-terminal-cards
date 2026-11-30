@@ -129,7 +129,7 @@ export class BoberCountdownCard extends BoberBaseCard<BoberCountdownConfig> {
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['sensor']);
     return {
-      type: 'custom:bober-countdown',
+      type: 'custom:bober-terminal-countdown',
       remaining_entity: entity ?? 'sensor.example',
       status_entity: entity ?? 'sensor.example',
     };
@@ -254,7 +254,7 @@ export class BoberCountdownCard extends BoberBaseCard<BoberCountdownConfig> {
 
 registerCard(
   {
-    type: 'bober-countdown',
+    type: 'bober-terminal-countdown',
     name: 'Bober Countdown',
     description: 'Countdown ring with the device status and detail rows',
   },

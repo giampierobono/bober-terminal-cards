@@ -20,7 +20,7 @@ const st = (status: string, rem: string | null = '30', tot: string | null = '60'
 });
 const CFG = { remaining_entity: REM, total_entity: TOT, status_entity: STA };
 const mount = (cfg: Record<string, unknown> = {}, h = hass(st('cooking'))) =>
-  mountCard<BoberCountdownCard>('bober-countdown', { ...CFG, ...cfg }, h);
+  mountCard<BoberCountdownCard>('bober-terminal-countdown', { ...CFG, ...cfg }, h);
 const q = (c: HTMLElement, sel: string) => root(c).querySelector<HTMLElement>(sel);
 
 afterEach(() => {
@@ -102,7 +102,7 @@ describe('countdownModel', () => {
   });
 });
 
-describe('bober-countdown', () => {
+describe('bober-terminal-countdown', () => {
   it('renders the title, source, ring, status and the default title', async () => {
     const c = await mount({ title: 'COOK.TIMER', source: 'fryer' });
     expect(q(c, '.title')!.textContent).toContain('COOK.TIMER');
@@ -145,7 +145,7 @@ describe('bober-countdown', () => {
   });
 
   it('missing entities never throw and show the dead text', async () => {
-    const c = await mountCard<BoberCountdownCard>('bober-countdown', {}, hass({}));
+    const c = await mountCard<BoberCountdownCard>('bober-terminal-countdown', {}, hass({}));
     expect(root(c).querySelectorAll('svg.ring text')[0].textContent).toBe('OFF');
     expect(q(c, '.status')!.textContent.trim()).toBe('OFFLINE');
   });
@@ -201,7 +201,7 @@ describe('bober-countdown', () => {
     expect(root(c).querySelectorAll('.kv-row').length).toBe(0);
     const card = new BoberCountdownCard();
     const bad = (cfg: object) => () => {
-      card.setConfig({ type: 'bober-countdown', ...cfg });
+      card.setConfig({ type: 'bober-terminal-countdown', ...cfg });
     };
     expect(bad({ rows: 'x' })).toThrow('rows must be a list');
     expect(bad({ idle: 'off' })).toThrow('idle must be a list');
@@ -231,7 +231,7 @@ describe('bober-countdown', () => {
 
   it('an unset remaining entity does not borrow the card entity', async () => {
     const c = await mountCard<BoberCountdownCard>(
-      'bober-countdown',
+      'bober-terminal-countdown',
       { entity: STA, status_entity: STA },
       hass({ [STA]: ent('7', {}, STA) }),
     );

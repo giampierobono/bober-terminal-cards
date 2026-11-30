@@ -102,7 +102,7 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['fan']);
-    return { type: 'custom:bober-fan', entity: entity ?? 'fan.example' };
+    return { type: 'custom:bober-terminal-fan', entity: entity ?? 'fan.example' };
   }
 
   static styles = [
@@ -339,7 +339,7 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
 
 registerCard(
   {
-    type: 'bober-fan',
+    type: 'bober-terminal-fan',
     name: 'Bober Fan',
     description: 'Fan panel with a spinning rotor, speed steps and presets',
   },

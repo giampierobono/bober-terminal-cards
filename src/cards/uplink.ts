@@ -101,7 +101,7 @@ export class BoberUplinkCard extends BoberBaseCard<BoberUplinkConfig> {
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const ok = firstEntityOf(hass, ['binary_sensor']);
     return {
-      type: 'custom:bober-uplink',
+      type: 'custom:bober-terminal-uplink',
       title: 'UPLINK.TRACE',
       routes: [
         {
@@ -340,7 +340,7 @@ export class BoberUplinkCard extends BoberBaseCard<BoberUplinkConfig> {
 
 registerCard(
   {
-    type: 'bober-uplink',
+    type: 'bober-terminal-uplink',
     name: 'Bober Uplink',
     description: 'Route trace between two nodes with an animated wire that breaks when down',
   },

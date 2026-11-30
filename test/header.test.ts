@@ -9,14 +9,17 @@ import {
 import type { HassConnection, HassEntity } from '../src/shared/types';
 import { collectActions, ent, flush, haCard, hass, mountCard } from './helpers';
 
-const cfg = (c: Partial<BoberHeaderConfig>): BoberHeaderConfig => ({ type: 'bober-header', ...c });
+const cfg = (c: Partial<BoberHeaderConfig>): BoberHeaderConfig => ({
+  type: 'bober-terminal-header',
+  ...c,
+});
 const states = (s: Record<string, string>): Record<string, HassEntity> =>
   Object.fromEntries(Object.entries(s).map(([id, v]) => [id, ent(v, {}, id)]));
 const h = (s: Record<string, string>) => hass(states(s));
 
 /** Every `.sweep` element in the document, searched through the cards' shadow roots. */
 function sweeps(): Element[] {
-  return [...document.querySelectorAll('bober-header')].flatMap((el) => [
+  return [...document.querySelectorAll('bober-terminal-header')].flatMap((el) => [
     ...(el.shadowRoot?.querySelectorAll('.sweep') ?? []),
   ]);
 }
@@ -121,12 +124,12 @@ describe('headerHealthy', () => {
   });
 });
 
-describe('bober-header', () => {
+describe('bober-terminal-header', () => {
   const text = (card: HTMLElement, sel: string) =>
     card.shadowRoot!.querySelector(sel)!.textContent.replace(/\s+/g, ' ').trim();
 
   it('renders the defaults and the OK verdict', async () => {
-    const card = await mountCard<BoberHeaderCard>('bober-header', {}, h({}));
+    const card = await mountCard<BoberHeaderCard>('bober-terminal-header', {}, h({}));
     expect(text(card, '.top')).toBe('BOBER TERMINAL');
     expect(text(card, '.prompt')).toBe('bober@home:~$ ./status█');
     expect(card.shadowRoot!.querySelector('.prompt .blink')).not.toBeNull();
@@ -138,7 +141,7 @@ describe('bober-header', () => {
 
   it('renders prompt, command, tagline and meta', async () => {
     const card = await mountCard<BoberHeaderCard>(
-      'bober-header',
+      'bober-terminal-header',
       { prompt: 'root@house:~#', command: './home', tagline: 'HOUSE', meta: 'SUNNY' },
       h({}),
     );
@@ -148,7 +151,7 @@ describe('bober-header', () => {
 
   it('renders the anomaly verdict with joined issues, border not red without health', async () => {
     const card = await mountCard<BoberHeaderCard>(
-      'bober-header',
+      'bober-terminal-header',
       {
         checks: [
           { entity: 'binary_sensor.a', message: 'WAN DOWN' },
@@ -170,14 +173,14 @@ describe('bober-header', () => {
       limits: [{ entity: 'sensor.t', max: 30, message: 'HOT' }],
     };
     const healthy = await mountCard<BoberHeaderCard>(
-      'bober-header',
+      'bober-terminal-header',
       { ...issue, health_entity: 'binary_sensor.h' },
       h({ 'binary_sensor.a': 'off', 'sensor.t': '40', 'binary_sensor.h': 'on' }),
     );
     expect(text(healthy, '.verdict')).toContain('ANOMALY DETECTED');
     expect(haCard(healthy).classList.contains('bad')).toBe(false);
     const sick = await mountCard<BoberHeaderCard>(
-      'bober-header',
+      'bober-terminal-header',
       { ...issue, health_entity: 'binary_sensor.h' },
       h({ 'binary_sensor.a': 'on', 'sensor.t': '20', 'binary_sensor.h': 'off' }),
     );
@@ -186,7 +189,7 @@ describe('bober-header', () => {
 
   it('keeps the border when health_entity is set but missing, the verdict still fails', async () => {
     const card = await mountCard<BoberHeaderCard>(
-      'bober-header',
+      'bober-terminal-header',
       { health_entity: 'binary_sensor.gone' },
       h({}),
     );
@@ -196,7 +199,7 @@ describe('bober-header', () => {
 
   it('shows HEALTH CHECK FAILED when health is off without issues', async () => {
     const card = await mountCard<BoberHeaderCard>(
-      'bober-header',
+      'bober-terminal-header',
       { health_entity: 'binary_sensor.h' },
       h({ 'binary_sensor.h': 'off' }),
     );
@@ -207,14 +210,14 @@ describe('bober-header', () => {
   it('shows the clock timestamp, ticking every second, and uptime only when set', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     vi.setSystemTime(new Date(2026, 10, 29, 9, 5, 7));
-    const card = await mountCard<BoberHeaderCard>('bober-header', {}, h({}));
+    const card = await mountCard<BoberHeaderCard>('bober-terminal-header', {}, h({}));
     expect(text(card, '.stamp')).toBe('2026-11-29 09:05:07');
     vi.advanceTimersByTime(1000);
     await card.updateComplete;
     expect(text(card, '.stamp')).toBe('2026-11-29 09:05:08');
 
     const up = await mountCard<BoberHeaderCard>(
-      'bober-header',
+      'bober-terminal-header',
       { uptime_entity: 'sensor.up' },
       h({ 'sensor.up': '3d 4h' }),
     );
@@ -223,8 +226,8 @@ describe('bober-header', () => {
   });
 
   it('draws exactly one sweep for two headers and hands it over on disconnect', async () => {
-    const a = await mountCard<BoberHeaderCard>('bober-header', {}, h({}));
-    const b = await mountCard<BoberHeaderCard>('bober-header', {}, h({}));
+    const a = await mountCard<BoberHeaderCard>('bober-terminal-header', {}, h({}));
+    const b = await mountCard<BoberHeaderCard>('bober-terminal-header', {}, h({}));
     expect(sweeps().length).toBe(1);
     expect(a.shadowRoot!.querySelector('.sweep')).not.toBeNull();
     a.remove();
@@ -238,16 +241,16 @@ describe('bober-header', () => {
   });
 
   it('sweep: false draws none and never takes ownership', async () => {
-    const a = await mountCard<BoberHeaderCard>('bober-header', { sweep: false }, h({}));
+    const a = await mountCard<BoberHeaderCard>('bober-terminal-header', { sweep: false }, h({}));
     expect(sweeps().length).toBe(0);
-    const b = await mountCard<BoberHeaderCard>('bober-header', {}, h({}));
+    const b = await mountCard<BoberHeaderCard>('bober-terminal-header', {}, h({}));
     expect(sweeps().length).toBe(1);
     expect(b.shadowRoot!.querySelector('.sweep')).not.toBeNull();
     // Turning the sweep off on the owner hands it to nobody else here.
-    b.setConfig({ type: 'bober-header', sweep: false });
+    b.setConfig({ type: 'bober-terminal-header', sweep: false });
     await b.updateComplete;
     expect(sweeps().length).toBe(0);
-    a.setConfig({ type: 'bober-header' });
+    a.setConfig({ type: 'bober-terminal-header' });
     await a.updateComplete;
     expect(sweeps().length).toBe(1);
   });
@@ -265,7 +268,7 @@ describe('bober-header', () => {
 
   it('watches every entity it reads', async () => {
     const card = await mountCard<BoberHeaderCard>(
-      'bober-header',
+      'bober-terminal-header',
       {
         health_entity: 'binary_sensor.h',
         problems_entity: 'sensor.p',
@@ -296,7 +299,7 @@ describe('bober-header', () => {
   it('re-renders when a limit bound entity changes, not for unrelated ones', async () => {
     const cfg2 = { limits: [{ entity: 'sensor.h', min_entity: 'number.t', message: 'LOW' }] };
     const card = await mountCard<BoberHeaderCard>(
-      'bober-header',
+      'bober-terminal-header',
       cfg2,
       h({ 'sensor.h': '18', 'number.t': '10', 'sensor.z': '1' }),
     );
@@ -311,7 +314,7 @@ describe('bober-header', () => {
   });
 
   it('has no tap action by default', async () => {
-    const card = await mountCard<BoberHeaderCard>('bober-header', {}, h({}));
+    const card = await mountCard<BoberHeaderCard>('bober-terminal-header', {}, h({}));
     const events = collectActions(card);
     haCard(card).click();
     expect(events.length).toBe(0);
@@ -319,10 +322,10 @@ describe('bober-header', () => {
 
   it('rejects checks or limits that are not lists', () => {
     const card = new BoberHeaderCard();
-    expect(() => card.setConfig({ type: 'bober-header', checks: 'x' } as never)).toThrow(
+    expect(() => card.setConfig({ type: 'bober-terminal-header', checks: 'x' } as never)).toThrow(
       'checks must be a list',
     );
-    expect(() => card.setConfig({ type: 'bober-header', limits: {} } as never)).toThrow(
+    expect(() => card.setConfig({ type: 'bober-terminal-header', limits: {} } as never)).toThrow(
       'limits must be a list',
     );
   });
@@ -336,7 +339,11 @@ describe('bober-header', () => {
 
     it('subscribes once for a template and renders the result', async () => {
       const { connection, subs } = mockConnection();
-      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      const card = await mountCard<BoberHeaderCard>(
+        'bober-terminal-header',
+        { meta: TPL },
+        hc(connection),
+      );
       await flush();
       expect(subs.length).toBe(1);
       expect(subs[0].template).toBe(TPL);
@@ -348,7 +355,11 @@ describe('bober-header', () => {
 
     it('renders a result that arrives together with an unrelated hass update', async () => {
       const { connection, subs } = mockConnection();
-      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      const card = await mountCard<BoberHeaderCard>(
+        'bober-terminal-header',
+        { meta: TPL },
+        hc(connection),
+      );
       await flush();
       card.hass = hc(connection, { 'sensor.z': '2' });
       subs[0].cb({ result: 'RAINY' });
@@ -359,11 +370,11 @@ describe('bober-header', () => {
     it('does not subscribe for plain text or without hass', async () => {
       const { connection, subs } = mockConnection();
       const plain = await mountCard<BoberHeaderCard>(
-        'bober-header',
+        'bober-terminal-header',
         { meta: 'SUNNY' },
         hc(connection),
       );
-      const bare = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL });
+      const bare = await mountCard<BoberHeaderCard>('bober-terminal-header', { meta: TPL });
       await flush();
       expect(subs.length).toBe(0);
       expect(meta(plain)).toBe('SUNNY');
@@ -373,7 +384,11 @@ describe('bober-header', () => {
     it('an error result gives an empty meta and one warning', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const { connection, subs } = mockConnection();
-      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      const card = await mountCard<BoberHeaderCard>(
+        'bober-terminal-header',
+        { meta: TPL },
+        hc(connection),
+      );
       await flush();
       subs[0].cb({ result: 'SUNNY' });
       subs[0].cb({ error: "'weather' is undefined", level: 'ERROR' });
@@ -385,7 +400,11 @@ describe('bober-header', () => {
     it('a WARNING event keeps the rendered meta', async () => {
       vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const { connection, subs } = mockConnection();
-      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      const card = await mountCard<BoberHeaderCard>(
+        'bober-terminal-header',
+        { meta: TPL },
+        hc(connection),
+      );
       await flush();
       subs[0].cb({ result: 'SUNNY' });
       subs[0].cb({ error: "'x' is undefined", level: 'WARNING' });
@@ -395,7 +414,11 @@ describe('bober-header', () => {
 
     it('unsubscribes on disconnect', async () => {
       const { connection, subs } = mockConnection();
-      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      const card = await mountCard<BoberHeaderCard>(
+        'bober-terminal-header',
+        { meta: TPL },
+        hc(connection),
+      );
       await flush();
       card.remove();
       expect(subs[0].unsub).toHaveBeenCalledTimes(1);
@@ -404,13 +427,13 @@ describe('bober-header', () => {
     it('a change from template A to B unsubscribes A and subscribes B', async () => {
       const { connection, subs } = mockConnection();
       const card = await mountCard<BoberHeaderCard>(
-        'bober-header',
+        'bober-terminal-header',
         { meta: '{{ "A" }}' },
         hc(connection),
       );
       await flush();
       subs[0].cb({ result: 'A' });
-      card.setConfig({ type: 'bober-header', meta: '{{ "B" }}' });
+      card.setConfig({ type: 'bober-terminal-header', meta: '{{ "B" }}' });
       await card.updateComplete;
       await flush();
       expect(subs[0].unsub).toHaveBeenCalledTimes(1);
@@ -424,7 +447,11 @@ describe('bober-header', () => {
       // The 1 s clock must not tick into the render count.
       vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
       const { connection, subs } = mockConnection();
-      const card = await mountCard<BoberHeaderCard>('bober-header', { meta: TPL }, hc(connection));
+      const card = await mountCard<BoberHeaderCard>(
+        'bober-terminal-header',
+        { meta: TPL },
+        hc(connection),
+      );
       await flush();
       const render = vi.spyOn(card as unknown as { renderBody(): unknown }, 'renderBody');
       for (let i = 0; i < 10; i++) {
@@ -454,7 +481,7 @@ describe('bober-header', () => {
     expect(form.computeHelper!({ name: 'prompt' })).toMatch(/YAML/);
     expect(form.computeHelper!({ name: 'command' })).toBeUndefined();
     expect(BoberHeaderCard.getStubConfig(h({ 'binary_sensor.ok': 'on' }))).toEqual({
-      type: 'custom:bober-header',
+      type: 'custom:bober-terminal-header',
       health_entity: 'binary_sensor.ok',
     });
   });

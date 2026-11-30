@@ -170,7 +170,7 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const health = firstEntityOf(hass, ['binary_sensor']);
     return {
-      type: 'custom:bober-header',
+      type: 'custom:bober-terminal-header',
       health_entity: health ?? 'binary_sensor.healthy',
     };
   }
@@ -354,7 +354,7 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
 
 registerCard(
   {
-    type: 'bober-header',
+    type: 'bober-terminal-header',
     name: 'Bober Header',
     description: 'Shell-prompt banner with a global verdict and the view sweep',
   },

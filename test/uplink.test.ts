@@ -38,7 +38,7 @@ describe('nodeText / nodeSub', () => {
   });
 });
 
-describe('bober-uplink', () => {
+describe('bober-terminal-uplink', () => {
   const route = (extra: Record<string, unknown> = {}) => ({
     ok_entity: 'binary_sensor.up',
     label: 'CLEARNET',
@@ -50,7 +50,7 @@ describe('bober-uplink', () => {
   });
 
   it('renders an up route with flowing wire, label and header', async () => {
-    const c = await mountCard('bober-uplink', { routes: [route()] }, h);
+    const c = await mountCard('bober-terminal-uplink', { routes: [route()] }, h);
     const r = root(c);
     expect(r.textContent).toContain('> UPLINK.TRACE');
     expect(r.querySelector('.title .g')!.textContent).toBe('all links up');
@@ -67,7 +67,7 @@ describe('bober-uplink', () => {
 
   it('shows a broken route in red with an alarm, and the to node red', async () => {
     const c = await mountCard(
-      'bober-uplink',
+      'bober-terminal-uplink',
       {
         routes: [
           route({ ok_entity: 'binary_sensor.down' }),
@@ -96,7 +96,7 @@ describe('bober-uplink', () => {
 
   it('defaults cls and colour, and shows the note only when set', async () => {
     const c = await mountCard(
-      'bober-uplink',
+      'bober-terminal-uplink',
       { routes: [{ ok_entity: 'binary_sensor.up', from: {}, to: {} }], note: 'a note' },
       h,
     );
@@ -106,13 +106,13 @@ describe('bober-uplink', () => {
     expect(r.querySelector('.note')!.textContent).toBe('a note');
     // One line, clipped with an ellipsis, like the original.
     expect(r.querySelector('.note')!.classList.contains('ell')).toBe(true);
-    const none = await mountCard('bober-uplink', {}, h);
+    const none = await mountCard('bober-terminal-uplink', {}, h);
     expect(root(none).querySelector('.note')).toBeNull();
     expect(root(none).querySelector('.title .g')!.textContent).toBe('all links up');
   });
 
   it('never throws on missing hass or entities and has no inner actions', async () => {
-    const c = await mountCard('bober-uplink', { routes: [route(), null] });
+    const c = await mountCard('bober-terminal-uplink', { routes: [route(), null] });
     expect(root(c).querySelector('.title .r')!.textContent).toBe('1 link down');
     expect(root(c).querySelectorAll('.nx')[1].textContent).toBe('--');
     expect(collectActions(c)).toEqual([]);
@@ -120,7 +120,7 @@ describe('bober-uplink', () => {
 
   it('watches route and node entities, and re-renders only for them', async () => {
     const c = await mountCard(
-      'bober-uplink',
+      'bober-terminal-uplink',
       {
         routes: [
           route({
@@ -158,7 +158,7 @@ describe('bober-uplink', () => {
       }),
     );
     expect(stub).toMatchObject({
-      type: 'custom:bober-uplink',
+      type: 'custom:bober-terminal-uplink',
       routes: [{ ok_entity: 'binary_sensor.b' }],
     });
     expect(BoberUplinkCard.getStubConfig(hass({}))).toMatchObject({
@@ -168,7 +168,11 @@ describe('bober-uplink', () => {
 
   it('rejects a non-list routes option', () => {
     const card = new BoberUplinkCard();
-    expect(() => card.setConfig({ type: 'bober-uplink', routes: 'x' } as never)).toThrow(/routes/);
-    expect(() => card.setConfig({ type: 'bober-uplink', routes: null } as never)).not.toThrow();
+    expect(() => card.setConfig({ type: 'bober-terminal-uplink', routes: 'x' } as never)).toThrow(
+      /routes/,
+    );
+    expect(() =>
+      card.setConfig({ type: 'bober-terminal-uplink', routes: null } as never),
+    ).not.toThrow();
   });
 });

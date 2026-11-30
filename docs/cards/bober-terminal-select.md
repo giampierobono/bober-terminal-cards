@@ -1,8 +1,8 @@
-# bober-select
+# bober-terminal-select
 
 Segmented selector for `select` and `input_select` entities: one button per option, the current one lit.
 
-![bober-select](../images/select.png)
+![bober-terminal-select](../images/select.png)
 
 ## Options
 
@@ -20,12 +20,12 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-select
+type: custom:bober-terminal-select
 entity: input_select.example_mode
 ```
 
 ```yaml
-type: custom:bober-select
+type: custom:bober-terminal-select
 entity: select.example_scene
 name: Scene
 options: [day, evening, night]

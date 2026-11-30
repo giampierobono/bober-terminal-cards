@@ -138,7 +138,7 @@ export class BoberRestartButtonCard extends BoberBaseCard<BoberRestartButtonConf
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     return {
-      type: 'custom:bober-restart-button',
+      type: 'custom:bober-terminal-restart-button',
       name: 'Restart',
       container_name: 'my-container',
       containers_entity:
@@ -247,7 +247,7 @@ export class BoberRestartButtonCard extends BoberBaseCard<BoberRestartButtonConf
 
 registerCard(
   {
-    type: 'bober-restart-button',
+    type: 'bober-terminal-restart-button',
     name: 'Bober Restart Button',
     description: 'Container restart button with live state, cpu, memory and uptime',
   },

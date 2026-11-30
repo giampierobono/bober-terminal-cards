@@ -130,7 +130,7 @@ export class BoberClockCard extends BoberBaseCard<BoberClockConfig> {
   }
 
   static getStubConfig(): Record<string, unknown> {
-    return { type: 'custom:bober-clock' };
+    return { type: 'custom:bober-terminal-clock' };
   }
 
   static styles = [
@@ -218,7 +218,8 @@ export class BoberClockCard extends BoberBaseCard<BoberClockConfig> {
   protected validateConfig(config: Partial<BoberClockConfig>): void {
     for (const key of ['time_format', 'date_format'] as const) {
       const v: unknown = config[key];
-      if (v != null && typeof v !== 'string') throw new Error(`bober-clock: ${key} must be text`);
+      if (v != null && typeof v !== 'string')
+        throw new Error(`bober-terminal-clock: ${key} must be text`);
     }
   }
 
@@ -330,7 +331,7 @@ export class BoberClockCard extends BoberBaseCard<BoberClockConfig> {
 
 registerCard(
   {
-    type: 'bober-clock',
+    type: 'bober-terminal-clock',
     name: 'Bober Clock',
     description: 'Wall clock with date, a templated body and a full-screen night overlay',
   },

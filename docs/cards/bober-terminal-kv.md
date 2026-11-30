@@ -1,8 +1,8 @@
-# bober-kv
+# bober-terminal-kv
 
 Key/value list: one row per entity, with a coloured value; tap a row to open the entity.
 
-![bober-kv](../images/kv.png)
+![bober-terminal-kv](../images/kv.png)
 
 ## Options
 
@@ -33,7 +33,7 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-kv
+type: custom:bober-terminal-kv
 title: SERVER
 rows:
   - entity: sensor.example_uptime
@@ -45,7 +45,7 @@ rows:
 ```
 
 ```yaml
-type: custom:bober-kv
+type: custom:bober-terminal-kv
 rows:
   - entity: sensor.example_backup
     label: LAST BACKUP

@@ -8,7 +8,7 @@ const st = (state: string, attrs: Record<string, unknown> = {}, id = ID) => ({
   [id]: ent(state, { friendly_name: 'Target', min: 16, max: 30, step: 0.5, ...attrs }, id),
 });
 const mount = (cfg: Record<string, unknown> = {}, h = hass(st('20.5'))) =>
-  mountCard<BoberNumberCard>('bober-number', { entity: ID, ...cfg }, h);
+  mountCard<BoberNumberCard>('bober-terminal-number', { entity: ID, ...cfg }, h);
 const btns = (c: HTMLElement) => [...c.shadowRoot!.querySelectorAll<HTMLButtonElement>('.btn')];
 const val = (c: HTMLElement) => c.shadowRoot!.querySelector<HTMLElement>('.step-val')!;
 
@@ -24,9 +24,9 @@ describe('nextValue', () => {
   });
 });
 
-describe('bober-number', () => {
+describe('bober-terminal-number', () => {
   it('shows NO ENTITY without an entity or state', async () => {
-    const a = await mountCard<BoberNumberCard>('bober-number', {}, hass({}));
+    const a = await mountCard<BoberNumberCard>('bober-terminal-number', {}, hass({}));
     expect(a.shadowRoot!.querySelector('.r')!.textContent).toBe('NO ENTITY');
     const b = await mount({}, hass({}));
     expect(b.shadowRoot!.querySelector('.r')!.textContent).toBe('NO ENTITY');
@@ -60,7 +60,11 @@ describe('bober-number', () => {
   it('minus steps down; the domain follows the entity', async () => {
     const h = hass(st('20.5', {}, 'input_number.t'));
     const spy = vi.spyOn(h, 'callService');
-    const c = await mountCard<BoberNumberCard>('bober-number', { entity: 'input_number.t' }, h);
+    const c = await mountCard<BoberNumberCard>(
+      'bober-terminal-number',
+      { entity: 'input_number.t' },
+      h,
+    );
     const events = collectActions(c);
     tap(btns(c)[0]);
     expect(spy).toHaveBeenCalledExactlyOnceWith('input_number', 'set_value', {

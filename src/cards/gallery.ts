@@ -52,7 +52,7 @@ export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['image']) ?? 'image.example';
     return {
-      type: 'custom:bober-gallery',
+      type: 'custom:bober-terminal-gallery',
       title: 'SNAPSHOTS',
       images: [{ entity, label: 'last' }],
     };
@@ -173,7 +173,7 @@ export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
 
 registerCard(
   {
-    type: 'bober-gallery',
+    type: 'bober-terminal-gallery',
     name: 'Bober Gallery',
     description: 'Grid of snapshot images with age; tap to open',
   },

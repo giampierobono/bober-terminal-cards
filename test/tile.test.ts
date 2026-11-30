@@ -5,7 +5,7 @@ import type { HassConnection, HomeAssistant } from '../src/shared/types';
 import { ent, flush, hass, mountCard } from './helpers';
 
 async function mount(config: Partial<BoberTileConfig>, h: HomeAssistant): Promise<BoberTileCard> {
-  return mountCard<BoberTileCard>('bober-tile', config, h);
+  return mountCard<BoberTileCard>('bober-terminal-tile', config, h);
 }
 
 afterEach(() => {
@@ -29,7 +29,7 @@ function mockConnection() {
 
 describe('before setConfig', () => {
   it('connects without throwing', () => {
-    const card = document.createElement('bober-tile');
+    const card = document.createElement('bober-terminal-tile');
     expect(() => document.body.appendChild(card)).not.toThrow();
   });
 });
@@ -46,13 +46,13 @@ describe('resolveLevel', () => {
     [{}, 'unavailable', 'off'],
     [{ level: 'warn' }, '1', 'warn'],
   ])('resolveLevel %o %s -> %s', (cfg, state, level) => {
-    const c = { type: 'bober-tile', entity: 'sensor.x', ...cfg } as BoberTileConfig;
+    const c = { type: 'bober-terminal-tile', entity: 'sensor.x', ...cfg } as BoberTileConfig;
     expect(resolveLevel(c, ent(state))).toBe(level);
   });
 
   it('ignores a threshold set to null (an empty YAML value)', () => {
     const c = {
-      type: 'bober-tile',
+      type: 'bober-terminal-tile',
       entity: 'sensor.x',
       warn: null,
       bad: 90,
@@ -66,7 +66,7 @@ describe('resolveLevel', () => {
 
   it('matches YAML 1.1 booleans and numbers in state lists', () => {
     const c = {
-      type: 'bober-tile',
+      type: 'bober-terminal-tile',
       entity: 'sensor.x',
       bad_states: [true, 3],
       good_states: [false],
@@ -77,12 +77,14 @@ describe('resolveLevel', () => {
   });
 
   it('is ok without entity and off when entity is missing', () => {
-    expect(resolveLevel({ type: 'bober-tile' })).toBe('ok');
-    expect(resolveLevel({ type: 'bober-tile', entity: 'sensor.x' }, undefined)).toBe('off');
+    expect(resolveLevel({ type: 'bober-terminal-tile' })).toBe('ok');
+    expect(resolveLevel({ type: 'bober-terminal-tile', entity: 'sensor.x' }, undefined)).toBe(
+      'off',
+    );
   });
 });
 
-describe('bober-tile', () => {
+describe('bober-terminal-tile', () => {
   it('shows N/A and a dim value when the entity is missing', async () => {
     const card = await mount({ entity: 'sensor.x' }, hass({}));
     const root = card.shadowRoot!;
@@ -110,7 +112,7 @@ describe('bober-tile', () => {
     );
     expect(card.shadowRoot!.querySelector('.value')!.textContent).toBe('67°C');
     card.hass = hass({ 'sensor.x': ent('3.25', { unit_of_measurement: 'kW' }) });
-    card.setConfig({ type: 'custom:bober-tile', entity: 'sensor.x', decimals: 1 });
+    card.setConfig({ type: 'custom:bober-terminal-tile', entity: 'sensor.x', decimals: 1 });
     await card.updateComplete;
     expect(card.shadowRoot!.querySelector('.value')!.textContent).toBe('3.3 kW');
     card.hass = hass({ 'sensor.x': ent('heating') });
@@ -149,10 +151,10 @@ describe('bober-tile', () => {
 
   it('rejects an invalid level with a readable error', () => {
     const el = new BoberTileCard();
-    expect(() => el.setConfig({ type: 'custom:bober-tile', level: 'red' } as never)).toThrow(
-      'level must be one of ok, warn, bad, off (got "red")',
-    );
-    expect(() => el.setConfig({ type: 'custom:bober-tile', level: 'bad' })).not.toThrow();
+    expect(() =>
+      el.setConfig({ type: 'custom:bober-terminal-tile', level: 'red' } as never),
+    ).toThrow('level must be one of ok, warn, bad, off (got "red")');
+    expect(() => el.setConfig({ type: 'custom:bober-terminal-tile', level: 'bad' })).not.toThrow();
   });
 
   it('edits icon_color as text right after the icon', () => {
@@ -245,7 +247,7 @@ describe('bober-tile', () => {
       );
       await flush();
       expect(subscribe).toHaveBeenCalledTimes(1);
-      card.setConfig({ type: 'custom:bober-tile', entity: 'sensor.x', value: 'PLAIN' });
+      card.setConfig({ type: 'custom:bober-terminal-tile', entity: 'sensor.x', value: 'PLAIN' });
       await card.updateComplete;
       await flush();
       expect(unsub).toHaveBeenCalledTimes(1);
@@ -257,7 +259,7 @@ describe('bober-tile', () => {
       const { connection, subs } = mockConnection();
       const el = new BoberTileCard();
       expect(() => {
-        el.setConfig({ type: 'custom:bober-tile', level: T.level as never });
+        el.setConfig({ type: 'custom:bober-terminal-tile', level: T.level as never });
       }).not.toThrow();
       const card = await mount(
         { entity: 'sensor.x', level: T.level as never },

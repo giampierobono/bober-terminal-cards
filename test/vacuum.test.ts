@@ -11,7 +11,7 @@ const vac = (state: string, attrs: Record<string, unknown> = {}) => ({
   [ID]: ent(state, { battery_level: 80, ...attrs }, ID),
 });
 const mount = (cfg: Record<string, unknown> = {}, h = hass(vac('cleaning'))) =>
-  mountCard<BoberVacuumCard>('bober-vacuum', { entity: ID, ...cfg }, h);
+  mountCard<BoberVacuumCard>('bober-terminal-vacuum', { entity: ID, ...cfg }, h);
 const btns = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLButtonElement>('.btn')];
 const label = (b: HTMLElement) => b.textContent.trim();
 
@@ -68,9 +68,9 @@ describe('vacuumModel', () => {
   });
 });
 
-describe('bober-vacuum', () => {
+describe('bober-terminal-vacuum', () => {
   it('missing entity: NO ENTITY and no buttons', async () => {
-    const a = await mountCard<BoberVacuumCard>('bober-vacuum', {}, hass({}));
+    const a = await mountCard<BoberVacuumCard>('bober-terminal-vacuum', {}, hass({}));
     expect(root(a).querySelector('.r')!.textContent).toBe('NO ENTITY');
     const b = await mount({}, hass({}));
     expect(root(b).querySelector('.r')!.textContent).toBe('NO ENTITY');

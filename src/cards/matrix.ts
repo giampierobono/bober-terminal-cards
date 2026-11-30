@@ -69,7 +69,7 @@ export class BoberMatrixCard extends BoberBaseCard<BoberMatrixConfig> {
 
   static getStubConfig(): Record<string, unknown> {
     return {
-      type: 'custom:bober-matrix',
+      type: 'custom:bober-terminal-matrix',
       title: 'STATS',
       columns: ['TODAY', 'WEEK'],
       rows: [],
@@ -155,7 +155,7 @@ export class BoberMatrixCard extends BoberBaseCard<BoberMatrixConfig> {
 
 registerCard(
   {
-    type: 'bober-matrix',
+    type: 'bober-terminal-matrix',
     name: 'Bober Matrix',
     description: 'Number table: one row per metric, one column per period',
   },

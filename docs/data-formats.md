@@ -10,7 +10,7 @@ WireGuard sensors.
 Advanced cards have no default entity. A missing required option makes the
 card show a readable error that names it.
 
-## bober-docker-table
+## bober-terminal-docker-table
 
 | Option              | Type   | Notes                                           |
 | ------------------- | ------ | ----------------------------------------------- |
@@ -59,7 +59,7 @@ card show a readable error that names it.
 ```
 
 ```yaml
-type: custom:bober-docker-table
+type: custom:bober-terminal-docker-table
 title: PROC.TABLE
 containers_entity: sensor.docker_containers
 stats_entity: sensor.docker_container_stats
@@ -68,7 +68,7 @@ stats_entity: sensor.docker_container_stats
 Faults (restarting or unhealthy) sort first, then running, then by CPU.
 Empty state: `no container data`.
 
-## bober-wg-peers
+## bober-terminal-wg-peers
 
 | Option   | Type   | Notes                                            |
 | -------- | ------ | ------------------------------------------------ |
@@ -108,13 +108,13 @@ Empty state: `no container data`.
 ```
 
 ```yaml
-type: custom:bober-wg-peers
+type: custom:bober-terminal-wg-peers
 entity: sensor.wireguard_peers
 ```
 
 Empty state: `wireguard peers unavailable`.
 
-## bober-event-log
+## bober-terminal-event-log
 
 | Option   | Type     | Notes                                                               |
 | -------- | -------- | ------------------------------------------------------------------- |
@@ -155,7 +155,7 @@ Empty state: `wireguard peers unavailable`.
 ```
 
 ```yaml
-type: custom:bober-event-log
+type: custom:bober-terminal-event-log
 entity: sensor.event_log
 rows: 25
 quiet:
@@ -166,7 +166,7 @@ Empty state: `waiting for the first state change`. A ready-made trigger-based
 template sensor that produces this attribute is in
 [`examples/event-log-package.yaml`](../examples/event-log-package.yaml).
 
-## bober-restart-button
+## bober-terminal-restart-button
 
 | Option                       | Type   | Notes                                               |
 | ---------------------------- | ------ | --------------------------------------------------- |
@@ -190,7 +190,7 @@ The card has no built-in service. The `tap_action` is fired as a standard
 action, so Home Assistant itself asks for the `confirmation` and runs it:
 
 ```yaml
-type: custom:bober-restart-button
+type: custom:bober-terminal-restart-button
 name: Web
 icon: mdi:restart
 container_name: web
@@ -208,7 +208,7 @@ tap_action:
 `rest_command.docker_restart` is whatever service restarts a container in your
 setup; the card does not provide it.
 
-## bober-panel
+## bober-terminal-panel
 
 Free-form panel. `title` accepts a template and is rendered as plain text
 (no markup). `source` (top right) and `body` accept plain
@@ -236,7 +236,7 @@ goes through a whitelist renderer:
 At least one of `title`, `source`, `body` is required.
 
 ```yaml
-type: custom:bober-panel
+type: custom:bober-terminal-panel
 title: STATUS
 size: l
 source: "{{ states('sensor.example_dock_status') }}"
@@ -248,7 +248,7 @@ tap_action:
   navigation_path: /lovelace/home
 ```
 
-## bober-clock
+## bober-terminal-clock
 
 | Option                      | Type   | Notes                                                                                                                       |
 | --------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
@@ -265,7 +265,7 @@ are tokens (`D`, `M`, `H`, `A`, `h`, ...), so `Day D` renders `14ay 14`: wrap
 other letters in `[...]`, as in `[Day] D`.
 
 ```yaml
-type: custom:bober-clock
+type: custom:bober-terminal-clock
 time_format: HH:mm
 date_format: ddd D MMMM
 night_entity: input_boolean.example_night

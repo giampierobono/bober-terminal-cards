@@ -7,7 +7,7 @@ import { collectActions, ent, haCard, hass, mountCard, root } from './helpers';
 const NIGHT = 'input_boolean.night';
 
 const mount = (config: Partial<BoberClockConfig>, h: HomeAssistant = hass({})) =>
-  mountCard<BoberClockCard>('bober-clock', config, h);
+  mountCard<BoberClockCard>('bober-terminal-clock', config, h);
 
 const night = (state: string) => hass({ [NIGHT]: ent(state, {}, NIGHT) });
 
@@ -43,7 +43,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('bober-clock', () => {
+describe('bober-terminal-clock', () => {
   it('shows the time as HH:mm and the date as weekday, day, month (en-GB)', async () => {
     const card = await mount({});
     expect(text(card, '.time')).toBe('07:05');
@@ -104,9 +104,9 @@ describe('bober-clock', () => {
 
   it('rejects non-string formats and accepts null', () => {
     const set = (c: Record<string, unknown>) => () =>
-      new BoberClockCard().setConfig({ type: 'bober-clock', ...c });
-    expect(set({ time_format: 5 })).toThrow('bober-clock: time_format must be text');
-    expect(set({ date_format: ['x'] })).toThrow('bober-clock: date_format must be text');
+      new BoberClockCard().setConfig({ type: 'bober-terminal-clock', ...c });
+    expect(set({ time_format: 5 })).toThrow('bober-terminal-clock: time_format must be text');
+    expect(set({ date_format: ['x'] })).toThrow('bober-terminal-clock: date_format must be text');
     expect(set({ time_format: null, date_format: null })).not.toThrow();
   });
 
@@ -270,7 +270,7 @@ describe('editor', () => {
   });
 
   it('stub needs no entity', () => {
-    expect(BoberClockCard.getStubConfig()).toEqual({ type: 'custom:bober-clock' });
+    expect(BoberClockCard.getStubConfig()).toEqual({ type: 'custom:bober-terminal-clock' });
   });
 
   it('exposes sizes', async () => {
@@ -309,7 +309,7 @@ describe('clock lifecycle', () => {
   });
 
   it('connects before setConfig without throwing', () => {
-    const card = document.createElement('bober-clock');
+    const card = document.createElement('bober-terminal-clock');
     expect(() => document.body.appendChild(card)).not.toThrow();
   });
 

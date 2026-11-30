@@ -29,7 +29,7 @@ const rows = [
   { label: 'BARE', buttons: [{ label: 'X', entity: 'cover.x' }] },
 ];
 const mount = (cfg: Record<string, unknown> = {}, h = states()) =>
-  mountCard<BoberSwitchboardCard>('bober-switchboard', { rows, ...cfg }, h);
+  mountCard<BoberSwitchboardCard>('bober-terminal-switchboard', { rows, ...cfg }, h);
 const btns = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLButtonElement>('.btn')];
 
 afterEach(() => {
@@ -61,9 +61,9 @@ describe('lightExtra', () => {
   });
 });
 
-describe('bober-switchboard', () => {
+describe('bober-terminal-switchboard', () => {
   it('validates rows and buttons', () => {
-    const c = document.createElement('bober-switchboard') as unknown as {
+    const c = document.createElement('bober-terminal-switchboard') as unknown as {
       setConfig(cfg: unknown): void;
     };
     expect(() => c.setConfig({ type: 'x' })).toThrow(/rows/);

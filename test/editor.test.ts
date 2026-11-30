@@ -38,7 +38,7 @@ interface Cls {
 const cases: [string, string, Cls, string[]][] = [
   [
     'tile',
-    'bober-tile',
+    'bober-terminal-tile',
     BoberTileCard,
     [
       'entity',
@@ -57,33 +57,33 @@ const cases: [string, string, Cls, string[]][] = [
   ],
   [
     'action',
-    'bober-action',
+    'bober-terminal-action',
     BoberActionCard,
     ['name', 'icon', 'icon_color', 'entity', 'tap_action', 'hold_action'],
   ],
   [
     'button',
-    'bober-button',
+    'bober-terminal-button',
     BoberButtonCard,
     ['name', 'icon', 'icon_color', 'entity', 'size', 'tap_action'],
   ],
   [
     'control',
-    'bober-control',
+    'bober-terminal-control',
     BoberControlCard,
     ['entity', 'name', 'icon', 'tap_action', 'hold_action'],
   ],
   [
     'docker-table',
-    'bober-docker-table',
+    'bober-terminal-docker-table',
     BoberDockerTableCard,
     ['title', 'containers_entity', 'stats_entity'],
   ],
-  ['fan', 'bober-fan', BoberFanCard, ['entity', 'title', 'source', 'speeds']],
-  ['kv', 'bober-kv', BoberKvCard, ['title', 'source']],
-  ['select', 'bober-select', BoberSelectCard, ['entity', 'name', 'min']],
-  ['switchboard', 'bober-switchboard', BoberSwitchboardCard, ['title', 'source', 'min']],
-  ['wg-peers', 'bober-wg-peers', BoberWgPeersCard, ['title', 'entity']],
+  ['fan', 'bober-terminal-fan', BoberFanCard, ['entity', 'title', 'source', 'speeds']],
+  ['kv', 'bober-terminal-kv', BoberKvCard, ['title', 'source']],
+  ['select', 'bober-terminal-select', BoberSelectCard, ['entity', 'name', 'min']],
+  ['switchboard', 'bober-terminal-switchboard', BoberSwitchboardCard, ['title', 'source', 'min']],
+  ['wg-peers', 'bober-terminal-wg-peers', BoberWgPeersCard, ['title', 'entity']],
 ];
 
 const full = hass({

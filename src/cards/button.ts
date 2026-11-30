@@ -65,7 +65,7 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['light', 'switch', 'input_boolean']);
-    return { type: 'custom:bober-button', name: 'Button', ...(entity ? { entity } : {}) };
+    return { type: 'custom:bober-terminal-button', name: 'Button', ...(entity ? { entity } : {}) };
   }
 
   static styles = [
@@ -159,7 +159,7 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
 
 registerCard(
   {
-    type: 'bober-button',
+    type: 'bober-terminal-button',
     name: 'Bober Button',
     description: 'Large or small touch button that lights up while on',
   },

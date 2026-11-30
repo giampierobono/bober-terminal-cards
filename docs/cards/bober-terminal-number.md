@@ -1,8 +1,8 @@
-# bober-number
+# bober-terminal-number
 
 Stepper for `number` and `input_number` entities: minus, value and plus.
 
-![bober-number](../images/number.png)
+![bober-terminal-number](../images/number.png)
 
 ## Options
 
@@ -19,12 +19,12 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-number
+type: custom:bober-terminal-number
 entity: input_number.example_target
 ```
 
 ```yaml
-type: custom:bober-number
+type: custom:bober-terminal-number
 entity: number.example_brightness
 name: Brightness
 step: 5

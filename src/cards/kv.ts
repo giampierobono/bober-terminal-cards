@@ -97,7 +97,7 @@ export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntity(hass, ['sensor']);
     return {
-      type: 'custom:bober-kv',
+      type: 'custom:bober-terminal-kv',
       title: 'STATUS',
       rows: entity ? [{ entity, label: 'Value' }] : [],
     };
@@ -192,7 +192,7 @@ export class BoberKvCard extends BoberBaseCard<BoberKvConfig> {
 
 registerCard(
   {
-    type: 'bober-kv',
+    type: 'bober-terminal-kv',
     name: 'Bober Key/Value',
     description: 'Key/value list; tap a row to open its entity',
   },

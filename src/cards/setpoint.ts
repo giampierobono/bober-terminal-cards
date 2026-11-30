@@ -133,7 +133,7 @@ export class BoberSetpointCard extends BoberBaseCard<BoberSetpointConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     return {
-      type: 'custom:bober-setpoint',
+      type: 'custom:bober-terminal-setpoint',
       entity: firstEntityOf(hass, ['sensor']) ?? 'sensor.example',
       target: 50,
     };
@@ -277,7 +277,7 @@ export class BoberSetpointCard extends BoberBaseCard<BoberSetpointConfig> {
 
 registerCard(
   {
-    type: 'bober-setpoint',
+    type: 'bober-terminal-setpoint',
     name: 'Bober Setpoint',
     description: 'A value against its target on a scale with a tolerance band',
   },

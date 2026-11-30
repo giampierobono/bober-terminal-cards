@@ -62,7 +62,7 @@ template:
       - name: Demo healthy
         unique_id: demo_healthy
         state: 'on'
-  # Pictures for bober-gallery: the demo integration has no image entities.
+  # Pictures for bober-terminal-gallery: the demo integration has no image entities.
   - image:
       - name: Demo shot 1
         unique_id: demo_shot_1

@@ -133,7 +133,7 @@ export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['vacuum']);
-    return { type: 'custom:bober-vacuum', entity: entity ?? 'vacuum.example' };
+    return { type: 'custom:bober-terminal-vacuum', entity: entity ?? 'vacuum.example' };
   }
 
   static styles = [
@@ -345,7 +345,7 @@ export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
 
 registerCard(
   {
-    type: 'bober-vacuum',
+    type: 'bober-terminal-vacuum',
     name: 'Bober Vacuum',
     description: 'Robot vacuum panel with a radar, battery bars and control buttons',
   },

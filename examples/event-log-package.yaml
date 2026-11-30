@@ -1,4 +1,4 @@
-# Rolling event log for bober-event-log.
+# Rolling event log for bober-terminal-event-log.
 # Keeps the last 40 state changes of the watched entities in the `events`
 # attribute of sensor.event_log; a trigger-based template sensor restores it
 # after a restart. Add or remove entities in `entity_id` below.

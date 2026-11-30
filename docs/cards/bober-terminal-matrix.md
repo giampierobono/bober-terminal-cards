@@ -1,8 +1,8 @@
-# bober-matrix
+# bober-terminal-matrix
 
 Number table: one row per metric, one column per period.
 
-![bober-matrix](../images/matrix.png)
+![bober-terminal-matrix](../images/matrix.png)
 
 ## Options
 
@@ -31,7 +31,7 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-matrix
+type: custom:bober-terminal-matrix
 title: ENERGY
 columns: [TODAY, WEEK]
 rows:
@@ -42,7 +42,7 @@ rows:
 ```
 
 ```yaml
-type: custom:bober-matrix
+type: custom:bober-terminal-matrix
 columns: [DOWN, UP]
 rows:
   - label: WAN

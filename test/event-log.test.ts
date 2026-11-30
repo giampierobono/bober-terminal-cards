@@ -11,7 +11,7 @@ afterEach(() => {
 const E = 'sensor.event_log';
 const states = (events: unknown) => hass({ [E]: ent('ok', { events }, E) });
 const mount = (cfg: Record<string, unknown> = {}, h = states([])) =>
-  mountCard<BoberEventLogCard>('bober-event-log', { entity: E, ...cfg }, h);
+  mountCard<BoberEventLogCard>('bober-terminal-event-log', { entity: E, ...cfg }, h);
 const q = (el: HTMLElement, sel: string) => [...el.shadowRoot!.querySelectorAll(sel)];
 const flat = (el: Element | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
@@ -252,10 +252,12 @@ describe('css', () => {
 
 describe('config and watching', () => {
   const make = () =>
-    document.createElement('bober-event-log') as unknown as { setConfig(c: unknown): void };
+    document.createElement('bober-terminal-event-log') as unknown as {
+      setConfig(c: unknown): void;
+    };
   it('requires entity with a readable error', () => {
     expect(() => {
-      make().setConfig({ type: 'bober-event-log' });
+      make().setConfig({ type: 'bober-terminal-event-log' });
     }).toThrow('entity');
   });
   it.each([
@@ -265,12 +267,12 @@ describe('config and watching', () => {
     ['a number', 3],
   ])('rejects quiet as %s', (_n, v) => {
     expect(() => {
-      make().setConfig({ type: 'bober-event-log', entity: E, quiet: v });
+      make().setConfig({ type: 'bober-terminal-event-log', entity: E, quiet: v });
     }).toThrow('quiet');
   });
   it('accepts quiet null or unset', () => {
     expect(() => {
-      make().setConfig({ type: 'bober-event-log', entity: E, quiet: null });
+      make().setConfig({ type: 'bober-terminal-event-log', entity: E, quiet: null });
     }).not.toThrow();
   });
 
@@ -302,7 +304,7 @@ describe('editor', () => {
     expect(f.schema[2].selector).toHaveProperty('number');
     expect(f.computeHelper?.({ name: 'entity' })).toMatch(/events.*quiet.*YAML/s);
     expect(BoberEventLogCard.getStubConfig(hass({}))).toEqual({
-      type: 'custom:bober-event-log',
+      type: 'custom:bober-terminal-event-log',
       entity: 'sensor.event_log',
     });
     const plain = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });

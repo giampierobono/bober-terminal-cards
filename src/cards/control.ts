@@ -60,7 +60,7 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['light', 'switch', 'input_boolean', 'fan']);
-    return { type: 'custom:bober-control', entity: entity ?? 'light.example' };
+    return { type: 'custom:bober-terminal-control', entity: entity ?? 'light.example' };
   }
 
   static styles = [
@@ -126,7 +126,7 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
 
 registerCard(
   {
-    type: 'bober-control',
+    type: 'bober-terminal-control',
     name: 'Bober Control',
     description: 'Compact control with name and bracketed state',
   },

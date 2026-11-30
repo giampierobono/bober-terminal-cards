@@ -1,10 +1,10 @@
-# bober-clock
+# bober-terminal-clock
 
 Wall-tablet clock: the time, the date, a free-form templated body and an optional full-screen night overlay.
 
-![bober-clock](../images/clock.png)
+![bober-terminal-clock](../images/clock.png)
 
-Advanced card: see [data formats](../data-formats.md#bober-clock).
+Advanced card: see [data formats](../data-formats.md#bober-terminal-clock).
 
 ## Options
 
@@ -27,14 +27,14 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-clock
+type: custom:bober-terminal-clock
 time_format: HH:mm
 date_format: ddd D MMMM
 body: "{{ states('sensor.example_outdoor_temp') }} °C outside"
 ```
 
 ```yaml
-type: custom:bober-clock
+type: custom:bober-terminal-clock
 night_entity: input_boolean.example_night
 tap_action:
   action: navigate

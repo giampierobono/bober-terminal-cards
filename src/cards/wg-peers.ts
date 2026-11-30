@@ -88,7 +88,7 @@ export class BoberWgPeersCard extends BoberBaseCard<BoberWgPeersConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     return {
-      type: 'custom:bober-wg-peers',
+      type: 'custom:bober-terminal-wg-peers',
       entity: firstEntityWithAttribute(hass, 'sensor', 'interfaces') ?? 'sensor.wireguard_peers',
     };
   }
@@ -173,7 +173,7 @@ export class BoberWgPeersCard extends BoberBaseCard<BoberWgPeersConfig> {
 
 registerCard(
   {
-    type: 'bober-wg-peers',
+    type: 'bober-terminal-wg-peers',
     name: 'Bober WireGuard Peers',
     description: 'WireGuard peer table: link, endpoint, handshake and traffic',
   },

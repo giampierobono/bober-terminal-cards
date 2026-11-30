@@ -15,7 +15,7 @@ const states = (containers: unknown, stats?: unknown) =>
     [S]: ent('ok', stats === undefined ? {} : { containers: stats }, S),
   });
 const mount = (cfg: Record<string, unknown>, h = states([])) =>
-  mountCard<BoberDockerTableCard>('bober-docker-table', cfg, h);
+  mountCard<BoberDockerTableCard>('bober-terminal-docker-table', cfg, h);
 const q = (el: HTMLElement, sel: string) => [...el.shadowRoot!.querySelectorAll(sel)];
 
 describe('dockerRows', () => {
@@ -261,11 +261,11 @@ describe('responsive css', () => {
 
 describe('config and watching', () => {
   it('requires containers_entity with a readable error', () => {
-    const card = document.createElement('bober-docker-table') as unknown as {
+    const card = document.createElement('bober-terminal-docker-table') as unknown as {
       setConfig(c: unknown): void;
     };
     expect(() => {
-      card.setConfig({ type: 'bober-docker-table' });
+      card.setConfig({ type: 'bober-terminal-docker-table' });
     }).toThrow('containers_entity');
   });
 
@@ -304,7 +304,7 @@ describe('editor', () => {
     expect(f.schema[1].selector).toEqual({ entity: {} });
     expect(f.computeHelper?.({ name: 'containers_entity' })).toMatch(/containers/);
     expect(BoberDockerTableCard.getStubConfig(hass({}))).toEqual({
-      type: 'custom:bober-docker-table',
+      type: 'custom:bober-terminal-docker-table',
       containers_entity: 'sensor.docker_containers',
       stats_entity: 'sensor.docker_container_stats',
     });

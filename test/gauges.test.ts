@@ -42,11 +42,11 @@ describe('gaugeLevel / gaugePct', () => {
   });
 });
 
-describe('bober-gauges', () => {
+describe('bober-terminal-gauges', () => {
   it('renders rings with rounded value and default unit', async () => {
     const h = hass({ 'sensor.a': ent('41.6', {}, 'sensor.a') });
     const c = await mountCard(
-      'bober-gauges',
+      'bober-terminal-gauges',
       { items: [item(), item({ entity: 'sensor.b', unit: '°C' })] },
       h,
     );
@@ -58,7 +58,7 @@ describe('bober-gauges', () => {
   it('shows -- for missing and unavailable entities without throwing', async () => {
     const h = hass({ 'sensor.a': ent('unavailable', {}, 'sensor.a') });
     const c = await mountCard(
-      'bober-gauges',
+      'bober-terminal-gauges',
       { items: [item(), item({ entity: 'sensor.zz' })] },
       h,
     );
@@ -69,11 +69,11 @@ describe('bober-gauges', () => {
 
   it('sets --bober-n to min(items, 4), at least 1', async () => {
     const grid = (c: HTMLElement) => root(c).querySelector<HTMLElement>('.gauges')!;
-    const many = await mountCard('bober-gauges', {
+    const many = await mountCard('bober-terminal-gauges', {
       items: Array.from({ length: 6 }, () => item()),
     });
     expect(grid(many).style.getPropertyValue('--bober-n')).toBe('4');
-    const none = await mountCard('bober-gauges', { items: [] });
+    const none = await mountCard('bober-terminal-gauges', { items: [] });
     expect(grid(none).style.getPropertyValue('--bober-n')).toBe('1');
   });
 
@@ -85,7 +85,7 @@ describe('bober-gauges', () => {
       'sensor.t': ent('hello', {}, 'sensor.t'),
     });
     const c = await mountCard(
-      'bober-gauges',
+      'bober-terminal-gauges',
       {
         items: [item()],
         footer: [
@@ -115,7 +115,7 @@ describe('bober-gauges', () => {
     const o = ent('1', {}, 'sensor.o');
     const h = hass({ 'sensor.a': a, 'sensor.f': f, 'sensor.o': o });
     const c = await mountCard(
-      'bober-gauges',
+      'bober-terminal-gauges',
       {
         items: [item()],
         footer: [
@@ -145,7 +145,7 @@ describe('bober-gauges', () => {
     });
     const t = { warn: 70, bad: 90 };
     const c = await mountCard(
-      'bober-gauges',
+      'bober-terminal-gauges',
       {
         items: [item(t), item({ entity: 'sensor.b', ...t }), item({ entity: 'sensor.c', ...t })],
       },
@@ -167,21 +167,24 @@ describe('bober-gauges', () => {
     const stub = BoberGaugesCard.getStubConfig(
       hass({ 'light.k': ent('on', {}, 'light.k'), 'sensor.t': ent('1', {}, 'sensor.t') }),
     );
-    expect(stub).toMatchObject({ type: 'custom:bober-gauges', items: [{ entity: 'sensor.t' }] });
+    expect(stub).toMatchObject({
+      type: 'custom:bober-terminal-gauges',
+      items: [{ entity: 'sensor.t' }],
+    });
     const empty = BoberGaugesCard.getStubConfig(hass({}));
     expect(empty).toMatchObject({ items: [{ entity: 'sensor.example' }] });
   });
 
   it('rejects a missing items list and tolerates empty items', async () => {
     const card = new BoberGaugesCard();
-    expect(() => card.setConfig({ type: 'bober-gauges' } as never)).toThrow(/items/);
-    expect(() => card.setConfig({ type: 'bober-gauges', items: [null] } as never)).toThrow(
+    expect(() => card.setConfig({ type: 'bober-terminal-gauges' } as never)).toThrow(/items/);
+    expect(() => card.setConfig({ type: 'bober-terminal-gauges', items: [null] } as never)).toThrow(
       /entity/,
     );
     expect(() =>
-      card.setConfig({ type: 'bober-gauges', items: [item()], footer: 'x' } as never),
+      card.setConfig({ type: 'bober-terminal-gauges', items: [item()], footer: 'x' } as never),
     ).toThrow(/footer/);
-    const c = await mountCard('bober-gauges', { items: [item()] });
+    const c = await mountCard('bober-terminal-gauges', { items: [item()] });
     expect(collectActions(c)).toEqual([]);
   });
 });

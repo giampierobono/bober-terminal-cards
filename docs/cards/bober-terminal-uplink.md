@@ -1,8 +1,8 @@
-# bober-uplink
+# bober-terminal-uplink
 
 Route trace between two nodes, with an animated wire that breaks when the route is down.
 
-![bober-uplink](../images/uplink.png)
+![bober-terminal-uplink](../images/uplink.png)
 
 ## Options
 
@@ -42,7 +42,7 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-uplink
+type: custom:bober-terminal-uplink
 routes:
   - ok_entity: binary_sensor.example_internet
     label: CLEARNET
@@ -55,7 +55,7 @@ routes:
 ```
 
 ```yaml
-type: custom:bober-uplink
+type: custom:bober-terminal-uplink
 title: VPN.TRACE
 note: Tunnel through the exit node.
 routes:

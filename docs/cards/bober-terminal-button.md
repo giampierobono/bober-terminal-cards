@@ -1,8 +1,8 @@
-# bober-button
+# bober-terminal-button
 
 Large or small touch button that lights up while its entity is `on`.
 
-![bober-button](../images/button.png)
+![bober-terminal-button](../images/button.png)
 
 ## Options
 
@@ -21,14 +21,14 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-button
+type: custom:bober-terminal-button
 name: Lamp
 icon: mdi:lightbulb
 entity: light.example_lamp
 ```
 
 ```yaml
-type: custom:bober-button
+type: custom:bober-terminal-button
 name: Scene
 size: small
 icon: mdi:movie

@@ -26,13 +26,13 @@ describe('card docs', () => {
 
   it('exports CONFIG_KEYS for every card module', () => {
     const files = Object.keys(modules).map(
-      (p) => `bober-${p.split('/').pop()!.replace('.ts', '')}`,
+      (p) => `bober-terminal-${p.split('/').pop()!.replace('.ts', '')}`,
     );
     expect(files.sort()).toEqual([...types].sort());
   });
 
   for (const [path, mod] of Object.entries(modules)) {
-    const type = `bober-${path.split('/').pop()!.replace('.ts', '')}`;
+    const type = `bober-terminal-${path.split('/').pop()!.replace('.ts', '')}`;
     it(`${type} doc mentions every config key`, () => {
       const text = readFileSync(docPath(type), 'utf8');
       const absent = mod.CONFIG_KEYS.filter(

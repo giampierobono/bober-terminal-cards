@@ -1,8 +1,8 @@
-# bober-restart-button
+# bober-terminal-restart-button
 
 Container restart button with a live line of state, cpu, memory and uptime.
 
-![bober-restart-button](../images/restart-button.png)
+![bober-terminal-restart-button](../images/restart-button.png)
 
 ## Options
 
@@ -18,14 +18,14 @@ Container restart button with a live line of state, cpu, memory and uptime.
 | `tap_action`        | action | none                               | The restart action; see below.                                                             |
 | `hold_action`       | action | more-info of the containers sensor | Optional action on a press held for 500 ms.                                                |
 
-The state line shows `● STATE` (green when running, red and blinking when restarting or unhealthy, dim otherwise), then cpu, memory and uptime. A container that is not found shows `● UNKNOWN` and `--`. The list shapes are in [data-formats.md](../data-formats.md#bober-restart-button).
+The state line shows `● STATE` (green when running, red and blinking when restarting or unhealthy, dim otherwise), then cpu, memory and uptime. A container that is not found shows `● UNKNOWN` and `--`. The list shapes are in [data-formats.md](../data-formats.md#bober-terminal-restart-button).
 
 The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
 
 ## Examples
 
 ```yaml
-type: custom:bober-restart-button
+type: custom:bober-terminal-restart-button
 name: Web
 container_name: web
 containers_entity: sensor.example_docker_containers

@@ -15,7 +15,7 @@ afterEach(() => {
 const E = 'sensor.wireguard_peers';
 const states = (interfaces: unknown) => hass({ [E]: ent('ok', { interfaces }, E) });
 const mount = (cfg: Record<string, unknown> = {}, h = states([])) =>
-  mountCard<BoberWgPeersCard>('bober-wg-peers', { entity: E, ...cfg }, h);
+  mountCard<BoberWgPeersCard>('bober-terminal-wg-peers', { entity: E, ...cfg }, h);
 const q = (el: HTMLElement, sel: string) => [...el.shadowRoot!.querySelectorAll(sel)];
 const flat = (el: Element | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
@@ -237,11 +237,11 @@ describe('responsive css', () => {
 
 describe('config and watching', () => {
   it('requires entity with a readable error', () => {
-    const card = document.createElement('bober-wg-peers') as unknown as {
+    const card = document.createElement('bober-terminal-wg-peers') as unknown as {
       setConfig(c: unknown): void;
     };
     expect(() => {
-      card.setConfig({ type: 'bober-wg-peers' });
+      card.setConfig({ type: 'bober-terminal-wg-peers' });
     }).toThrow('entity');
   });
 
@@ -270,7 +270,7 @@ describe('editor', () => {
     expect(f.schema[1].selector).toEqual({ entity: {} });
     expect(f.computeHelper?.({ name: 'entity' })).toMatch(/interfaces/);
     expect(BoberWgPeersCard.getStubConfig(hass({}))).toEqual({
-      type: 'custom:bober-wg-peers',
+      type: 'custom:bober-terminal-wg-peers',
       entity: 'sensor.wireguard_peers',
     });
     const plain = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });

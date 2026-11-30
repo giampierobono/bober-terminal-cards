@@ -22,7 +22,7 @@ const rows = [
   { label: 'SOUTH', entity: COV2 },
 ];
 const mount = (cfg: Record<string, unknown> = {}, h = states()) =>
-  mountCard<BoberCoversCard>('bober-covers', { rows, ...cfg }, h);
+  mountCard<BoberCoversCard>('bober-terminal-covers', { rows, ...cfg }, h);
 const rowEls = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLElement>('.cv-row')];
 const btns = (r: Element) => [...r.querySelectorAll<HTMLButtonElement>('.btn')];
 
@@ -32,7 +32,7 @@ afterEach(() => {
 
 describe('before setConfig', () => {
   it('connects without throwing', () => {
-    const card = document.createElement('bober-covers');
+    const card = document.createElement('bober-terminal-covers');
     expect(() => document.body.appendChild(card)).not.toThrow();
   });
 });
@@ -92,7 +92,7 @@ describe('coverModel', () => {
   });
 });
 
-describe('bober-covers', () => {
+describe('bober-terminal-covers', () => {
   it('names a row without a label after the friendly name, then the entity id', async () => {
     const h = hass({
       [COV]: ent('open', { friendly_name: 'Main Cover' }, COV),
@@ -104,7 +104,7 @@ describe('bober-covers', () => {
   });
 
   it('validates rows', () => {
-    const c = document.createElement('bober-covers') as unknown as {
+    const c = document.createElement('bober-terminal-covers') as unknown as {
       setConfig(cfg: unknown): void;
     };
     expect(() => c.setConfig({ type: 'x' })).toThrow(/rows/);

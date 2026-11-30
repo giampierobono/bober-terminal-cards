@@ -1,8 +1,8 @@
-# bober-vacuum
+# bober-terminal-vacuum
 
 Robot vacuum panel: a radar, the status, a battery bar and start, pause, dock and stop buttons.
 
-![bober-vacuum](../images/vacuum.png)
+![bober-terminal-vacuum](../images/vacuum.png)
 
 ## Options
 
@@ -22,12 +22,12 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-vacuum
+type: custom:bober-terminal-vacuum
 entity: vacuum.example_robot
 ```
 
 ```yaml
-type: custom:bober-vacuum
+type: custom:bober-terminal-vacuum
 entity: vacuum.example_robot
 title: ROBOT
 source: Hallway

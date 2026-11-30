@@ -41,19 +41,19 @@ const SAFE_ID = /^[a-z0-9_]+$/;
 const MAX_COLUMNS = 4;
 
 /**
- * Text for a field the card treats as a template (`bober-tile` `label`, `bober-panel` `title`).
+ * Text for a field the card treats as a template (`bober-terminal-tile` `label`, `bober-terminal-panel` `title`).
  * Text with Jinja markup becomes a Jinja string literal, so Home Assistant renders it verbatim.
  */
 export function literal(text: string): string {
   return /\{\{|\{%|\{#/.test(text) ? `{{ ${JSON.stringify(text)} }}` : text;
 }
 
-const title = (text: string): Card => ({ type: 'custom:bober-panel', title: text });
+const title = (text: string): Card => ({ type: 'custom:bober-terminal-panel', title: text });
 
 const header = (opts: StrategyOptions, command: string): LovelaceSection => ({
   type: 'grid',
   column_span: MAX_COLUMNS,
-  cards: [{ type: 'custom:bober-header', prompt: opts.prompt, command, sweep: true }],
+  cards: [{ type: 'custom:bober-terminal-header', prompt: opts.prompt, command, sweep: true }],
 });
 
 const section = (heading: string, cards: Card[]): LovelaceSection => ({
@@ -62,7 +62,11 @@ const section = (heading: string, cards: Card[]): LovelaceSection => ({
 });
 
 function binaryTile(e: StrategyEntity): Card {
-  const card: Card = { type: 'custom:bober-tile', entity: e.entity_id, label: literal(e.name) };
+  const card: Card = {
+    type: 'custom:bober-terminal-tile',
+    entity: e.entity_id,
+    label: literal(e.name),
+  };
   if (e.device_class && PROBLEM_CLASSES.has(e.device_class)) {
     card.good_states = ['off'];
     card.bad_states = ['on'];
@@ -88,14 +92,12 @@ function sectionsFor(entities: StrategyEntity[], opts: StrategyOptions): Lovelac
 
   add(
     'CONTROLS',
-    of('control', 'select', 'number').map((e) =>
-      simple(`custom:bober-${e.kind === 'control' ? 'control' : e.kind}`)(e),
-    ),
+    of('control', 'select', 'number').map((e) => simple(`custom:bober-terminal-${e.kind}`)(e)),
   );
   add(
     'CLIMATE',
     of('climate').map((e) => ({
-      type: 'custom:bober-setpoint',
+      type: 'custom:bober-terminal-setpoint',
       entity: e.entity_id,
       target_entity: e.entity_id,
       attribute: 'current_temperature',
@@ -106,8 +108,8 @@ function sectionsFor(entities: StrategyEntity[], opts: StrategyOptions): Lovelac
     })),
   );
   add('FANS / VACUUMS', [
-    ...of('fan').map(simple('custom:bober-fan')),
-    ...of('vacuum').map(simple('custom:bober-vacuum')),
+    ...of('fan').map(simple('custom:bober-terminal-fan')),
+    ...of('vacuum').map(simple('custom:bober-terminal-vacuum')),
   ]);
   const covers = of('cover');
   add(
@@ -115,7 +117,7 @@ function sectionsFor(entities: StrategyEntity[], opts: StrategyOptions): Lovelac
     covers.length > 0
       ? [
           {
-            type: 'custom:bober-covers',
+            type: 'custom:bober-terminal-covers',
             rows: covers.map((e) => ({ label: e.name, entity: e.entity_id })),
           },
         ]
@@ -124,20 +126,20 @@ function sectionsFor(entities: StrategyEntity[], opts: StrategyOptions): Lovelac
   const texts = of('text');
   add('SENSORS', [
     ...of('measure').map((e) => ({
-      type: 'custom:bober-tile',
+      type: 'custom:bober-terminal-tile',
       entity: e.entity_id,
       label: literal(e.name),
     })),
     ...of('binary').map(binaryTile),
-    ...(texts.length > 0 ? [{ type: 'custom:bober-kv', rows: texts.map(textRow) }] : []),
+    ...(texts.length > 0 ? [{ type: 'custom:bober-terminal-kv', rows: texts.map(textRow) }] : []),
   ]);
   const images = of('image');
   add('CAMERAS', [
-    ...of('camera').map(simple('custom:bober-camera')),
+    ...of('camera').map(simple('custom:bober-terminal-camera')),
     ...(images.length > 0
       ? [
           {
-            type: 'custom:bober-gallery',
+            type: 'custom:bober-terminal-gallery',
             images: images.map((e) => ({ entity: e.entity_id, label: e.name })),
           },
         ]
@@ -171,7 +173,7 @@ function groupPanel(group: Group): Card {
       ? `{{ area_entities('${group.id}') | select('match', '(light|switch|fan)\\\\.') | select('is_state', 'on') | list | count }} on · ${count}`
       : count;
   return {
-    type: 'custom:bober-panel',
+    type: 'custom:bober-terminal-panel',
     title: literal(group.name),
     body,
     tap_action: { action: 'navigate', navigation_path: path },
@@ -186,7 +188,7 @@ export function homeView(areas: Group[], other: Group, opts: StrategyOptions): L
       ? groups.map(groupPanel)
       : [
           {
-            type: 'custom:bober-panel',
+            type: 'custom:bober-terminal-panel',
             title: 'NO.DEVICES',
             body: 'add devices or areas in Home Assistant, then reload this dashboard',
           },

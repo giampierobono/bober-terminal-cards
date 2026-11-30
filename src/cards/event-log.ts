@@ -139,7 +139,7 @@ export class BoberEventLogCard extends BoberBaseCard<BoberEventLogConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     return {
-      type: 'custom:bober-event-log',
+      type: 'custom:bober-terminal-event-log',
       entity: firstEntityWithAttribute(hass, 'sensor', 'events') ?? 'sensor.event_log',
     };
   }
@@ -225,7 +225,7 @@ export class BoberEventLogCard extends BoberBaseCard<BoberEventLogConfig> {
 
 registerCard(
   {
-    type: 'bober-event-log',
+    type: 'bober-terminal-event-log',
     name: 'Bober Event Log',
     description: 'Terminal log of state changes with day separators and quiet entities',
   },

@@ -67,7 +67,11 @@ async function settle(c: BoberCameraCard): Promise<void> {
 
 async function mount(config: Record<string, unknown> = {}, camState: string | null = 'streaming') {
   const h = hass(states(camState));
-  const c = await mountCard<BoberCameraCard>('bober-camera', { entity: CAM, ...config }, h);
+  const c = await mountCard<BoberCameraCard>(
+    'bober-terminal-camera',
+    { entity: CAM, ...config },
+    h,
+  );
   await settle(c);
   return c;
 }
@@ -85,7 +89,7 @@ describe('cameraLive', () => {
   });
 });
 
-describe('bober-camera', () => {
+describe('bober-terminal-camera', () => {
   it('shows REC and the label when live, plus the friendly name and state', async () => {
     const c = await mount({ label: 'BEDROOM.CAM' });
     expect(text(c, '.top > span')).toBe('● REC · BEDROOM.CAM');
@@ -177,15 +181,15 @@ describe('bober-camera', () => {
 
   it('recreates the inner card only when entity or aspect change', async () => {
     const c = await mount();
-    c.setConfig({ type: 'bober-camera', entity: CAM, label: 'X' });
+    c.setConfig({ type: 'bober-terminal-camera', entity: CAM, label: 'X' });
     await settle(c);
     expect(createCardElement).toHaveBeenCalledTimes(1);
-    c.setConfig({ type: 'bober-camera', entity: CAM, aspect: '1x1' });
+    c.setConfig({ type: 'bober-terminal-camera', entity: CAM, aspect: '1x1' });
     await settle(c);
     expect(createCardElement).toHaveBeenCalledTimes(2);
     expect(root(c).querySelector('fake-picture-card')).toBe(created[1]);
     expect(created[1].config.aspect_ratio).toBe('1x1');
-    c.setConfig({ type: 'bober-camera', entity: 'camera.other', aspect: '1x1' });
+    c.setConfig({ type: 'bober-terminal-camera', entity: 'camera.other', aspect: '1x1' });
     await settle(c);
     expect(createCardElement).toHaveBeenCalledTimes(3);
     expect(created[2].config.entity).toBe('camera.other');
@@ -218,7 +222,7 @@ describe('bober-camera', () => {
     }
     expect(load).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledTimes(1);
-    c.setConfig({ type: 'bober-camera', entity: CAM, aspect: '4x3' });
+    c.setConfig({ type: 'bober-terminal-camera', entity: CAM, aspect: '4x3' });
     await settle(c);
     expect(load).toHaveBeenCalledTimes(2);
     expect(warn).toHaveBeenCalledTimes(2);
@@ -295,14 +299,16 @@ describe('bober-camera', () => {
 
   it('validates entity and ptz', () => {
     const card = new BoberCameraCard();
-    expect(() => card.setConfig({ type: 'bober-camera' } as never)).toThrow(/entity/);
+    expect(() => card.setConfig({ type: 'bober-terminal-camera' } as never)).toThrow(/entity/);
     expect(() =>
-      card.setConfig({ type: 'bober-camera', entity: CAM, ptz: ['x'] } as never),
+      card.setConfig({ type: 'bober-terminal-camera', entity: CAM, ptz: ['x'] } as never),
     ).toThrow(/ptz/);
-    expect(() => card.setConfig({ type: 'bober-camera', entity: CAM, ptz: 'x' } as never)).toThrow(
-      /ptz/,
-    );
-    expect(() => card.setConfig({ type: 'bober-camera', entity: CAM, ptz: null })).not.toThrow();
+    expect(() =>
+      card.setConfig({ type: 'bober-terminal-camera', entity: CAM, ptz: 'x' } as never),
+    ).toThrow(/ptz/);
+    expect(() =>
+      card.setConfig({ type: 'bober-terminal-camera', entity: CAM, ptz: null }),
+    ).not.toThrow();
   });
 
   it('has an editor schema and a stub config', () => {
@@ -313,7 +319,7 @@ describe('bober-camera', () => {
     const stub = BoberCameraCard.getStubConfig(
       hass({ 'light.k': ent('on', {}, 'light.k'), 'camera.c': ent('idle', {}, 'camera.c') }),
     );
-    expect(stub).toMatchObject({ type: 'custom:bober-camera', entity: 'camera.c' });
+    expect(stub).toMatchObject({ type: 'custom:bober-terminal-camera', entity: 'camera.c' });
     expect(
       BoberCameraCard.getStubConfig(hass({ 'light.k': ent('on', {}, 'light.k') })),
     ).toMatchObject({ entity: 'camera.example' });

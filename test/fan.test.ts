@@ -12,7 +12,7 @@ const fan = (state: string, attrs: Record<string, unknown> = {}, id = ID) => ({
   ),
 });
 const mount = (cfg: Record<string, unknown> = {}, h = hass(fan('on'))) =>
-  mountCard<BoberFanCard>('bober-fan', { entity: ID, ...cfg }, h);
+  mountCard<BoberFanCard>('bober-terminal-fan', { entity: ID, ...cfg }, h);
 const btns = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLButtonElement>('.btn')];
 const rotor = (c: HTMLElement) => root(c).querySelector<HTMLElement>('.rotor')!;
 
@@ -53,19 +53,19 @@ describe('fanModel', () => {
   });
 });
 
-describe('bober-fan', () => {
+describe('bober-terminal-fan', () => {
   it('shows NO ENTITY without an entity or state, and rejects bad lists', async () => {
-    const a = await mountCard<BoberFanCard>('bober-fan', {}, hass({}));
+    const a = await mountCard<BoberFanCard>('bober-terminal-fan', {}, hass({}));
     expect(root(a).querySelector('.r')!.textContent).toBe('NO ENTITY');
     const b = await mount({}, hass({}));
     expect(root(b).querySelector('.r')!.textContent).toBe('NO ENTITY');
     expect(btns(b)).toEqual([]);
     const el = new BoberFanCard();
     expect(() => {
-      el.setConfig({ type: 'bober-fan', presets: 'sleep' as unknown as string[] });
+      el.setConfig({ type: 'bober-terminal-fan', presets: 'sleep' as unknown as string[] });
     }).toThrow(/presets/);
     expect(() => {
-      el.setConfig({ type: 'bober-fan', presets: null });
+      el.setConfig({ type: 'bober-terminal-fan', presets: null });
     }).not.toThrow();
   });
 

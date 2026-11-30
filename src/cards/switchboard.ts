@@ -88,7 +88,7 @@ export class BoberSwitchboardCard extends BoberBaseCard<BoberSwitchboardConfig> 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['light', 'switch']) ?? 'light.example';
     return {
-      type: 'custom:bober-switchboard',
+      type: 'custom:bober-terminal-switchboard',
       rows: [{ label: 'LIGHTS', buttons: [{ label: 'MAIN', entity }] }],
     };
   }
@@ -224,7 +224,7 @@ export class BoberSwitchboardCard extends BoberBaseCard<BoberSwitchboardConfig> 
 
 registerCard(
   {
-    type: 'bober-switchboard',
+    type: 'bober-terminal-switchboard',
     name: 'Bober Switchboard',
     description: 'Rows of toggle buttons; tap toggles, hold opens the entity',
   },

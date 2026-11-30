@@ -88,7 +88,7 @@ export class BoberGaugesCard extends BoberBaseCard<BoberGaugesConfig> {
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['sensor']);
     return {
-      type: 'custom:bober-gauges',
+      type: 'custom:bober-terminal-gauges',
       title: 'GAUGES',
       items: [{ entity: entity ?? 'sensor.example', label: 'VALUE', warn: 70, bad: 90 }],
     };
@@ -212,7 +212,7 @@ export class BoberGaugesCard extends BoberBaseCard<BoberGaugesConfig> {
 
 registerCard(
   {
-    type: 'bober-gauges',
+    type: 'bober-terminal-gauges',
     name: 'Bober Gauges',
     description: 'Row of ring gauges with thresholds and a footer of values',
   },

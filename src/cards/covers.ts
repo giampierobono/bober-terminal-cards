@@ -98,7 +98,7 @@ export class BoberCoversCard extends BoberBaseCard<BoberCoversConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['cover']) ?? 'cover.example';
-    return { type: 'custom:bober-covers', rows: [{ label: 'COVER', entity }] };
+    return { type: 'custom:bober-terminal-covers', rows: [{ label: 'COVER', entity }] };
   }
 
   static styles = [
@@ -223,7 +223,7 @@ export class BoberCoversCard extends BoberBaseCard<BoberCoversConfig> {
 
 registerCard(
   {
-    type: 'bober-covers',
+    type: 'bober-terminal-covers',
     name: 'Bober Covers',
     description: 'Cover rows with position bar, open/stop/close and optional auto and lock toggles',
   },

@@ -9,7 +9,7 @@ const st = (state: string, attrs: Record<string, unknown> = { options: OPTS }) =
   [ID]: ent(state, { friendly_name: 'Fan mode', ...attrs }, ID),
 });
 const mount = (cfg: Record<string, unknown> = {}, h = hass(st('high_speed'))) =>
-  mountCard<BoberSelectCard>('bober-select', { entity: ID, ...cfg }, h);
+  mountCard<BoberSelectCard>('bober-terminal-select', { entity: ID, ...cfg }, h);
 const btns = (c: HTMLElement) => [
   ...c.shadowRoot!.querySelectorAll<HTMLButtonElement>('.seg .btn'),
 ];
@@ -18,9 +18,9 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe('bober-select', () => {
+describe('bober-terminal-select', () => {
   it('shows NO ENTITY in red without an entity or state', async () => {
-    const a = await mountCard<BoberSelectCard>('bober-select', {}, hass({}));
+    const a = await mountCard<BoberSelectCard>('bober-terminal-select', {}, hass({}));
     expect(a.shadowRoot!.querySelector('.r')!.textContent).toBe('NO ENTITY');
     const b = await mount({}, hass({}));
     expect(b.shadowRoot!.querySelector('.r')!.textContent).toBe('NO ENTITY');
@@ -84,7 +84,7 @@ describe('bober-select', () => {
   it('uses the select domain for select entities', async () => {
     const h = hass({ 'select.m': ent('a', { options: ['a', 'b'] }, 'select.m') });
     const spy = vi.spyOn(h, 'callService');
-    const c = await mountCard<BoberSelectCard>('bober-select', { entity: 'select.m' }, h);
+    const c = await mountCard<BoberSelectCard>('bober-terminal-select', { entity: 'select.m' }, h);
     tap(btns(c)[1]);
     expect(spy).toHaveBeenCalledWith('select', 'select_option', {
       entity_id: 'select.m',
@@ -118,7 +118,7 @@ describe('bober-select', () => {
   it('rejects a non-list options', () => {
     const c = new BoberSelectCard();
     expect(() =>
-      c.setConfig({ type: 'bober-select', entity: ID, options: 'low' } as never),
+      c.setConfig({ type: 'bober-terminal-select', entity: ID, options: 'low' } as never),
     ).toThrow('options must be a list');
   });
 

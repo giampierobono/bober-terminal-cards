@@ -63,7 +63,7 @@ export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntity(hass);
-    const base = { type: 'custom:bober-action', name: 'Action', icon: 'mdi:console' };
+    const base = { type: 'custom:bober-terminal-action', name: 'Action', icon: 'mdi:console' };
     return entity
       ? { ...base, tap_action: { action: 'more-info' }, entity }
       : { ...base, tap_action: { action: 'none' } };
@@ -108,7 +108,7 @@ export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
 
 registerCard(
   {
-    type: 'bober-action',
+    type: 'bober-terminal-action',
     name: 'Bober Action',
     description: 'Small command button with icon and name',
   },

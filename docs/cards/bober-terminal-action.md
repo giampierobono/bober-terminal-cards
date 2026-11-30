@@ -1,8 +1,8 @@
-# bober-action
+# bober-terminal-action
 
 Small command button: an icon, a name and a required tap action.
 
-![bober-action](../images/action.png)
+![bober-terminal-action](../images/action.png)
 
 ## Options
 
@@ -20,7 +20,7 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-action
+type: custom:bober-terminal-action
 name: Open the door
 icon: mdi:door
 tap_action:
@@ -31,7 +31,7 @@ tap_action:
 ```
 
 ```yaml
-type: custom:bober-action
+type: custom:bober-terminal-action
 name: Lamp
 icon: mdi:lamp
 icon_color: '#ffb000'

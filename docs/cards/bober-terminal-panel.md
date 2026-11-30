@@ -1,8 +1,8 @@
-# bober-panel
+# bober-terminal-panel
 
 Free-form panel: a `> TITLE` row with a `source` on the right, and a body of text or markup.
 
-![bober-panel](../images/panel.png)
+![bober-terminal-panel](../images/panel.png)
 
 ## Options
 
@@ -16,20 +16,20 @@ Free-form panel: a `> TITLE` row with a `source` on the right, and a body of tex
 | `tap_action`  | action           | none    | Optional action on a tap.                                         |
 | `hold_action` | action           | none    | Optional action on a press held for 500 ms.                       |
 
-At least one of `title`, `source` and `body` is required; otherwise the card throws. `title`, `source` and `body` accept a Home Assistant template, rendered live. The result of `source` and `body` goes through a whitelist of tags and classes: see the [markup vocabulary](../../README.md#markup-vocabulary). The attribute shapes and more examples are in [data-formats.md](../data-formats.md#bober-panel).
+At least one of `title`, `source` and `body` is required; otherwise the card throws. `title`, `source` and `body` accept a Home Assistant template, rendered live. The result of `source` and `body` goes through a whitelist of tags and classes: see the [markup vocabulary](../../README.md#markup-vocabulary). The attribute shapes and more examples are in [data-formats.md](../data-formats.md#bober-terminal-panel).
 
 The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
 
 ## Examples
 
 ```yaml
-type: custom:bober-panel
+type: custom:bober-terminal-panel
 title: STATUS
 body: Everything is fine.
 ```
 
 ```yaml
-type: custom:bober-panel
+type: custom:bober-terminal-panel
 title: CLIMATE
 size: l
 source: "{{ states('sensor.example_dock_status') }}"

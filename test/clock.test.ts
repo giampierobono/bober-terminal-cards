@@ -101,11 +101,11 @@ describe('ClockController in BoberBaseCard', () => {
   });
 });
 
-describe('bober-kv relative times', () => {
+describe('bober-terminal-kv relative times', () => {
   it('refreshes "ago" rows on the clock', async () => {
     vi.setSystemTime(Date.parse('2026-11-29T12:00:00Z'));
     const card = await mountCard<BoberKvCard>(
-      'bober-kv',
+      'bober-terminal-kv',
       { rows: [{ entity: 's.a', label: 'SEEN', format: 'ago' }] },
       hass({ 's.a': ent('2026-11-29T11:55:00Z', {}, 's.a') }),
     );
@@ -118,7 +118,7 @@ describe('bober-kv relative times', () => {
 
   it('only ticks when a row uses format ago', async () => {
     await mountCard<BoberKvCard>(
-      'bober-kv',
+      'bober-terminal-kv',
       { rows: [{ entity: 's.a', label: 'A' }] },
       hass({ 's.a': ent('1', {}, 's.a') }),
     );

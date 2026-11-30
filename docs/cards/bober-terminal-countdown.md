@@ -1,8 +1,8 @@
-# bober-countdown
+# bober-terminal-countdown
 
 Countdown ring: the time remaining against the total, the device status and optional detail rows.
 
-![bober-countdown](../images/countdown.png)
+![bober-terminal-countdown](../images/countdown.png)
 
 ## Options
 
@@ -23,7 +23,7 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-countdown
+type: custom:bober-terminal-countdown
 title: WASHER
 remaining_entity: sensor.example_washer_remaining
 total_entity: sensor.example_washer_total
@@ -31,7 +31,7 @@ status_entity: sensor.example_washer_status
 ```
 
 ```yaml
-type: custom:bober-countdown
+type: custom:bober-terminal-countdown
 remaining_entity: sensor.example_oven_remaining
 status_entity: sensor.example_oven_status
 idle: [off, standby, ready]

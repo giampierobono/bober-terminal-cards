@@ -45,9 +45,9 @@ describe('formatMatrixCell', () => {
   });
 });
 
-describe('bober-matrix', () => {
+describe('bober-terminal-matrix', () => {
   it('renders head, cells, dim unit with leading space, default cls w', async () => {
-    const card = await mountCard<BoberMatrixCard>('bober-matrix', cfg, h());
+    const card = await mountCard<BoberMatrixCard>('bober-terminal-matrix', cfg, h());
     const r = card.shadowRoot!;
     expect(r.querySelector('.title b')!.textContent).toBe('> ACT');
     expect([...r.querySelectorAll('.head .col')].map((e) => e.textContent)).toEqual([
@@ -65,12 +65,16 @@ describe('bober-matrix', () => {
   });
 
   it('passes the column count by custom property (min 1)', async () => {
-    const card = await mountCard<BoberMatrixCard>('bober-matrix', cfg, h());
+    const card = await mountCard<BoberMatrixCard>('bober-terminal-matrix', cfg, h());
     const m = card.shadowRoot!.querySelector<HTMLElement>('.matrix')!;
     expect(m.style.getPropertyValue('--cols')).toBe('2');
     const css = BoberMatrixCard.styles.map((s) => (s as { cssText: string }).cssText).join('');
     expect(css).toContain('minmax(0, 1.4fr) repeat(var(--cols, 1), minmax(0, 1fr))');
-    const none = await mountCard<BoberMatrixCard>('bober-matrix', { columns: [], rows: [] }, h());
+    const none = await mountCard<BoberMatrixCard>(
+      'bober-terminal-matrix',
+      { columns: [], rows: [] },
+      h(),
+    );
     expect(
       none.shadowRoot!.querySelector<HTMLElement>('.matrix')!.style.getPropertyValue('--cols'),
     ).toBe('1');
@@ -82,7 +86,7 @@ describe('bober-matrix', () => {
   });
 
   it('watchedEntities covers every cell, skipping empty ids', async () => {
-    const card = await mountCard<BoberMatrixCard>('bober-matrix', cfg, h());
+    const card = await mountCard<BoberMatrixCard>('bober-terminal-matrix', cfg, h());
     expect((card as unknown as { watchedEntities(): string[] }).watchedEntities()).toEqual([
       's.a',
       's.b',
@@ -92,7 +96,7 @@ describe('bober-matrix', () => {
 
   it('re-renders on a cell entity change, not on an unrelated one', async () => {
     const base = h();
-    const card = await mountCard<BoberMatrixCard>('bober-matrix', cfg, base);
+    const card = await mountCard<BoberMatrixCard>('bober-terminal-matrix', cfg, base);
     const spy = vi.spyOn(card as never, 'renderBody');
     card.hass = { ...base, states: { ...base.states, 'x.y': ent('1', {}, 'x.y') } };
     await card.updateComplete;
@@ -104,12 +108,12 @@ describe('bober-matrix', () => {
   });
 
   it('cells are passive (no own-action elements)', async () => {
-    const card = await mountCard<BoberMatrixCard>('bober-matrix', cfg, h());
+    const card = await mountCard<BoberMatrixCard>('bober-terminal-matrix', cfg, h());
     expect(card.shadowRoot!.querySelector('[data-bober-own-action]')).toBeNull();
   });
 
   it('survives a missing hass and validates lists', async () => {
-    const card = await mountCard<BoberMatrixCard>('bober-matrix', cfg, hass({}));
+    const card = await mountCard<BoberMatrixCard>('bober-terminal-matrix', cfg, hass({}));
     expect(card.shadowRoot!.querySelectorAll('.num').length).toBe(4);
     const c = new BoberMatrixCard();
     expect(() => c.setConfig({ type: 'x', columns: 'a', rows: [] } as never)).toThrow(
@@ -131,7 +135,7 @@ describe('bober-matrix', () => {
     expect(f.schema.map((s: { name: string }) => s.name)).toEqual(['title', 'source']);
     expect(f.computeHelper!({ name: 'title' })).toContain('YAML');
     expect(BoberMatrixCard.getStubConfig()).toMatchObject({
-      type: 'custom:bober-matrix',
+      type: 'custom:bober-terminal-matrix',
       title: 'STATS',
     });
   });

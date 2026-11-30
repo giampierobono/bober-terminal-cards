@@ -69,7 +69,7 @@ export class BoberNumberCard extends BoberBaseCard<BoberNumberConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntityOf(hass, ['number', 'input_number']);
-    return { type: 'custom:bober-number', entity: entity ?? 'number.example' };
+    return { type: 'custom:bober-terminal-number', entity: entity ?? 'number.example' };
   }
 
   static styles = [
@@ -171,7 +171,7 @@ export class BoberNumberCard extends BoberBaseCard<BoberNumberConfig> {
 
 registerCard(
   {
-    type: 'bober-number',
+    type: 'bober-terminal-number',
     name: 'Bober Number',
     description: 'Stepper for number and input_number entities',
   },

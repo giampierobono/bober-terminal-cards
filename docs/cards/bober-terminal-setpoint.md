@@ -1,8 +1,8 @@
-# bober-setpoint
+# bober-terminal-setpoint
 
 A value against its target on a scale, with a tolerance band and a verdict. Read-only.
 
-![bober-setpoint](../images/setpoint.png)
+![bober-terminal-setpoint](../images/setpoint.png)
 
 ## Options
 
@@ -31,7 +31,7 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-setpoint
+type: custom:bober-terminal-setpoint
 entity: sensor.example_temperature
 target: 21
 min: 10
@@ -41,7 +41,7 @@ decimals: 1
 ```
 
 ```yaml
-type: custom:bober-setpoint
+type: custom:bober-terminal-setpoint
 title: BOILER
 entity: sensor.example_boiler
 target_entity: number.example_boiler_target

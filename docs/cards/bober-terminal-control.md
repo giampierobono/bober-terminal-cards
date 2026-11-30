@@ -1,8 +1,8 @@
-# bober-control
+# bober-terminal-control
 
 Compact control row: icon, name and the bracketed current state, e.g. `[ ON ]`.
 
-![bober-control](../images/control.png)
+![bober-terminal-control](../images/control.png)
 
 ## Options
 
@@ -19,13 +19,13 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-control
+type: custom:bober-terminal-control
 entity: light.example_lamp
 icon: mdi:lightbulb
 ```
 
 ```yaml
-type: custom:bober-control
+type: custom:bober-terminal-control
 entity: fan.example_fan
 name: EXTRACTOR
 tap_action:

@@ -7,14 +7,14 @@ import { collectActions, ent, hass, mountCard, pointer } from './helpers';
 
 const light = (state: string) => hass({ 'light.a': ent(state, {}, 'light.a') });
 const mount = (cfg: Record<string, unknown>, h = light('off')) =>
-  mountCard<BoberButtonCard>('bober-button', { name: 'Lamp', ...cfg }, h);
+  mountCard<BoberButtonCard>('bober-terminal-button', { name: 'Lamp', ...cfg }, h);
 const haCard = (c: BoberButtonCard) => c.shadowRoot!.querySelector('ha-card')!;
 
 afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe('bober-button', () => {
+describe('bober-terminal-button', () => {
   it('is lit while the entity is on', async () => {
     expect(haCard(await mount({ entity: 'light.a' }, light('on'))).classList.contains('lit')).toBe(
       true,
@@ -61,7 +61,7 @@ describe('bober-button', () => {
     document.body.replaceChildren();
     const plain = await mount({ icon: 'mdi:lamp' });
     expect(plain.shadowRoot!.querySelector<HTMLElement>('ha-icon')!.style.color).toBe('');
-    const names = (customElements.get('bober-button') as typeof BoberButtonCard)
+    const names = (customElements.get('bober-terminal-button') as typeof BoberButtonCard)
       .getConfigForm()
       .schema.map((f) => f.name);
     expect(names).toContain('icon_color');

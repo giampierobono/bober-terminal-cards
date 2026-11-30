@@ -1,8 +1,8 @@
-# bober-gallery
+# bober-terminal-gallery
 
 Grid of `image` snapshots, each with a label and its age.
 
-![bober-gallery](../images/gallery.png)
+![bober-terminal-gallery](../images/gallery.png)
 
 ## Options
 
@@ -26,14 +26,14 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-gallery
+type: custom:bober-terminal-gallery
 images:
   - entity: image.example_porch_last
     label: PORCH
 ```
 
 ```yaml
-type: custom:bober-gallery
+type: custom:bober-terminal-gallery
 title: CAMERAS
 min: 160px
 images:

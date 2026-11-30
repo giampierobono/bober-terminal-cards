@@ -10,7 +10,11 @@ const st = (v: string, t: string | null = '50', attrs: Record<string, unknown> =
   ...(t === null ? {} : { [T]: ent(t, {}, T) }),
 });
 const mount = (cfg: Record<string, unknown> = {}, h = hass(st('58'))) =>
-  mountCard<BoberSetpointCard>('bober-setpoint', { entity: E, target_entity: T, ...cfg }, h);
+  mountCard<BoberSetpointCard>(
+    'bober-terminal-setpoint',
+    { entity: E, target_entity: T, ...cfg },
+    h,
+  );
 const q = (c: HTMLElement, sel: string) => c.shadowRoot!.querySelector<HTMLElement>(sel);
 const style = (c: HTMLElement, sel: string) => q(c, sel)?.getAttribute('style') ?? '';
 
@@ -46,7 +50,7 @@ describe('setpointModel', () => {
   });
 });
 
-describe('bober-setpoint', () => {
+describe('bober-terminal-setpoint', () => {
   it('renders title, value, target, unit and verdict', async () => {
     const c = await mount({ title: 'HUMIDITY', source: 'rh', direction: 'below' });
     expect(q(c, '.title')!.textContent).toContain('HUMIDITY');
@@ -182,7 +186,7 @@ describe('bober-setpoint', () => {
 
   it('no target and no target_entity shows NO TARGET, not the entity itself', async () => {
     const c = await mountCard<BoberSetpointCard>(
-      'bober-setpoint',
+      'bober-terminal-setpoint',
       { entity: E },
       hass(st('42', null)),
     );
@@ -252,7 +256,7 @@ describe('bober-setpoint', () => {
   });
 
   it('falls back to the card entity-less state without entity config', async () => {
-    const c = await mountCard<BoberSetpointCard>('bober-setpoint', {}, hass({}));
+    const c = await mountCard<BoberSetpointCard>('bober-terminal-setpoint', {}, hass({}));
     expect(q(c, '.sp-verdict')!.textContent).toContain('NO DATA');
   });
 

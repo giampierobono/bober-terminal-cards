@@ -131,7 +131,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     const entity = firstEntity(hass, ['sensor']);
-    return { type: 'custom:bober-tile', ...(entity ? { entity } : {}), label: 'Tile' };
+    return { type: 'custom:bober-terminal-tile', ...(entity ? { entity } : {}), label: 'Tile' };
   }
 
   static styles = [
@@ -275,7 +275,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
 
 registerCard(
   {
-    type: 'bober-tile',
+    type: 'bober-terminal-tile',
     name: 'Bober Tile',
     description: 'Status tile with level, value and optional animated icon',
   },

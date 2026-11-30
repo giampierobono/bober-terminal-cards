@@ -25,7 +25,7 @@ const TAP = {
 };
 const mount = (cfg: Record<string, unknown> = {}, h = states()) =>
   mountCard<BoberRestartButtonCard>(
-    'bober-restart-button',
+    'bober-terminal-restart-button',
     { name: 'Web', containers_entity: C, stats_entity: S, container_name: 'web', ...cfg },
     h,
   );
@@ -218,7 +218,7 @@ describe('editor', () => {
     expect(f.schema[3].selector).toEqual({ entity: {} });
     expect(f.computeHelper?.({ name: 'tap_action' })).toMatch(/confirmation.*perform-action/s);
     expect(BoberRestartButtonCard.getStubConfig(hass({}))).toMatchObject({
-      type: 'custom:bober-restart-button',
+      type: 'custom:bober-terminal-restart-button',
       containers_entity: 'sensor.docker_containers',
       stats_entity: 'sensor.docker_container_stats',
     });

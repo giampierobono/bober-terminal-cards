@@ -1,8 +1,8 @@
-# bober-gauges
+# bober-terminal-gauges
 
 Row of ring gauges with warn and bad thresholds, and an optional footer of values.
 
-![bober-gauges](../images/gauges.png)
+![bober-terminal-gauges](../images/gauges.png)
 
 ## Options
 
@@ -42,7 +42,7 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-gauges
+type: custom:bober-terminal-gauges
 items:
   - entity: sensor.example_cpu
     label: CPU
@@ -51,7 +51,7 @@ items:
 ```
 
 ```yaml
-type: custom:bober-gauges
+type: custom:bober-terminal-gauges
 title: HOST
 items:
   - entity: sensor.example_cpu

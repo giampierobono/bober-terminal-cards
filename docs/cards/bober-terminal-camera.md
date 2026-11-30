@@ -1,8 +1,8 @@
-# bober-camera
+# bober-terminal-camera
 
 Live camera stream with a HUD (REC or OFFLINE, label, clock, name, state) and an optional pan/tilt pad.
 
-![bober-camera](../images/camera.png)
+![bober-terminal-camera](../images/camera.png)
 
 ## Options
 
@@ -20,13 +20,13 @@ The common option `fill` (true or false) is also accepted; see [Common options](
 ## Examples
 
 ```yaml
-type: custom:bober-camera
+type: custom:bober-terminal-camera
 entity: camera.example_porch
 label: PORCH
 ```
 
 ```yaml
-type: custom:bober-camera
+type: custom:bober-terminal-camera
 entity: camera.example_garden
 aspect: 4x3
 ptz:

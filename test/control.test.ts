@@ -4,7 +4,7 @@ import { BoberControlCard } from '../src/cards/control';
 import { collectActions, ent, hass, mountCard, pointer } from './helpers';
 
 const mount = (cfg: Record<string, unknown>, h = hass({})) =>
-  mountCard<BoberControlCard>('bober-control', cfg, h);
+  mountCard<BoberControlCard>('bober-terminal-control', cfg, h);
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -12,7 +12,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe('bober-control', () => {
+describe('bober-terminal-control', () => {
   it('shows [ 21.5 °C ] in cyan with friendly name', async () => {
     const card = await mount(
       { entity: 'sensor.t' },
@@ -73,7 +73,7 @@ describe('bober-control', () => {
 
   it('throws without entity', () => {
     const el = new BoberControlCard();
-    expect(() => el.setConfig({ type: 'custom:bober-control' } as never)).toThrow(
+    expect(() => el.setConfig({ type: 'custom:bober-terminal-control' } as never)).toThrow(
       'entity is required',
     );
   });

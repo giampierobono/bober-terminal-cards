@@ -19,12 +19,12 @@ describe('card theme variables', () => {
   it('discovers every registered card', () => {
     expect(cards).toEqual(
       expect.arrayContaining([
-        'bober-action',
-        'bober-button',
-        'bober-control',
-        'bober-header',
-        'bober-kv',
-        'bober-tile',
+        'bober-terminal-action',
+        'bober-terminal-button',
+        'bober-terminal-control',
+        'bober-terminal-header',
+        'bober-terminal-kv',
+        'bober-terminal-tile',
       ]),
     );
   });
