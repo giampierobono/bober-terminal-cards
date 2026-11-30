@@ -85,6 +85,9 @@
 - Locale-aware numbers (`formatNumber`, `formatEntityNumber`, HA's `number_format`).
 - Terminal look in `boberStyles` (theme variables `--bober-*`), shared icon and name
   styles, a green focus ring, and no motion under `prefers-reduced-motion`.
+- `renderMarkup`: whitelist renderer for template output (tags `span b i div br small`,
+  only a `class` from the colour, effect and `t-` size/layout vocabulary; anything
+  else keeps only its text).
 
 ### Tooling
 

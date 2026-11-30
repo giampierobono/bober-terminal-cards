@@ -179,3 +179,19 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
   number (a unit, a label) when the exact digits matter. Template entities need no
   `watchedEntities()` entry: Home Assistant re-renders the template when they
   change.
+- `src/shared/markup.ts`: `renderMarkup(source)` turns free-form markup (a
+  template result) into a Lit `TemplateResult`. It is the only way text from an
+  option or a template may become elements; never use `unsafeHTML` or
+  `innerHTML`. The string is parsed in an inert `<template>` (no script runs,
+  nothing loads), and its nodes are rebuilt from fixed Lit templates, never
+  attached to the document. The vocabulary:
+  - tags `span`, `b`, `i`, `div`, `br`, `small`;
+  - the `class` attribute only, filtered to `MARKUP_CLASSES`: the colours
+    `g c a r d w`, the effects `alarm blink ell`, the sizes `t-xs` (0.8em),
+    `t-s` (0.9em), `t-m` (1.15em), `t-l` (1.5em), `t-xl` (2.2em), and the
+    layouts `t-row` (wrapping flex row, 1.2em column gap) and `t-line`
+    (block). The `t-` classes live in `boberStyles`;
+  - every other attribute, comments and processing instructions are dropped;
+    any other element (`script`, `style`, `a`, `img`, `svg`, ...) keeps only
+    its text, as does nesting deeper than `MARKUP_MAX_DEPTH` (32). Text is
+    always rendered as text, so `5 < 6 & ok` shows as written.

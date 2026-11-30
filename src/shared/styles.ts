@@ -173,6 +173,32 @@ export const boberStyles = css`
     min-width: 0;
   }
 
+  /* Size and layout classes of the markup vocabulary (renderMarkup). The t-
+     prefix keeps them apart from table column markers (.xs) and the grid .row. */
+  .t-xs {
+    font-size: 0.8em;
+  }
+  .t-s {
+    font-size: 0.9em;
+  }
+  .t-m {
+    font-size: 1.15em;
+  }
+  .t-l {
+    font-size: 1.5em;
+  }
+  .t-xl {
+    font-size: 2.2em;
+  }
+  .t-row {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.2em;
+  }
+  .t-line {
+    display: block;
+  }
+
   .title {
     display: flex;
     justify-content: space-between;

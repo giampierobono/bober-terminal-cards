@@ -1,0 +1,243 @@
+import { render } from 'lit';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { MARKUP_CLASSES, MARKUP_MAX_DEPTH, renderMarkup } from '../src/shared/markup';
+import { boberStyles } from '../src/shared/styles';
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+/** Renders `renderMarkup(source)` into a fresh container attached to the document. */
+function mount(source: string): HTMLElement {
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  render(renderMarkup(source), el);
+  return el;
+}
+
+/** Every element under the container, with its tag and attribute names. */
+function shape(el: HTMLElement): string[] {
+  return [...el.querySelectorAll('*')].map(
+    (e) => `${e.localName}[${e.getAttributeNames().join(',')}]`,
+  );
+}
+
+const ALLOWED_TAGS = new Set(['span', 'b', 'i', 'div', 'br', 'small']);
+
+/** No element outside the whitelist and no attribute other than class. */
+function expectOnlyWhitelisted(el: HTMLElement): void {
+  for (const e of el.querySelectorAll('*')) {
+    expect(ALLOWED_TAGS.has(e.localName)).toBe(true);
+    expect(e.getAttributeNames().filter((a) => a !== 'class')).toEqual([]);
+    for (const c of e.classList) expect(MARKUP_CLASSES).toContain(c);
+  }
+}
+
+describe('renderMarkup', () => {
+  it('keeps an allowed span with an allowed class', () => {
+    const el = mount('<span class="g">OK</span>');
+    expect(shape(el)).toEqual(['span[class]']);
+    const span = el.querySelector('span')!;
+    expect(span.className).toBe('g');
+    expect(span.textContent).toBe('OK');
+  });
+
+  it('keeps b, br and i in order', () => {
+    const el = mount('<b>A</b><br><i>b</i>');
+    expect(shape(el)).toEqual(['b[]', 'br[]', 'i[]']);
+    expect(el.textContent).toBe('Ab');
+  });
+
+  it('keeps small and nested div structure', () => {
+    const el = mount(
+      '<div class="t-row"><span class="d">x</span><small class="t-xs">y</small></div>',
+    );
+    expect(shape(el)).toEqual(['div[class]', 'span[class]', 'small[class]']);
+    const div = el.querySelector('div')!;
+    expect(div.className).toBe('t-row');
+    expect(div.querySelector(':scope > span.d')!.textContent).toBe('x');
+    expect(div.querySelector(':scope > small.t-xs')!.textContent).toBe('y');
+  });
+
+  it('turns a script into its text only (brief: the text is kept)', () => {
+    const el = mount('<script>alert(1)</script>x');
+    expect(el.querySelector('script')).toBeNull();
+    expect(shape(el)).toEqual([]);
+    expect(el.textContent).toBe('alert(1)x');
+  });
+
+  it('handles an uppercase SCRIPT and a style the same way', () => {
+    const el = mount('<SCRIPT>a()</SCRIPT><style>p{color:red}</style>s');
+    expect(shape(el)).toEqual([]);
+    expect(el.textContent).toBe('a()p{color:red}s');
+  });
+
+  it('drops an img with onerror entirely', () => {
+    const el = mount('<img src=x onerror=alert(1)>');
+    expect(shape(el)).toEqual([]);
+    expect(el.textContent).toBe('');
+  });
+
+  it('turns a javascript: link into its text', () => {
+    const el = mount('<a href="javascript:x">l</a>');
+    expect(el.querySelector('a')).toBeNull();
+    expect(el.textContent).toBe('l');
+  });
+
+  it('drops entity-encoded javascript: attributes', () => {
+    const el = mount(
+      '<span class="g" onclick="&#106;avascript:alert(1)" title="&#x6A;avascript:x">t</span>' +
+        '<a href="&#106;&#x61;vascript&colon;alert(1)">l</a>',
+    );
+    expect(shape(el)).toEqual(['span[class]']);
+    expect(el.textContent).toBe('tl');
+    expect(el.innerHTML).not.toMatch(/javascript|onclick|href|title/i);
+  });
+
+  it('keeps only class, filtered to the vocabulary', () => {
+    const el = mount('<span class="g evil" style="color:red" onclick="x">t</span>');
+    const span = el.querySelector('span')!;
+    expect(span.getAttributeNames()).toEqual(['class']);
+    expect(span.className).toBe('g');
+    expect(span.textContent).toBe('t');
+  });
+
+  it('filters a class with many tokens, keeping the valid ones once and in order', () => {
+    const el = mount(
+      '<span class="evil g  x t-row g\tblink onload r t-xx row xs l ell">t</span><b class="nope">u</b>',
+    );
+    expect(el.querySelector('span')!.className).toBe('g t-row blink r ell');
+    expect(el.querySelector('b')!.hasAttribute('class')).toBe(false);
+  });
+
+  it('renders plain text and entities as text', () => {
+    expect(mount('5 < 6 & ok').textContent).toBe('5 < 6 & ok');
+    const el = mount('&lt;b&gt;x&lt;/b&gt; &amp;');
+    expect(shape(el)).toEqual([]);
+    expect(el.textContent).toBe('<b>x</b> &');
+  });
+
+  it('renders nothing for the empty string', () => {
+    const el = mount('');
+    expect(shape(el)).toEqual([]);
+    expect(el.textContent).toBe('');
+  });
+
+  it('drops comments and processing instructions', () => {
+    const el = mount('<!-- secret -->a<?pi secret?>b<span><!--x secret-->c</span>');
+    expect(el.textContent).toBe('abc');
+    expect(el.innerHTML).not.toContain('secret');
+  });
+
+  it('never produces svg, math or script from foreign content', () => {
+    const el = mount(
+      '<svg><script>alert(1)</script><b>x</b></svg><math><mi>q</mi><mtext><b>m</b></mtext></math>' +
+        '<svg><foreignObject><img src=x onerror=alert(1)></foreignObject></svg>z',
+    );
+    expect(el.querySelector('svg, math, script, img, foreignObject')).toBeNull();
+    expectOnlyWhitelisted(el);
+    expect(el.textContent).toContain('z');
+  });
+
+  it('never produces a template element from a nested template', () => {
+    const el = mount('<template><img src=x onerror=alert(1)><b>z</b></template>w');
+    expect(el.querySelector('template, img')).toBeNull();
+    expectOnlyWhitelisted(el);
+    expect(el.textContent).toBe('w');
+  });
+
+  it('keeps only text inside an unknown element, even allowed tags', () => {
+    const el = mount('<a href="x"><b class="g">in</b><br>side</a><iframe src="x">f</iframe>');
+    expect(shape(el)).toEqual([]);
+    expect(el.textContent).toBe('insidef');
+  });
+
+  it('flattens nesting deeper than the cap to text', () => {
+    const levels = MARKUP_MAX_DEPTH + 8;
+    const el = mount('<span class="g">'.repeat(levels) + 'deep' + '</span>'.repeat(levels));
+    expect(el.querySelectorAll('span')).toHaveLength(MARKUP_MAX_DEPTH);
+    expect(el.textContent).toBe('deep');
+  });
+
+  it('survives a hostile deeply nested string', () => {
+    const levels = 5000;
+    const el = mount('<div><b>'.repeat(levels) + 'x' + '</b></div>'.repeat(levels));
+    expect(el.querySelectorAll('div, b')).toHaveLength(MARKUP_MAX_DEPTH);
+    expect(el.textContent).toBe('x');
+  });
+
+  describe('100 KB of markup', () => {
+    const unit = '<span class="g evil">OK</span> <b onclick="x">7</b><br><i>a &amp; b</i>\n';
+    const copies = Math.ceil(100_000 / unit.length);
+    const source = unit.repeat(copies);
+
+    /** Median wall time of `fn` over five runs, in ms. */
+    function median(fn: () => void): number {
+      const runs = Array.from({ length: 5 }, () => {
+        const start = performance.now();
+        fn();
+        return performance.now() - start;
+      });
+      return runs.sort((x, y) => x - y)[2];
+    }
+
+    it('renders completely', () => {
+      expect(source.length).toBeGreaterThanOrEqual(100_000);
+      const el = mount(source);
+      expect(el.querySelectorAll('span.g')).toHaveLength(copies);
+      expect(el.querySelectorAll('b, br, i')).toHaveLength(copies * 3);
+      expectOnlyWhitelisted(el);
+    });
+
+    // An absolute budget cannot hold here: happy-dom alone needs ~225 ms to
+    // parse 100 KB on a Raspberry Pi 5 (Chromium on the same Pi: ~22 ms parse,
+    // ~42 ms renderMarkup, ~120 ms Lit commit). So the walk is pinned
+    // relative to the bare parse: it must stay linear, with no blow-up.
+    it('builds its templates in at most three times the bare parse', () => {
+      const parser = document.createElement('template');
+      renderMarkup(unit); // warm up
+      const parse = median(() => {
+        parser.innerHTML = source;
+      });
+      const build = median(() => renderMarkup(source));
+      expect(build).toBeLessThan(parse * 3);
+    });
+  });
+});
+
+describe('markup vocabulary', () => {
+  const flat = boberStyles.cssText.replace(/\s+/g, ' ');
+  it('lists the colour, effect and t- classes', () => {
+    expect(MARKUP_CLASSES).toEqual([
+      'g',
+      'c',
+      'a',
+      'r',
+      'd',
+      'w',
+      'alarm',
+      'blink',
+      'ell',
+      't-xs',
+      't-s',
+      't-m',
+      't-l',
+      't-xl',
+      't-row',
+      't-line',
+    ]);
+  });
+  it('styles every class in boberStyles', () => {
+    for (const c of MARKUP_CLASSES) expect(flat).toMatch(new RegExp(`\\.${c} \\{`));
+  });
+  it('defines the size and layout classes', () => {
+    expect(flat).toContain('.t-xs { font-size: 0.8em; }');
+    expect(flat).toContain('.t-s { font-size: 0.9em; }');
+    expect(flat).toContain('.t-m { font-size: 1.15em; }');
+    expect(flat).toContain('.t-l { font-size: 1.5em; }');
+    expect(flat).toContain('.t-xl { font-size: 2.2em; }');
+    expect(flat).toContain('.t-row { display: flex; flex-wrap: wrap; column-gap: 1.2em; }');
+    expect(flat).toContain('.t-line { display: block; }');
+  });
+});
