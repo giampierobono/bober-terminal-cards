@@ -129,6 +129,11 @@ describe('bober-number', () => {
     expect(val(c).textContent.replace(/\s+/g, ' ').trim()).toBe('20,5 °C');
   });
 
+  it('keeps the unit under a dead value like the original', async () => {
+    const c = await mount({}, hass(st('unavailable', { unit_of_measurement: 'min' })));
+    expect(val(c).textContent.replace(/\s+/g, ' ').trim()).toBe('-- min');
+  });
+
   it('tapping the value opens more-info, with no hass-action', async () => {
     const c = await mount();
     const events: CustomEvent[] = [];

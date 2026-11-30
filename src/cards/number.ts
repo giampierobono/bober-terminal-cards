@@ -148,7 +148,7 @@ export class BoberNumberCard extends BoberBaseCard<BoberNumberConfig> {
         </button>
         <div class="step-val ${dead ? 'd' : 'c'}" ${press({ tap: () => this.openInfo(id) })}>
           ${dead ? '--' : formatNumber(this.hass, v, dec)}${
-            unit && !dead ? html`<span class="d unit">&nbsp;${unit}</span>` : nothing
+            unit ? html`<span class="d unit">&nbsp;${unit}</span>` : nothing
           }
         </div>
         <button class="btn" ?disabled=${dead || v >= hi} ${press({ tap: () => go(step) })}>
