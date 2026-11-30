@@ -166,7 +166,7 @@ export class BoberEventLogCard extends BoberBaseCard<BoberEventLogConfig> {
         scrollbar-color: rgba(0, 255, 156, 0.3) transparent;
       }
       .log .row {
-        grid-template-columns: max-content minmax(0, 1fr) auto;
+        grid-template-columns: var(--time-w, 8ch) minmax(0, 1fr) auto;
         font-size: 11px;
         padding: 3px 2px;
       }
@@ -222,11 +222,13 @@ export class BoberEventLogCard extends BoberBaseCard<BoberEventLogConfig> {
     const events = attributeOf(this.hass, c.entity, 'events');
     const rows = typeof c.rows === 'number' && c.rows > 0 ? c.rows : DEFAULT_ROWS;
     const lines = eventLines(events, c.quiet ?? [], rows, this.hass);
+    // One time column for the whole card (monospace), so the rows line up.
+    const timeWidth = Math.max(8, ...lines.map((l) => l.time.length));
     return html`<div class="title">
         <span><b>&gt; ${c.title || 'EVENT.LOG'}</b></span>
         <span>${lines.length} events · ${lastAgo(events, Date.now())}</span>
       </div>
-      <div class="log">
+      <div class="log" style="--time-w: ${timeWidth}ch">
         ${
           lines.length
             ? lines.map((l) => this.renderLine(l))

@@ -124,21 +124,24 @@ function profileDate(
 
 /**
  * The time of day of `d` in the profile's `time_format`: `language` (default) the UI
- * language's clock, `system` the browser's, `12` or `24` a 12 or 24 hour clock.
+ * language's clock, `system` the browser's, `12` or `24` a 12 or 24 hour clock. A 24-hour
+ * hour is padded (`09:05`), a 12-hour one is not (`9:05 AM`).
  */
 export function formatClock(hass: HomeAssistant | undefined, d: Date, seconds = false): string {
   const timeFmt = hass?.locale?.time_format;
   const locale = timeFmt === 'system' ? undefined : hass?.locale?.language || 'en';
   const clock: Intl.DateTimeFormatOptions =
     timeFmt === '12' ? { hour12: true } : timeFmt === '24' ? { hourCycle: 'h23' } : {};
-  return plainSpaces(
-    dateFormatter(locale, {
-      hour: 'numeric',
-      minute: '2-digit',
-      ...(seconds ? { second: '2-digit' } : {}),
-      ...clock,
-    }).format(d),
-  );
+  const options = (hour: 'numeric' | '2-digit'): Intl.DateTimeFormatOptions => ({
+    hour,
+    minute: '2-digit',
+    ...(seconds ? { second: '2-digit' } : {}),
+    ...clock,
+  });
+  // A 24-hour clock (chosen, or resolved from the language) pads the hour: `09:05`.
+  const cycle = dateFormatter(locale, options('numeric')).resolvedOptions().hourCycle;
+  const is24 = cycle === 'h23' || cycle === 'h24';
+  return plainSpaces(dateFormatter(locale, options(is24 ? '2-digit' : 'numeric')).format(d));
 }
 
 /** Day and short month of `d` in the profile's language, upper-case: `30 NOV`, `1 DIC`. */

@@ -96,6 +96,22 @@ describe('format helpers', () => {
     expect(formatClock(prof({ time_format: '24', language: 'en-US' }), d, false)).toBe('14:05');
     expect(formatClock(undefined, new Date(2026, 10, 30, 0, 5, 9), true)).toBe('12:05:09 AM');
   });
+  it('24-hour clocks pad the hour, 12-hour clocks do not', () => {
+    const am = new Date(2026, 10, 30, 9, 5, 7);
+    const prof = (locale: Record<string, unknown>) =>
+      hass({}, { locale: { language: 'it', ...locale } });
+    expect(formatClock(prof({}), am)).toBe('09:05');
+    expect(formatClock(prof({}), am, true)).toBe('09:05:07');
+    expect(formatClock(prof({ time_format: '24', language: 'en-US' }), am)).toBe('09:05');
+    expect(formatClock(prof({ language: 'en-US' }), am)).toBe('9:05 AM');
+    expect(formatClock(prof({ time_format: '12' }), am)).toBe('9:05 AM');
+    expect(formatClock(prof({ time_format: '24' }), new Date(2026, 10, 30, 0, 5))).toBe('00:05');
+    expect(formatClock(prof({ time_format: '12' }), new Date(2026, 10, 30, 0, 5))).toBe('12:05 AM');
+    expect(formatDateTime(prof({}), new Date(2026, 10, 30, 9, 5).toISOString())).toBe(
+      '30/11/2026 09:05',
+    );
+    expect(formatTimestamp(prof({}), am, true)).toBe('30/11/2026 09:05:07');
+  });
   it('formatDayMonth is the day and the short month of the language, upper-case', () => {
     const lang = (language: string) => hass({}, { locale: { language } });
     expect(formatDayMonth(lang('it'), new Date(2026, 10, 30))).toBe('30 NOV');

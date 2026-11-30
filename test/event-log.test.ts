@@ -58,7 +58,7 @@ describe('eventLines', () => {
     const prof = (locale: Record<string, unknown>) =>
       hass({}, { locale: { language: 'it', ...locale } });
     const it24 = eventLines(ev, [], 25, prof({}));
-    expect(it24.map((l) => l.time)).toEqual(['14:05:09', '9:05:07']);
+    expect(it24.map((l) => l.time)).toEqual(['14:05:09', '09:05:07']);
     expect(it24.map((l) => l.daySep)).toEqual(['1 DIC', '30 NOV']);
     const us = eventLines(ev, [], 25, prof({ language: 'en-US', time_format: '12' }));
     expect(us.map((l) => l.time)).toEqual(['2:05:09 PM', '9:05:07 AM']);
@@ -164,6 +164,27 @@ describe('lastAgo', () => {
   });
 });
 
+describe('time column', () => {
+  const logStyle = async (events: unknown, locale: Record<string, unknown>) => {
+    const h = hass({ [E]: ent('ok', { events }, E) }, { locale: { language: 'en', ...locale } });
+    const card = await mount({}, h);
+    const style = card.shadowRoot!.querySelector('.log')!.getAttribute('style') ?? '';
+    return /--time-w:\s*([^;]+)/.exec(style)?.[1].trim() ?? '';
+  };
+  it('is as wide as the longest time of the card, in ch', async () => {
+    const ev = [
+      { t: at(2026, 11, 5, 23, 5, 7), id: 'a.b', to: 'on' },
+      { t: at(2026, 11, 5, 9, 5, 7), id: 'a.b', to: 'off' },
+    ];
+    expect(await logStyle(ev, { time_format: '12' })).toBe('11ch');
+    expect(await logStyle(ev, { time_format: '24' })).toBe('8ch');
+    expect(await logStyle([ev[1]], { time_format: '12' })).toBe('10ch');
+  });
+  it('has a minimum for an empty log', async () => {
+    expect(await logStyle([], {})).toBe('8ch');
+  });
+});
+
 describe('render', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
@@ -265,7 +286,7 @@ describe('css', () => {
   it('scrolls inside a 420px box', () => {
     expect(css).toMatch(/\.log \{\s*max-height: 420px;\s*overflow-y: auto;/);
     expect(css).toMatch(
-      /\.log \.row \{\s*grid-template-columns: max-content minmax\(0, 1fr\) auto;/,
+      /\.log \.row \{\s*grid-template-columns: var\(--time-w, 8ch\) minmax\(0, 1fr\) auto;/,
     );
   });
   it('ports the day separator and arrow cell styles as classes', () => {
