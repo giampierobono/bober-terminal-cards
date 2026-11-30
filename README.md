@@ -247,7 +247,7 @@ digits) are never changed. Compact byte and memory values with a unit suffix (`1
 `12345M`) have no grouping, only the decimal separator.
 
 **Dates and times.** Every date and time follows the profile (`30/11/2026 14:05` or
-`11/30/2026, 2:05 PM`): the `date` rows of `bober-terminal-kv`, the header timestamp, the
+`11/30/2026, 2:05 PM`; a 24-hour hour is padded, `09:05`): the `date` rows of `bober-terminal-kv`, the header timestamp, the
 camera HUD clock and the times and day separators (`30 NOV`) of `bober-terminal-event-log`.
 Not affected: relative times (`5M AGO`, `5m ago`) and the `bober-terminal-clock` card, which
 has its own `time_format` and `date_format`.
