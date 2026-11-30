@@ -148,7 +148,7 @@ describe('bober-header', () => {
     expect(text(card, '.prompt')).toBe('root@house:~# ./home█');
   });
 
-  it('renders the anomaly verdict with joined issues and a red border', async () => {
+  it('renders the anomaly verdict with joined issues, border not red without health', async () => {
     const card = await mountCard<BoberHeaderCard>(
       'bober-header',
       {
@@ -163,7 +163,27 @@ describe('bober-header', () => {
     expect(card.shadowRoot!.querySelector('.verdict .alarm')!.textContent).toBe(
       '[ !! ] ANOMALY DETECTED',
     );
-    expect(haCard(card).classList.contains('bad')).toBe(true);
+    expect(haCard(card).classList.contains('bad')).toBe(false);
+  });
+
+  it('turns the border red only when health_entity is set and not on', async () => {
+    const issue = {
+      checks: [{ entity: 'binary_sensor.a', message: 'WAN DOWN' }],
+      limits: [{ entity: 'sensor.t', max: 30, message: 'HOT' }],
+    };
+    const healthy = await mountCard<BoberHeaderCard>(
+      'bober-header',
+      { ...issue, health_entity: 'binary_sensor.h' },
+      h({ 'binary_sensor.a': 'off', 'sensor.t': '40', 'binary_sensor.h': 'on' }),
+    );
+    expect(text(healthy, '.verdict')).toContain('ANOMALY DETECTED');
+    expect(haCard(healthy).classList.contains('bad')).toBe(false);
+    const sick = await mountCard<BoberHeaderCard>(
+      'bober-header',
+      { ...issue, health_entity: 'binary_sensor.h' },
+      h({ 'binary_sensor.a': 'on', 'sensor.t': '20', 'binary_sensor.h': 'off' }),
+    );
+    expect(haCard(sick).classList.contains('bad')).toBe(true);
   });
 
   it('shows HEALTH CHECK FAILED when health is off without issues', async () => {
