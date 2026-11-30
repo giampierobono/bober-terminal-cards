@@ -13,7 +13,7 @@ import { TemplateController } from '../shared/template';
 import type { HassEntity, HomeAssistant } from '../shared/types';
 
 export interface CoverRow {
-  label: string;
+  label?: string | null;
   entity: string;
   auto_entity?: string | null;
   lock_entity?: string | null;
@@ -157,6 +157,13 @@ export class BoberCoversCard extends BoberBaseCard<BoberCoversConfig> {
     });
   }
 
+  /** The row's label, else the cover's friendly name, else its entity id. */
+  private rowName(r: CoverRow): string {
+    if (r.label) return r.label;
+    const friendly = this.stateObj(r.entity)?.attributes.friendly_name;
+    return typeof friendly === 'string' && friendly !== '' ? friendly : r.entity;
+  }
+
   private renderRow(r: CoverRow): TemplateResult {
     const on = (id?: string | null): boolean => this.stateObj(id)?.state === 'on';
     const locked = on(r.lock_entity);
@@ -187,7 +194,7 @@ export class BoberCoversCard extends BoberBaseCard<BoberCoversConfig> {
       : undefined;
     return html`<div class="cv-row">
       <div class="cv-head" ${press({ tap: () => fireMoreInfo(this, r.entity) })}>
-        <span class="w ell">${r.label}</span>
+        <span class="w ell">${this.rowName(r)}</span>
         <span style=${styleMap({ color: m.color })}>${m.label}</span>
       </div>
       <div class="scale">

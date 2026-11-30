@@ -24,6 +24,16 @@ describe('bober-control', () => {
     expect(card.shadowRoot!.querySelector('.name')!.textContent).toBe('Temp');
   });
 
+  it('lets the name keep room and the state shrink, with the full state as a tooltip', async () => {
+    const styles = (BoberControlCard.styles as unknown as { cssText: string }[])
+      .map((s) => s.cssText)
+      .join('');
+    expect(styles).toContain('grid-template-columns: 18px minmax(5ch, 1fr) minmax(0, max-content)');
+    expect(styles).toMatch(/\.val\s*{[^}]*text-overflow: ellipsis/);
+    const card = await mount({ entity: 'light.k' }, hass({ 'light.k': ent('unavailable') }));
+    expect(card.shadowRoot!.querySelector('.val')!.getAttribute('title')).toBe('UNAVAILABLE');
+  });
+
   it('formats a numeric state with the entity precision and locale', async () => {
     const card = await mount(
       { entity: 'sensor.t' },

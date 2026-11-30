@@ -64,9 +64,9 @@ declare global {
   }
 }
 
-const DEAD_STATES = ['unavailable', 'unknown', 'off', 'idle'];
+const DEAD_STATES = ['unavailable', 'unknown', 'off'];
 
-/** Whether a camera state means a live picture (as the source: anything but a dead state). */
+/** Whether a camera state means a live picture (anything but a dead state; `idle` is a working camera that is not streaming). */
 export function cameraLive(state: string | undefined): boolean {
   return state !== undefined && !DEAD_STATES.includes(state);
 }

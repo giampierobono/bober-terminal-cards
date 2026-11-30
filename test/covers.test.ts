@@ -93,6 +93,16 @@ describe('coverModel', () => {
 });
 
 describe('bober-covers', () => {
+  it('names a row without a label after the friendly name, then the entity id', async () => {
+    const h = hass({
+      [COV]: ent('open', { friendly_name: 'Main Cover' }, COV),
+      [COV2]: ent('open', {}, COV2),
+    });
+    const c = await mount({ rows: [{ entity: COV }, { entity: COV2 }] }, h);
+    const names = [...c.shadowRoot!.querySelectorAll('.cv-head .w')].map((n) => n.textContent);
+    expect(names).toEqual(['Main Cover', COV2]);
+  });
+
   it('validates rows', () => {
     const c = document.createElement('bober-covers') as unknown as {
       setConfig(cfg: unknown): void;

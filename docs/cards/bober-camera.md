@@ -38,7 +38,7 @@ ptz:
 
 ## Tap and hold
 
-The card has no `tap_action` or `hold_action`. A tap on the stream opens the camera's more-info dialog (a `picture-entity` card inside). The pad buttons call `press` on their entity. The state shows `NO SIGNAL` and OFFLINE for `unavailable`, `unknown`, `off` and `idle`.
+The card has no `tap_action` or `hold_action`. A tap on the stream opens the camera's more-info dialog (a `picture-entity` card inside). The pad buttons call `press` on their entity. The state shows `NO SIGNAL` and OFFLINE for `unavailable`, `unknown` and `off`. A camera that is `idle` (the usual state of many integrations while the picture works) counts as live.
 
 ## Editor fields
 

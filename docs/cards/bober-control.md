@@ -34,7 +34,7 @@ tap_action:
 
 ## Tap and hold
 
-A tap toggles the entity and a hold opens its more-info dialog, unless `tap_action` or `hold_action` say otherwise. A hold is a press of 500 ms or more. An unavailable entity shows `[ UNAVAILABLE ]`.
+A tap toggles the entity and a hold opens its more-info dialog, unless `tap_action` or `hold_action` say otherwise. A hold is a press of 500 ms or more. An unavailable entity shows `[ UNAVAILABLE ]`. In a narrow cell the state is cut with an ellipsis before the name shrinks below five characters, and the full state is the tooltip.
 
 ## Editor fields
 

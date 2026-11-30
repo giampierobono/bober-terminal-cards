@@ -14,12 +14,12 @@ Rows of covers with a position bar, OPEN / STOP / CLOSE buttons and optional AUT
 
 Each item of `rows`:
 
-| Option        | Type   | Default | Description                                                                                    |
-| ------------- | ------ | ------- | ---------------------------------------------------------------------------------------------- |
-| `label`       | string | —       | Row name.                                                                                      |
-| `entity`      | entity | —       | Required. A `cover` entity.                                                                    |
-| `auto_entity` | entity | none    | Adds an AUTO button that toggles this entity; lit while it is `on`.                            |
-| `lock_entity` | entity | none    | Adds a LOCK button that toggles this entity. While it is `on`, all cover buttons are disabled. |
+| Option        | Type   | Default     | Description                                                                                    |
+| ------------- | ------ | ----------- | ---------------------------------------------------------------------------------------------- |
+| `label`       | string | entity name | Row name. Without it the row shows the cover's friendly name, else its entity id.              |
+| `entity`      | entity | —           | Required. A `cover` entity.                                                                    |
+| `auto_entity` | entity | none        | Adds an AUTO button that toggles this entity; lit while it is `on`.                            |
+| `lock_entity` | entity | none        | Adds a LOCK button that toggles this entity. While it is `on`, all cover buttons are disabled. |
 
 OPEN is disabled at 100%, CLOSE at 0%; all three are disabled for an unavailable cover. The position comes from `current_position`, else 100 for `open` and 0 for `closed`.
 

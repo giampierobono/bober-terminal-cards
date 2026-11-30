@@ -74,7 +74,7 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
         box-sizing: border-box;
         cursor: pointer;
         display: grid;
-        grid-template-columns: 18px minmax(0, 1fr) auto;
+        grid-template-columns: 18px minmax(5ch, 1fr) minmax(0, max-content);
         column-gap: 8px;
         align-items: center;
       }
@@ -92,6 +92,8 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
         font-size: 11px;
         letter-spacing: 0.08em;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
     `,
   ];
@@ -114,10 +116,11 @@ export class BoberControlCard extends BoberBaseCard<BoberControlConfig> {
     const name = c.name ?? (s?.attributes.friendly_name as string | undefined) ?? c.entity;
     const unit = s?.attributes.unit_of_measurement as string | undefined;
     const text = (s ? formatEntityNumber(this.hass, s) : 'unavailable').toUpperCase();
+    const full = `${text}${unit ? ` ${unit}` : ''}`;
     const cls = stateClass(s?.state);
     return html`${renderIcon(c.icon, 16, { cls, placeholder: true })}
       <span class="name ell">${name}</span>
-      <span class="val ${cls}">[ ${text}${unit ? ` ${unit}` : ''} ]</span>`;
+      <span class="val ${cls}" title=${full}>[ ${full} ]</span>`;
   }
 }
 

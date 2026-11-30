@@ -73,12 +73,13 @@ async function mount(config: Record<string, unknown> = {}, camState: string | nu
 }
 
 describe('cameraLive', () => {
-  it('is true for streaming and recording', () => {
+  it('is true for streaming, recording and idle (a working camera that is not streaming)', () => {
     expect(cameraLive('streaming')).toBe(true);
     expect(cameraLive('recording')).toBe(true);
+    expect(cameraLive('idle')).toBe(true);
   });
   it('is false for dead states and a missing state', () => {
-    for (const s of ['unavailable', 'unknown', 'off', 'idle', undefined]) {
+    for (const s of ['unavailable', 'unknown', 'off', undefined]) {
       expect(cameraLive(s)).toBe(false);
     }
   });
@@ -98,12 +99,19 @@ describe('bober-camera', () => {
   });
 
   it('shows OFFLINE, NO SIGNAL and the state when dead; label defaults to CAM', async () => {
-    const c = await mount({}, 'idle');
+    const c = await mount({}, 'off');
     expect(text(c, '.top > span')).toBe('○ OFFLINE · CAM');
     expect(root(c).querySelector('.hud')!.classList.contains('down')).toBe(true);
     expect(text(c, '.nosig .r')).toBe('NO SIGNAL');
-    expect(text(c, '.nosig .d')).toBe('idle');
-    expect(root(c).querySelectorAll('.bottom > span')[1].textContent).toBe('IDLE');
+    expect(text(c, '.nosig .d')).toBe('off');
+    expect(root(c).querySelectorAll('.bottom > span')[1].textContent).toBe('OFF');
+  });
+
+  it('shows an idle camera as live, without NO SIGNAL', async () => {
+    const c = await mount({}, 'idle');
+    expect(text(c, '.top > span')).toBe('● REC · CAM');
+    expect(root(c).querySelector('.nosig')).toBeNull();
+    expect(root(c).querySelector('.hud')!.classList.contains('down')).toBe(false);
   });
 
   it('treats a missing entity as unavailable and shows its id', async () => {

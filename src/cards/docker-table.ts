@@ -14,7 +14,6 @@ import type { HomeAssistant } from '../shared/types';
 
 export interface BoberDockerTableConfig {
   type: string;
-  entity?: string;
   title?: string;
   containers_entity: string;
   stats_entity?: string;
@@ -22,7 +21,6 @@ export interface BoberDockerTableConfig {
 
 /** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
 export const CONFIG_KEYS = [
-  'entity',
   'title',
   'containers_entity',
   'stats_entity',
