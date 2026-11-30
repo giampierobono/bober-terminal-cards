@@ -47,16 +47,32 @@ describe('bober-gallery', () => {
     expect(c.shadowRoot!.querySelector('.title')!.textContent).toMatch(/SNAPSHOTS.*tap to open/s);
   });
 
-  it('hides an image that fails to load and treats a bad src as plain data', async () => {
+  it('hides an image that fails to load and shows it again for a new URL', async () => {
     const c = await mount();
-    const img = shots(c)[0].querySelector('img')!;
-    img.dispatchEvent(new Event('error'));
+    const first = shots(c)[0];
+    expect(first.querySelector('.empty')!.getAttribute('aria-hidden')).toBe('true');
+    first.querySelector('img')!.dispatchEvent(new Event('error'));
     await c.updateComplete;
     expect(shots(c)[0].querySelector('img')).toBeNull();
     expect(shots(c)[0].querySelector('.empty')!.textContent).toBe('NO DATA');
+    expect(shots(c)[0].querySelector('.empty')!.hasAttribute('aria-hidden')).toBe(false);
+    // The same URL stays hidden; a new URL (a rotated token) renders again.
+    c.hass = hass({
+      ...states(),
+      [A]: ent('2026-11-29T11:55:00Z', { entity_picture: '/new.jpg' }, A),
+    });
+    await c.updateComplete;
+    const img = shots(c)[0].querySelector('img')!;
+    expect(img.getAttribute('src')).toBe('/new.jpg');
+    expect(shots(c)[0].querySelector('.empty')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('binds a hostile picture URL as an attribute, never as HTML', async () => {
+    const c = await mount();
     const evil = '"><script>x</script>';
     c.hass = hass({ ...states(), [A]: ent('1', { entity_picture: evil }, A) });
     await c.updateComplete;
+    expect(shots(c)[0].querySelector('img')!.getAttribute('src')).toBe(evil);
     expect(c.shadowRoot!.querySelector('script')).toBeNull();
   });
 

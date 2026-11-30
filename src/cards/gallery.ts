@@ -141,7 +141,7 @@ export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
               />`
             : nothing
         }
-        <span class="d empty">NO DATA</span>
+        <span class="d empty" aria-hidden=${src ? 'true' : nothing}>NO DATA</span>
       </div>
       <div class="cap">
         <span class="w ell">${im.label || im.entity}</span
