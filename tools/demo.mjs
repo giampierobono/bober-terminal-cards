@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Throwaway Home Assistant demo instance for screenshots and empty-instance checks.
-// Usage: node tools/demo.mjs up|down   (DEMO_EMPTY=1 skips the demo integration)
+// Usage: node tools/demo.mjs up|down   (DEMO_EMPTY=1 skips the demo integration; DEMO_IMAGE=<image> tests another HA version)
 // Container "bober-demo" on 127.0.0.1:8124 (bridge network). Never touches any other container.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -164,6 +164,21 @@ async function addAreas(conn) {
 
 async function configure(accessToken) {
   const conn = await createConnection({ auth: createLongLivedTokenAuth(BASE, accessToken) });
+  const send = conn.sendMessagePromise.bind(conn);
+  // Integrations load after onboarding: retry "Unknown command" for a while, and name the
+  // command in a failure.
+  conn.sendMessagePromise = async (msg) => {
+    for (let i = 0; ; i++) {
+      try {
+        return await send(msg);
+      } catch (err) {
+        const text = err?.message ?? err?.code ?? JSON.stringify(err);
+        if (!/unknown command/i.test(text) || i >= 15)
+          throw new Error(`${msg.type}: ${text}`, { cause: err });
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+    }
+  };
   try {
     const long = await conn.sendMessagePromise({
       type: 'auth/long_lived_access_token',
@@ -171,6 +186,13 @@ async function configure(accessToken) {
       lifespan: 365,
     });
     secret('token', long);
+    if (process.env.DEMO_IMAGE) {
+      await conn.sendMessagePromise({
+        type: 'lovelace/resources/create',
+        res_type: 'module',
+        url: '/local/bober-terminal-cards.js',
+      });
+    }
     await conn.sendMessagePromise({
       type: 'lovelace/dashboards/create',
       url_path: 'bober-terminal',
@@ -185,11 +207,14 @@ async function configure(accessToken) {
       url_path: 'bober-terminal',
       config: { strategy: { type: 'custom:bober-terminal' } },
     });
-    await conn.sendMessagePromise({
-      type: 'frontend/set_user_data',
-      key: 'core',
-      value: { selectedTheme: { theme: THEME, dark: true } },
-    });
+    // Older Home Assistant versions do not know this command; the set_theme calls below cover them.
+    await conn
+      .sendMessagePromise({
+        type: 'frontend/set_user_data',
+        key: 'core',
+        value: { selectedTheme: { theme: THEME, dark: true } },
+      })
+      .catch((err) => console.log(`user data not set (${err?.message ?? err})`));
     // Default theme for every browser, since a fresh browser profile may ignore the user data.
     for (const mode of [undefined, 'dark']) {
       await conn.sendMessagePromise({
@@ -237,6 +262,13 @@ async function up() {
     const without = yaml.replace(/^demo:\n\n?/m, '');
     if (without === yaml) throw new Error('could not remove demo: from configuration.yaml');
     yaml = without;
+  }
+  if (process.env.DEMO_IMAGE) {
+    // Older Home Assistant versions do not know `resource_mode`: the resource is added through
+    // the websocket API instead (see configure).
+    const storage = yaml.replace(/^lovelace:\n(?: {2}.*\n)+/m, '');
+    if (storage === yaml) throw new Error('could not remove lovelace: from configuration.yaml');
+    yaml = storage;
   }
   writeFileSync(join(DIR, 'config', 'configuration.yaml'), yaml);
 
