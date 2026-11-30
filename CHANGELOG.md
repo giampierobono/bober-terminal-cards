@@ -47,6 +47,9 @@ entity, hold_entity}]}]`, `min` button width). Tap toggles (`homeassistant.toggl
   domains), hold opens more-info of `hold_entity` or the entity; `binary_sensor` / `sensor`
   buttons are read-only (dashed). Lights show brightness and colour; an unavailable button is
   disabled and struck through; a row `entity` shows its state or `OFFLINE`. 12 columns, auto height.
+- `bober-covers`: cover rows (`rows: [{label, entity, auto_entity, lock_entity}]`) with position bar,
+  OPEN / STOP / CLOSE and optional AUTO and LOCK toggles; a locked, offline or end-of-travel
+  button is disabled; the row header opens more-info. 12 columns, auto height.
 - `bober-gauges`: row of ring gauges (up to 4 columns, 2 on narrow screens) with
   `warn`/`bad` thresholds (`invert` for low-is-bad), `max` and `unit`, plus a footer of
   values (`text`, `rate` or fixed `decimals`, several entities per entry). 12 columns, auto height.

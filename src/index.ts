@@ -14,6 +14,7 @@ import './cards/number';
 import './cards/select';
 import './cards/setpoint';
 import './cards/switchboard';
+import './cards/covers';
 import './cards/tile';
 import './cards/uplink';
 import './cards/vacuum';
