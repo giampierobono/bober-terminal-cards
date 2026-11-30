@@ -65,8 +65,12 @@ entity, hold_entity}]}]`, `min` button width). Tap toggles (`homeassistant.toggl
   1 s clock, the name and the state, and `NO SIGNAL` when the camera is down. Optional
   `ptz` pad (`left`/`right`/`up`/`down`) pressing `button` or `input_button` entities.
   12 columns, auto height.
-- `bober-header`: `meta` accepts plain text or a Home Assistant template (`{{ ... }}`),
-  rendered live over the websocket `render_template` subscription.
+- `bober-header`: shell-prompt banner (`prompt`, `command` with a blinking cursor, `tagline`,
+  `meta`) with a global verdict: `ALL SYSTEMS NOMINAL`, or `ANOMALY DETECTED` with the failed
+  `checks`, `limits` (fixed or entity bounds), `problems_entity` and `health_entity`, plus an
+  optional uptime and a 1 s clock. Draws the view sweep, one band per page however many headers
+  there are (`sweep: false` opts out). `meta` accepts plain text or a Home Assistant template
+  (`{{ ... }}`), rendered live over the websocket `render_template` subscription. Full width.
 - Visual editors (`getConfigForm`) and stub configs for every card.
 
 ### Shared foundation
