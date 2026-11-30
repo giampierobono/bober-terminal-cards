@@ -12,3 +12,64 @@ lovelace:
   resources:
     - url: /local/bober-terminal-cards.js
       type: module
+
+# Generic data for the advanced cards: the shapes from docs/data-formats.md.
+template:
+  - sensor:
+      - name: Docker containers
+        unique_id: demo_docker_containers
+        state: ok
+        attributes:
+          containers: >-
+            {{ '[{"name":"web","state":"running","health":"healthy","status":"Up 3 days"},{"name":"db","state":"restarting","health":"none","status":"Restarting (1) 5 seconds ago"},{"name":"cache","state":"running","health":"healthy","status":"Up 3 days"},{"name":"worker","state":"running","health":"unhealthy","status":"Up 2 hours (unhealthy)"},{"name":"proxy","state":"running","health":"healthy","status":"Up 12 days"}]' | from_json }}
+      - name: Docker container stats
+        unique_id: demo_docker_container_stats
+        state: ok
+        attributes:
+          containers: >-
+            {{ '[{"name":"web","cpu_percent":1.2,"memory_usage_mib":84.5},{"name":"db","cpu_percent":0.0,"memory_usage_mib":0},{"name":"cache","cpu_percent":0.4,"memory_usage_mib":31.2},{"name":"worker","cpu_percent":6.8,"memory_usage_mib":212.7},{"name":"proxy","cpu_percent":0.2,"memory_usage_mib":18.9}]' | from_json }}
+      - name: Wireguard peers
+        unique_id: demo_wireguard_peers
+        state: ok
+        attributes:
+          interfaces: >-
+            {{ '[{"name":"wg0","peers":[{"name":"peer_phone","connected":true,"allowed_ips":"10.8.0.2/32","endpoint":"203.0.113.7:51820","latest_handshake_age_seconds":42,"transfer_rx":1048576,"transfer_tx":524288},{"name":"peer_laptop","connected":false,"allowed_ips":"10.8.0.3/32","endpoint":"(none)","latest_handshake_age_seconds":86400,"transfer_rx":73400320,"transfer_tx":9437184}]}]' | from_json }}
+      - name: Demo cycle remaining
+        unique_id: demo_cycle_remaining
+        unit_of_measurement: min
+        state: '42'
+      - name: Demo cycle total
+        unique_id: demo_cycle_total
+        unit_of_measurement: min
+        state: '90'
+      - name: Demo cycle status
+        unique_id: demo_cycle_status
+        state: Running
+      - name: Event log
+        unique_id: demo_event_log
+        state: ok
+        attributes:
+          events: >-
+            {% set n = now() %}
+            {{ [
+              {'t': (n - timedelta(minutes=3)).isoformat(), 'id': 'binary_sensor.example_door', 'name': 'Front door', 'from': 'off', 'to': 'on'},
+              {'t': (n - timedelta(minutes=41)).isoformat(), 'id': 'binary_sensor.example_door', 'name': 'Front door', 'from': 'on', 'to': 'off'},
+              {'t': (n - timedelta(hours=2)).isoformat(), 'id': 'binary_sensor.example_internet', 'name': 'Internet', 'from': 'off', 'to': 'on'},
+              {'t': (n - timedelta(hours=2, minutes=9)).isoformat(), 'id': 'binary_sensor.example_internet', 'name': 'Internet', 'from': 'on', 'to': 'off'},
+              {'t': (n - timedelta(days=1)).isoformat(), 'id': 'binary_sensor.example_server', 'name': 'Server healthy', 'from': 'off', 'to': 'on'},
+            ] }}
+  - binary_sensor:
+      - name: Demo healthy
+        unique_id: demo_healthy
+        state: 'on'
+  # Pictures for bober-gallery: the demo integration has no image entities.
+  - image:
+      - name: Demo shot 1
+        unique_id: demo_shot_1
+        url: http://127.0.0.1:8123/local/demo-shot-1.png
+      - name: Demo shot 2
+        unique_id: demo_shot_2
+        url: http://127.0.0.1:8123/local/demo-shot-2.png
+      - name: Demo shot 3
+        unique_id: demo_shot_3
+        url: http://127.0.0.1:8123/local/demo-shot-3.png

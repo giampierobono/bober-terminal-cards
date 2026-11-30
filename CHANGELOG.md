@@ -147,6 +147,9 @@
 - The ES bundle is fully minified.
 - `npm run demo:up` / `demo:down`: throwaway Home Assistant demo container for
   screenshots and almost-empty-instance checks (`DEMO_EMPTY=1`).
+- `node tools/screenshots.mjs`: screenshots of every card, the strategy and the GIFs from the demo
+  instance into `docs/images/`; the demo now has template sensors for the advanced cards and
+  three generated `image.*` entities.
 
 ## 0.1.0
 
