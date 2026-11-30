@@ -1,111 +1,50 @@
 import { fireMoreInfo } from 'bober-core/actions';
-import { BoberBaseCard } from 'bober-core/base-card';
-import {
-  boolField,
-  computeLabel,
-  entityField,
-  firstEntityOf,
-  type HaConfigForm,
-  textField,
-} from 'bober-core/editor';
-import { formatNumber } from 'bober-core/format';
+import { FanCardLogic, type FanModel, type FanStatus } from 'bober-core/cards/fan';
 import { press } from 'bober-core/press';
 import { registerCard } from 'bober-core/register';
-import { callService } from 'bober-core/services';
-import type { HassEntity, HomeAssistant } from 'bober-core/types';
 import { css, html, nothing, svg, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
 import { LEVEL_COLOR, renderTitle } from '../shared/panel';
 import { boberStyles, panelStyles } from '../shared/styles';
 
-export interface BoberFanConfig {
-  type: string;
-  entity?: string;
-  title?: string;
-  source?: string;
-  presets?: string[] | null;
-  speeds?: boolean | null;
+// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
+export { CONFIG_KEYS } from 'bober-core/cards/fan';
+
+const STATUS_LOOK: Record<FanStatus, { cls: string; text: string; color: string }> = {
+  offline: { cls: 'r alarm', text: 'OFFLINE', color: LEVEL_COLOR.bad },
+  on: { cls: 'g', text: 'ONLINE', color: LEVEL_COLOR.ok },
+  standby: { cls: 'd', text: 'STANDBY', color: LEVEL_COLOR.off },
+};
+
+/** A preset as shown: underscores as spaces. */
+const presetLabel = (p: string): string => p.replace(/_/g, ' ');
+
+/** The mode line: `--` when off, the preset upper-cased, `MANUAL N%`, or `ON`. */
+export function modeText(m: FanModel): string {
+  switch (m.mode) {
+    case 'off':
+      return '--';
+    case 'preset':
+      return presetLabel(m.preset).toUpperCase();
+    case 'manual':
+      return `MANUAL ${m.pctText}%`;
+    case 'on':
+      return 'ON';
+  }
 }
 
-/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
-export const CONFIG_KEYS = [
-  'entity',
-  'title',
-  'source',
-  'presets',
-  'speeds',
-] as const satisfies readonly (keyof BoberFanConfig)[];
-
-// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
-export type ConfigKeysComplete<
-  T extends true = [Exclude<keyof BoberFanConfig, 'type' | (typeof CONFIG_KEYS)[number]>] extends [
-    never,
-  ]
-    ? true
-    : false,
-> = T;
-
-export interface FanModel {
-  on: boolean;
-  dead: boolean;
-  pct: number;
-  /** Number of speed steps; 0 when the fan has no usable `percentage_step`. */
-  n: number;
-  /** Current speed step, 0..n. */
-  lvl: number;
-  preset: string;
-  /** Seconds per turn, a two-decimal string (`4.5` when the fan is at 0%). */
-  spinS: string;
-  mode: string;
-}
-
-const stepOf = (s: HassEntity): number => Number(s.attributes.percentage_step) || 0;
-
-/** Everything the card derives from a fan's state. */
-export function fanModel(s: HassEntity, hass?: HomeAssistant): FanModel {
-  const a = s.attributes;
-  const on = s.state === 'on';
-  const dead = s.state === 'unavailable' || s.state === 'unknown';
-  const pct = Number(a.percentage) || 0;
-  const step = stepOf(s);
-  const n = step > 0 && step < 100 ? Math.round(100 / step) : 0;
-  const lvl = n && pct ? Math.round(pct / step) : 0;
-  const preset = typeof a.preset_mode === 'string' ? a.preset_mode : '';
-  const spinS = pct ? (2.6 - (2.2 * pct) / 100).toFixed(2) : '4.5';
-  const mode = !on
-    ? '--'
-    : preset
-      ? preset.replace(/_/g, ' ').toUpperCase()
-      : pct
-        ? `MANUAL ${formatNumber(hass, pct, 0)}%`
-        : 'ON';
-  return { on, dead, pct, n, lvl, preset, spinS, mode };
-}
-
-/** The percentage the speed button of step `i` (1-based) asks for. */
-export function speedPercent(i: number, step: number): number {
-  return Math.round(Math.min(100, i * step));
+/** Seconds per rotor turn, a two-decimal string (`4.5` when the fan is at 0%). */
+export function spinSeconds(pct: number): string {
+  return pct ? (2.6 - (2.2 * pct) / 100).toFixed(2) : '4.5';
 }
 
 const BLADE = 'M50 50 C 56 40, 64 30, 52 12 C 44 22, 42 36, 50 50 Z';
 const BLADE_ANGLES = [0, 72, 144, 216, 288];
 
 /** Fan panel: spinning rotor, status, mode, thrust bars, power, speed and preset buttons. */
-export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
-  static getConfigForm(): HaConfigForm {
-    return {
-      schema: [entityField(), textField('title'), textField('source'), boolField('speeds')],
-      computeLabel,
-      computeHelper: (s: { name: string }) =>
-        s.name === 'entity' ? 'Presets are edited in YAML (use the code editor).' : undefined,
-    };
-  }
-
-  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntityOf(hass, ['fan']);
-    return { type: 'custom:bober-terminal-fan', entity: entity ?? 'fan.example' };
-  }
+export class BoberFanCard extends FanCardLogic {
+  static cardType = 'bober-terminal-fan';
 
   static styles = [
     boberStyles,
@@ -171,24 +110,6 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
    */
   private spin?: { spinS: string; delay: string };
 
-  protected validateConfig(config: Partial<BoberFanConfig>): void {
-    if (config.presets != null && !Array.isArray(config.presets)) {
-      throw new Error('presets must be a list');
-    }
-  }
-
-  getCardSize(): number {
-    return 3;
-  }
-
-  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
-    return { columns: 12, rows: 'auto' };
-  }
-
-  private call(service: string, entityId: string, extra: Record<string, unknown> = {}): void {
-    callService(this.hass, 'fan', service, { entity_id: entityId, ...extra });
-  }
-
   /** Animation delay for the current spin; computed when the spin starts or its duration changes. */
   private delayFor(on: boolean, spinS: string): string {
     if (!on) {
@@ -247,26 +168,13 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
 
   protected renderBody(): TemplateResult {
     const c = this.config;
-    const s = this.stateObj();
-    if (!c.entity || !s) return html`<span class="r">NO ENTITY</span>`;
-    const id = c.entity;
-    const m = fanModel(s, this.hass);
-    const { on, dead, n, lvl, preset } = m;
-    const step = stepOf(s);
-    const attr: unknown = s.attributes.preset_modes;
-    // YAML may give numbers (`presets: [1, 2]`); Home Assistant wants text.
-    const presets = (c.presets ?? (Array.isArray(attr) ? attr : [])).map(String);
-    const col = dead ? LEVEL_COLOR.bad : on ? LEVEL_COLOR.ok : LEVEL_COLOR.off;
-    const status = dead
-      ? html`<span class="r alarm">OFFLINE</span>`
-      : on
-        ? html`<span class="g">ONLINE</span>`
-        : html`<span class="d">STANDBY</span>`;
-    const go = (fn: () => void): { tap: () => void } => ({
-      tap: () => {
-        if (!dead) fn();
-      },
-    });
+    const m = this.model();
+    if (!m) return html`<span class="r">NO ENTITY</span>`;
+    const id = m.entityId;
+    const { on, dead, n, lvl, preset, presets } = m;
+    const look = STATUS_LOOK[m.status];
+    const col = look.color;
+    const status = html`<span class=${look.cls}>${look.text}</span>`;
     return html`${renderTitle(
         c.title ?? 'ROTOR',
         html`<span class="link" ${press({ tap: () => fireMoreInfo(this, id) })}
@@ -274,12 +182,12 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
         >`,
       )}
       <div class="panel">
-        <div>${this.renderRotor(col, on, m.spinS)}</div>
+        <div>${this.renderRotor(col, on, spinSeconds(m.pct))}</div>
         <div style="min-width: 0">
           <div class="d label">STATUS</div>
           <div class="status">${status}</div>
           <div class="d label" style="margin-top: 8px">MODE</div>
-          <div class="${on ? 'c' : 'd'} ell mode">${m.mode}</div>
+          <div class="${on ? 'c' : 'd'} ell mode">${modeText(m)}</div>
           ${
             n
               ? html`<div class="d label" style="margin-top: 8px">
@@ -299,22 +207,18 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
         <button
           class="btn pwr ${on ? 'on' : ''}"
           ?disabled=${dead}
-          ${press(go(() => this.call(on ? 'turn_off' : 'turn_on', id)))}
+          ${press({ tap: () => this.togglePower(m) })}
         >
           ⏻ ${on ? 'ON' : 'OFF'}
         </button>
         ${
-          c.speeds !== false && n
+          m.speeds
             ? Array.from({ length: n }, (_, k) => k + 1).map(
                 (i) =>
                   html`<button
                     class="btn ${on && !preset && lvl === i ? 'on' : ''}"
                     ?disabled=${dead}
-                    ${press(
-                      go(() => {
-                        this.call('set_percentage', id, { percentage: speedPercent(i, step) });
-                      }),
-                    )}
+                    ${press({ tap: () => this.setSpeed(m, i) })}
                   >
                     ${'▮'.repeat(i)}
                   </button>`,
@@ -326,13 +230,9 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
             html`<button
               class="btn ${on && preset === p ? 'on' : ''}"
               ?disabled=${dead}
-              ${press(
-                go(() => {
-                  this.call('set_preset_mode', id, { preset_mode: p });
-                }),
-              )}
+              ${press({ tap: () => this.setPreset(m, p) })}
             >
-              ${p.replace(/_/g, ' ')}
+              ${presetLabel(p)}
             </button>`,
         )}
       </div>`;
@@ -341,7 +241,7 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
 
 registerCard(
   {
-    type: 'bober-terminal-fan',
+    type: BoberFanCard.cardType,
     name: 'Bober Fan',
     description: 'Fan panel with a spinning rotor, speed steps and presets',
   },

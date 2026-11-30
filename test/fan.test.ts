@@ -1,6 +1,7 @@
+import { fanModel } from 'bober-core/cards/fan';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberFanCard, fanModel, speedPercent } from '../src/cards/fan';
+import { BoberFanCard, modeText, spinSeconds } from '../src/cards/fan';
 import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 const ID = 'fan.air';
@@ -21,40 +22,26 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('fanModel', () => {
-  it('counts the speed steps and the current level', () => {
-    const m = fanModel(fan('on')[ID]);
-    expect(m).toMatchObject({ on: true, dead: false, pct: 66, n: 3, lvl: 2 });
-    expect(fanModel(fan('on', { percentage_step: 0 })[ID]).n).toBe(0);
-    expect(fanModel(fan('on', { percentage_step: 100 })[ID]).n).toBe(0);
-    expect(fanModel(fan('on', { percentage_step: undefined })[ID]).n).toBe(0);
-    expect(fanModel(fan('on', { percentage: 0 })[ID]).lvl).toBe(0);
-  });
+describe('fan look', () => {
+  const model = (state: string, attrs: Record<string, unknown> = {}, h = hass({})) =>
+    fanModel({ entity: ID }, fan(state, attrs)[ID], h)!;
 
   it('spin duration follows the percentage', () => {
-    const spin = (p: number) => fanModel(fan('on', { percentage: p })[ID]).spinS;
-    expect(spin(0)).toBe('4.5');
-    expect(spin(100)).toBe('0.40');
-    expect(spin(50)).toBe('1.50');
+    expect(spinSeconds(0)).toBe('4.5');
+    expect(spinSeconds(100)).toBe('0.40');
+    expect(spinSeconds(50)).toBe('1.50');
   });
 
   it('mode text writes the percentage in the digits of the profile', () => {
-    const fa = hass({}, { locale: { language: 'fa' } });
-    expect(fanModel(fan('on')[ID], fa).mode).toBe('MANUAL ۶۶%');
+    expect(modeText(model('on', {}, hass({}, { locale: { language: 'fa' } })))).toBe('MANUAL ۶۶%');
   });
 
   it('mode text', () => {
-    expect(fanModel(fan('off')[ID]).mode).toBe('--');
-    expect(fanModel(fan('on', { preset_mode: 'auto_mode' })[ID]).mode).toBe('AUTO MODE');
-    expect(fanModel(fan('on')[ID]).mode).toBe('MANUAL 66%');
-    expect(fanModel(fan('on', { percentage: 0 })[ID]).mode).toBe('ON');
-    expect(fanModel(fan('unavailable')[ID])).toMatchObject({ dead: true, on: false, mode: '--' });
-  });
-
-  it('speedPercent is the rounded step multiple capped at 100', () => {
-    expect(speedPercent(1, 33.33)).toBe(33);
-    expect(speedPercent(3, 33.33)).toBe(100);
-    expect(speedPercent(4, 25)).toBe(100);
+    expect(modeText(model('off'))).toBe('--');
+    expect(modeText(model('on', { preset_mode: 'auto_mode' }))).toBe('AUTO MODE');
+    expect(modeText(model('on'))).toBe('MANUAL 66%');
+    expect(modeText(model('on', { percentage: 0 }))).toBe('ON');
+    expect(modeText(model('unavailable'))).toBe('--');
   });
 });
 
@@ -240,25 +227,7 @@ describe('bober-terminal-fan', () => {
     expect(el.getAttribute('style')).not.toBe(style);
   });
 
-  it('re-renders only for its own entity', async () => {
-    const own = fan('on');
-    const c = await mount({}, hass(own));
-    const spy = vi.spyOn(c as unknown as { renderBody(): unknown }, 'renderBody');
-    c.hass = hass({ ...own, 'sensor.z': ent('1', {}, 'sensor.z') });
-    await c.updateComplete;
-    expect(spy).not.toHaveBeenCalled();
-    c.hass = hass({ ...fan('off'), 'sensor.z': ent('1', {}, 'sensor.z') });
-    await c.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
-
-  it('editor: scalar fields, entity pick and fallback', () => {
-    const form = BoberFanCard.getConfigForm();
-    expect(form.schema.map((s) => s.name)).toEqual(['entity', 'title', 'source', 'speeds']);
-    expect(form.schema[3].selector).toEqual({ boolean: {} });
-    expect(form.computeHelper?.({ name: 'entity' })).toMatch(/YAML/);
-    const h = hass({ 'light.k': ent('on', {}, 'light.k'), ...fan('on', {}, 'fan.f') });
-    expect(BoberFanCard.getStubConfig(h).entity).toBe('fan.f');
-    expect(BoberFanCard.getStubConfig(hass({})).entity).toBe('fan.example');
+  it('stub type is custom:bober-terminal-fan', () => {
+    expect(BoberFanCard.getStubConfig(hass({})).type).toBe('custom:bober-terminal-fan');
   });
 });
