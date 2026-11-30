@@ -360,6 +360,35 @@ async function newContext(
   return context;
 }
 
+const THEME_BACKGROUND = '#020504';
+
+// The body background is transparent under the theme, so read the theme variable instead.
+const themeBackground = () =>
+  getComputedStyle(document.documentElement).getPropertyValue('--primary-background-color').trim();
+
+async function waitForTheme(page) {
+  await page
+    .waitForFunction(
+      (want) =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue('--primary-background-color')
+          .trim() === want,
+      THEME_BACKGROUND,
+      {
+        timeout: 30_000,
+      },
+    )
+    .catch(() => {});
+  await assertTheme(page);
+}
+
+async function assertTheme(page) {
+  const got = await page.evaluate(themeBackground);
+  if (got !== THEME_BACKGROUND) {
+    throw new Error(`theme not applied: --primary-background-color is "${got}"`);
+  }
+}
+
 async function open(page, path, { cards = true } = {}) {
   await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
   if (cards) await page.waitForFunction(hasDeepCard, null, { timeout: 90_000, polling: 200 });
@@ -367,15 +396,7 @@ async function open(page, path, { cards = true } = {}) {
   await page.waitForFunction(() => !document.querySelector('#ha-launch-screen'), null, {
     timeout: 60_000,
   });
-  // Wait for the dark theme: the default light page is #fafafa, not pure white.
-  await page.waitForFunction(
-    () => {
-      const [r, g, b] = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number);
-      return r + g + b < 150;
-    },
-    null,
-    { timeout: 30_000 },
-  );
+  await waitForTheme(page);
   await page.waitForTimeout(3500);
 }
 
@@ -536,7 +557,26 @@ async function themeShots(browser) {
         }
       });
       await page.waitForTimeout(800);
+      // Privacy guard: never save an image that still shows the host's location.
+      const maps = await page.evaluate(() => {
+        let n = 0;
+        const stack = [document];
+        while (stack.length) {
+          const root = stack.pop();
+          for (const el of root.querySelectorAll('*')) {
+            if (el.shadowRoot) stack.push(el.shadowRoot);
+            if (
+              /^ha-(map|locations-editor)$/.test(el.localName) ||
+              /(^|\s)leaflet-/.test(el.getAttribute('class') ?? '')
+            )
+              n += 1;
+          }
+        }
+        return n;
+      });
+      if (maps > 0) throw new Error(`${maps} map element(s) remain on ${path}: not saving ${name}`);
     }
+    await assertTheme(page);
     await page.screenshot({ path: join(THEME_IMAGES, name) });
     await context.close();
   }
