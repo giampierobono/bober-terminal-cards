@@ -153,9 +153,11 @@ export class BoberClockCard extends BoberBaseCard<BoberClockConfig> {
         justify-content: space-between;
         height: 100%;
         min-height: 300px;
+        /* The size container lives here, never on the host or ha-card (see above). */
+        container-type: inline-size;
       }
       .time {
-        font-size: clamp(64px, 6.5vw, 110px);
+        font-size: clamp(36px, min(6.5vw, 30cqw), 110px);
         font-weight: 700;
         line-height: 1;
         letter-spacing: -0.02em;

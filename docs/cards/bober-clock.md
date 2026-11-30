@@ -20,6 +20,8 @@ Advanced card: see [data formats](../data-formats.md#bober-clock).
 
 `time_format` and `date_format` must be text. Other letters in a format are tokens too; wrap fixed text in `[...]`.
 
+The time shrinks to fit its cell, down to 36 px. Long formats such as `hh:mm A` need a wide cell (about 8 of 12 columns); in a narrower one they become small.
+
 The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
 
 ## Examples

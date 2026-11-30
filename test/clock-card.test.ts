@@ -54,7 +54,6 @@ describe('bober-clock', () => {
     const css = cssText();
     expect(css).toMatch(/\.date\s*\{[^}]*text-transform:\s*uppercase/);
     expect(css).toMatch(/\.date\s*\{[^}]*font-size:\s*22px/);
-    expect(css).toMatch(/\.time\s*\{[^}]*font-size:\s*clamp\(64px,\s*6\.5vw,\s*110px\)/);
     expect(css).toMatch(/\.body\s*\{[^}]*font-size:\s*22px/);
   });
 
@@ -119,6 +118,18 @@ describe('bober-clock', () => {
     expect(css).toMatch(/ha-card\s*\{[^}]*content-visibility:\s*visible/);
     const card = await mount({});
     expect(card.hasAttribute('data-bober-fill')).toBe(true);
+  });
+});
+
+describe('time sizing', () => {
+  it('sizes the time to its cell: container on .wrap only, never on host or ha-card', () => {
+    const css = cssText();
+    expect(css).toMatch(/\.wrap\s*\{[^}]*container-type:\s*inline-size/);
+    expect(css).toMatch(
+      /\.time\s*\{[^}]*font-size:\s*clamp\(36px,\s*min\(6\.5vw,\s*30cqw\),\s*110px\)/,
+    );
+    // A container on the host or ha-card would trap the fixed night overlay.
+    expect(css).not.toMatch(/(:host|ha-card)\s*\{[^}]*container-type/);
   });
 });
 
