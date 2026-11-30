@@ -119,6 +119,23 @@ download) and prints one JSON line:
 - The harness only reads: it never clicks or toggles anything. It exits 1 if
   navigation, auth or rendering fails.
 
+## Demo instance
+
+`npm run build && npm run demo:up` starts a throwaway Home Assistant container
+`bober-demo` on `127.0.0.1:8124` (bridge network, same image as a local
+`homeassistant` container if there is one, else `ghcr.io/home-assistant/home-assistant:stable`).
+The config lives in a temp directory with the built bundle in `www/` and the
+sibling `../bober-terminal-theme/themes/` folder. Onboarding is done over the
+REST API with a throwaway user `demo` and a random password; a long-lived token
+is written to `<tmp>/bober-demo/token` (mode 600, never printed). The script
+creates the dashboard `/bober-terminal` using the `custom:bober-terminal`
+strategy, adds a few areas, and sets the Bober Terminal theme (user data plus
+`frontend.set_theme`).
+
+`DEMO_EMPTY=1 npm run demo:up` skips the `demo:` integration, to check the
+strategy on an almost empty instance. `npm run demo:down` removes the
+container and the temp directory. It refuses to start if port 8124 is taken.
+
 ## Writing a card
 
 Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls

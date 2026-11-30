@@ -145,6 +145,8 @@
 - `npm run deploy:dev` (copy the bundle and register the Lovelace resource) and
   `npm run perf` (headless Chromium fps and screenshot harness).
 - The ES bundle is fully minified.
+- `npm run demo:up` / `demo:down`: throwaway Home Assistant demo container for
+  screenshots and almost-empty-instance checks (`DEMO_EMPTY=1`).
 
 ## 0.1.0
 

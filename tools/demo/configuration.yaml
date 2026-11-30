@@ -1,0 +1,14 @@
+# Throwaway demo instance config (see tools/demo.mjs). The line "demo:" is
+# removed when DEMO_EMPTY=1 to get an almost empty instance.
+default_config:
+
+demo:
+
+frontend:
+  themes: !include_dir_merge_named themes
+
+lovelace:
+  resource_mode: yaml
+  resources:
+    - url: /local/bober-terminal-cards.js
+      type: module
