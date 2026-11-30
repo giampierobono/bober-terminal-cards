@@ -205,6 +205,24 @@ describe('bober-camera', () => {
     expect(root(c).querySelector('.cam .placeholder')).not.toBeNull();
   });
 
+  it('does not retry a rejected loader on clock ticks, only when entity or aspect change', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const load = vi.fn(() => Promise.reject(new Error('boom')));
+    (window as HelperWindow).loadCardHelpers = load;
+    const c = await mount();
+    for (let i = 0; i < 3; i++) {
+      vi.advanceTimersByTime(1000);
+      await settle(c);
+    }
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledTimes(1);
+    c.setConfig({ type: 'bober-camera', entity: CAM, aspect: '4x3' });
+    await settle(c);
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
   it('PTZ buttons press their entity and fire no hass-action', async () => {
     const c = await mount({ ptz: PTZ, tap_action: { action: 'more-info' } });
     const call = vi.spyOn(c.hass!, 'callService');

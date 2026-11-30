@@ -217,6 +217,8 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
   private inner?: InnerCard;
   /** `entity|aspect` of the inner card that exists or is being created. */
   private innerKey?: string;
+  /** Key whose loader rejected; not retried (nor warned again) until the key changes. */
+  private failedKey?: string;
 
   protected validateConfig(config: Partial<BoberCameraConfig>): void {
     if (!config.entity || typeof config.entity !== 'string') {
@@ -277,12 +279,13 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
   /** Creates the picture-entity card when there is none yet or its entity or aspect changed. */
   private ensureInner(): void {
     const key = `${this.config.entity}|${this.aspect()}`;
-    if (key === this.innerKey) return;
+    if (key === this.innerKey || key === this.failedKey) return;
     // Outside Home Assistant (tests, very old frontends) the placeholder stays;
     // the key is left unset so a later render retries.
     const load = window.loadCardHelpers;
     if (typeof load !== 'function') return;
     this.innerKey = key;
+    this.failedKey = undefined;
     const config = {
       type: 'picture-entity',
       entity: this.config.entity,
@@ -305,7 +308,10 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
         this.requestUpdate();
       })
       .catch((err: unknown) => {
-        if (this.innerKey === key) this.innerKey = undefined;
+        if (this.innerKey === key) {
+          this.innerKey = undefined;
+          this.failedKey = key;
+        }
         // eslint-disable-next-line no-console -- the stream has no UI for a failure other than staying black.
         console.warn('bober: camera stream card could not be created', err);
       });
