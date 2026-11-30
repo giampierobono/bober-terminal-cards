@@ -170,16 +170,38 @@ describe('renderMarkup', () => {
     expect(el.innerHTML).not.toContain('secret');
   });
 
-  it('never produces svg, math or script from foreign content', () => {
-    const el = mount(
-      // z leads: happy-dom's parser swallows what follows an svg <script> into it.
-      'z<svg><script>alert(1)</script><b>x</b></svg><math><mi>q</mi><mtext><b>m</b></mtext></math>' +
-        '<svg><foreignObject><img src=x onerror=alert(1)></foreignObject></svg>',
-    );
-    expect(el.querySelector('svg, math, script, img, foreignObject')).toBeNull();
-    expectOnlyWhitelisted(el);
-    expect(el.textContent).toContain('z');
+  // happy-dom swallows what follows an svg <script>/<style> into it, so each
+  // foreign-content case gets its own mount and shows its own text, which
+  // keeps every assertion from passing on an empty parse.
+  it('turns an svg with a script into its text, with no svg or script', () => {
+    const el = mount('a<svg><b>x</b><script>alert(1)</script></svg>');
+    expect(el.textContent).toContain('a');
+    expect(el.textContent).toContain('x');
     expect(el.textContent).not.toContain('alert');
+    expect(el.querySelector('svg, script')).toBeNull();
+    expectOnlyWhitelisted(el);
+  });
+
+  it('turns math and its text integration point into text, with no math', () => {
+    const el = mount('a<math><mi>q</mi><mtext><b>m</b></mtext></math>z');
+    expect(el.textContent).toContain('a');
+    expect(el.textContent).toContain('q');
+    expect(el.textContent).toContain('m');
+    expect(el.textContent).toContain('z');
+    expect(el.querySelector('math, mi, mtext')).toBeNull();
+    expectOnlyWhitelisted(el);
+  });
+
+  it('turns svg foreignObject content into text, with no img and no handler', () => {
+    const el = mount(
+      'a<svg><foreignObject><b>f</b><img src=x onerror=alert(1)></foreignObject></svg>z',
+    );
+    expect(el.textContent).toContain('a');
+    expect(el.textContent).toContain('f');
+    expect(el.textContent).toContain('z');
+    expect(el.querySelector('svg, foreignObject, img')).toBeNull();
+    expect(el.innerHTML).not.toContain('onerror');
+    expectOnlyWhitelisted(el);
   });
 
   it('never produces a template element from a nested template', () => {
