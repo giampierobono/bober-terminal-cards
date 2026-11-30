@@ -10,7 +10,34 @@ export interface HassEntity {
 export interface HassEntityRegistryDisplay {
   entity_id: string;
   display_precision?: number;
+  device_id?: string;
+  area_id?: string;
+  hidden?: boolean;
+  entity_category?: string;
   [key: string]: unknown;
+}
+
+/** Slice of an area registry entry (`hass.areas[id]`). */
+export interface HassArea {
+  area_id: string;
+  name: string;
+  icon?: string;
+  floor_id?: string;
+}
+
+/** Slice of a device registry entry (`hass.devices[id]`). */
+export interface HassDevice {
+  id: string;
+  area_id?: string;
+  name?: string;
+  name_by_user?: string;
+}
+
+/** Slice of a floor registry entry (`hass.floors[id]`). */
+export interface HassFloor {
+  floor_id: string;
+  name: string;
+  level?: number;
 }
 
 /** Unsubscribes a websocket subscription; Home Assistant returns a promise. */
@@ -42,6 +69,10 @@ export interface HomeAssistant {
   locale?: { language: string; number_format?: string; [key: string]: unknown };
   /** Entity registry display entries (`display_precision` set in the entity settings). */
   entities?: Record<string, HassEntityRegistryDisplay>;
+  /** Area, device and floor registries; any of them may be missing or empty. */
+  areas?: Record<string, HassArea>;
+  devices?: Record<string, HassDevice>;
+  floors?: Record<string, HassFloor>;
   themes?: Record<string, unknown>;
   user?: { id: string; name: string; is_admin: boolean; [key: string]: unknown };
 }
