@@ -27,6 +27,26 @@ export interface BoberButtonConfig {
   hold_action?: ActionConfig;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'name',
+  'icon',
+  'icon_color',
+  'entity',
+  'size',
+  'tap_action',
+  'hold_action',
+] as const satisfies readonly (keyof BoberButtonConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberButtonConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** Big touch button; lights up while its entity is on. */
 export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
   static getConfigForm(): HaConfigForm {

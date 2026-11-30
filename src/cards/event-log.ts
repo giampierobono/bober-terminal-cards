@@ -21,6 +21,23 @@ export interface BoberEventLogConfig {
   quiet?: string[];
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'entity',
+  'title',
+  'rows',
+  'quiet',
+] as const satisfies readonly (keyof BoberEventLogConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberEventLogConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** One rendered log line; `daySep` is set on the first line of a new day. */
 export interface EventLine {
   daySep?: string;

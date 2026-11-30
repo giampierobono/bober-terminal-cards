@@ -36,6 +36,26 @@ export interface BoberPanelConfig {
   hold_action?: ActionConfig;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'title',
+  'source',
+  'body',
+  'entity',
+  'size',
+  'tap_action',
+  'hold_action',
+] as const satisfies readonly (keyof BoberPanelConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberPanelConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 const SIZES: readonly PanelSize[] = ['s', 'm', 'l'];
 
 const FIELDS = ['title', 'source', 'body'] as const;

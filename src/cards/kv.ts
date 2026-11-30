@@ -28,6 +28,22 @@ export interface BoberKvConfig {
   rows: KvRow[];
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'title',
+  'source',
+  'rows',
+] as const satisfies readonly (keyof BoberKvConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [Exclude<keyof BoberKvConfig, 'type' | (typeof CONFIG_KEYS)[number]>] extends [
+    never,
+  ]
+    ? true
+    : false,
+> = T;
+
 /**
  * Formats one key/value row: display text, unit and colour class. Numbers on the
  * scale/decimals path use the locale of `hass` (see `formatNumber`).

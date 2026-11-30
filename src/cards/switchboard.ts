@@ -32,6 +32,23 @@ export interface BoberSwitchboardConfig {
   min?: string;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'title',
+  'source',
+  'rows',
+  'min',
+] as const satisfies readonly (keyof BoberSwitchboardConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberSwitchboardConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 const TOGGLE_DOMAINS = ['switch', 'light', 'input_boolean', 'fan', 'siren'];
 const READ_ONLY_DOMAINS = ['binary_sensor', 'sensor'];
 

@@ -25,6 +25,23 @@ export interface BoberMatrixConfig {
   rows: MatrixRow[];
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'title',
+  'source',
+  'columns',
+  'rows',
+] as const satisfies readonly (keyof BoberMatrixConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberMatrixConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** Formats one matrix cell: `--` unless the state is numeric, else scaled and locale-formatted. */
 export function formatMatrixCell(
   row: MatrixRow,

@@ -24,6 +24,22 @@ export interface BoberNumberConfig {
   step?: number | null;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'entity',
+  'name',
+  'step',
+] as const satisfies readonly (keyof BoberNumberConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberNumberConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** `v + delta` clamped to `[lo, hi]` and rounded to `dec` decimals (no float drift). */
 export function nextValue(v: number, delta: number, lo: number, hi: number, dec: number): number {
   return Math.min(hi, Math.max(lo, +(v + delta).toFixed(dec)));

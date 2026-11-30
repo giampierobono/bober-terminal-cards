@@ -20,6 +20,23 @@ export interface BoberDockerTableConfig {
   stats_entity?: string;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'entity',
+  'title',
+  'containers_entity',
+  'stats_entity',
+] as const satisfies readonly (keyof BoberDockerTableConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberDockerTableConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** One container: the exporter's state joined with its stats. */
 export interface DockerRow {
   name: string;

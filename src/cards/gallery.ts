@@ -22,6 +22,22 @@ export interface BoberGalleryConfig {
   min?: string;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'title',
+  'images',
+  'min',
+] as const satisfies readonly (keyof BoberGalleryConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberGalleryConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** Grid of `image.*` snapshots with label and age; a tap opens that entity's more-info. */
 export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
   static getConfigForm(): HaConfigForm {

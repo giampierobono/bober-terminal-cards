@@ -26,6 +26,24 @@ export interface BoberFanConfig {
   speeds?: boolean | null;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'entity',
+  'title',
+  'source',
+  'presets',
+  'speeds',
+] as const satisfies readonly (keyof BoberFanConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [Exclude<keyof BoberFanConfig, 'type' | (typeof CONFIG_KEYS)[number]>] extends [
+    never,
+  ]
+    ? true
+    : false,
+> = T;
+
 export interface FanModel {
   on: boolean;
   dead: boolean;

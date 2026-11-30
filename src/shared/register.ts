@@ -17,6 +17,6 @@ export function registerCard(info: CardInfo, ctor: CustomElementConstructor): vo
     name: info.name,
     description: info.description,
     preview: true,
-    documentationURL: `${DOCS_URL}#${info.type}`,
+    documentationURL: `${DOCS_URL}/blob/main/docs/cards/${info.type}.md`,
   });
 }

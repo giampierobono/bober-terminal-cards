@@ -27,6 +27,22 @@ export interface BoberCoversConfig {
   rows: CoverRow[];
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'title',
+  'source',
+  'rows',
+] as const satisfies readonly (keyof BoberCoversConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberCoversConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 export interface CoverModel {
   /** Position 0–100, or `null` when the cover reports none. */
   pos: number | null;

@@ -29,6 +29,28 @@ export interface BoberRestartButtonConfig {
   hold_action?: ActionConfig;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'name',
+  'icon',
+  'container_name',
+  'containers_entity',
+  'stats_entity',
+  'icon_color',
+  'border_color',
+  'tap_action',
+  'hold_action',
+] as const satisfies readonly (keyof BoberRestartButtonConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberRestartButtonConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** The details line of a container: `cls` and `text` are the state, `sub` the dim rest. */
 export interface ContainerDetails {
   cls: string;

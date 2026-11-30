@@ -27,6 +27,26 @@ export interface BoberClockConfig {
   hold_action?: ActionConfig;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'entity',
+  'body',
+  'night_entity',
+  'time_format',
+  'date_format',
+  'tap_action',
+  'hold_action',
+] as const satisfies readonly (keyof BoberClockConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberClockConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 export const DEFAULT_TIME_FORMAT = 'HH:mm';
 export const DEFAULT_DATE_FORMAT = 'ddd D MMMM';
 

@@ -35,6 +35,22 @@ export interface BoberUplinkConfig {
   routes?: UplinkRoute[];
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'title',
+  'note',
+  'routes',
+] as const satisfies readonly (keyof BoberUplinkConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberUplinkConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** An empty YAML list item (`- `) parses as null. */
 const list = <T>(l: T[] | undefined | null): (T | null)[] => l ?? [];
 

@@ -52,6 +52,30 @@ export interface BoberHeaderConfig {
   sweep?: boolean;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'entity',
+  'prompt',
+  'command',
+  'tagline',
+  'meta',
+  'health_entity',
+  'checks',
+  'limits',
+  'problems_entity',
+  'uptime_entity',
+  'sweep',
+] as const satisfies readonly (keyof BoberHeaderConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberHeaderConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** State of `id`, or `unknown` when the id is empty or the entity is missing. */
 function stateOf(hass: HomeAssistant | undefined, id: string | undefined): string {
   const s = id ? hass?.states[id] : undefined;

@@ -18,6 +18,21 @@ export interface BoberWgPeersConfig {
   title?: string;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'entity',
+  'title',
+] as const satisfies readonly (keyof BoberWgPeersConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberWgPeersConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** A WireGuard peer as the exporter reports it; every field may be missing or odd. */
 export type WgPeer = Item;
 

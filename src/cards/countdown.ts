@@ -32,6 +32,26 @@ export interface BoberCountdownConfig {
   rows?: CountdownRow[] | null;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'title',
+  'source',
+  'remaining_entity',
+  'total_entity',
+  'status_entity',
+  'idle',
+  'rows',
+] as const satisfies readonly (keyof BoberCountdownConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberCountdownConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 export interface CountdownModel {
   running: boolean;
   dead: boolean;

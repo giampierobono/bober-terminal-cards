@@ -35,6 +35,23 @@ export interface BoberGaugesConfig {
   footer?: GaugeFooter[];
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'title',
+  'source',
+  'items',
+  'footer',
+] as const satisfies readonly (keyof BoberGaugesConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberGaugesConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** Level of a gauge value: `off` without a value, else `bad`/`warn` at or past the thresholds. */
 export function gaugeLevel(val: number | null, it: GaugeItem): Level {
   if (val === null) return 'off';

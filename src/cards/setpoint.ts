@@ -35,6 +35,32 @@ export interface BoberSetpointConfig {
   direction?: SetpointDirection;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'entity',
+  'target_entity',
+  'title',
+  'source',
+  'attribute',
+  'target_attribute',
+  'target',
+  'min',
+  'max',
+  'unit',
+  'tolerance',
+  'decimals',
+  'direction',
+] as const satisfies readonly (keyof BoberSetpointConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberSetpointConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** A finite number from a config value; `null`, blanks and junk give `fallback`. */
 function num(v: unknown, fallback: number): number {
   if (v === null || v === undefined || v === '') return fallback;

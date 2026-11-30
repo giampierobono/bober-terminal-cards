@@ -13,6 +13,7 @@ it('defines the element once and lists it in customCards', () => {
     name: 'Bober Test',
     description: 'x',
     preview: true,
-    documentationURL: 'https://github.com/giampierobono/bober-terminal-cards#bober-test',
+    documentationURL:
+      'https://github.com/giampierobono/bober-terminal-cards/blob/main/docs/cards/bober-test.md',
   });
 });

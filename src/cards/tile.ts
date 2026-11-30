@@ -52,6 +52,36 @@ export interface BoberTileConfig {
   hold_action?: ActionConfig;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'entity',
+  'label',
+  'value',
+  'sub',
+  'unit',
+  'decimals',
+  'level',
+  'warn',
+  'bad',
+  'invert',
+  'good_states',
+  'bad_states',
+  'icon',
+  'icon_color',
+  'icon_anim',
+  'tap_action',
+  'hold_action',
+] as const satisfies readonly (keyof BoberTileConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [Exclude<keyof BoberTileConfig, 'type' | (typeof CONFIG_KEYS)[number]>] extends [
+    never,
+  ]
+    ? true
+    : false,
+> = T;
+
 const LEVELS: readonly Level[] = ['ok', 'warn', 'bad', 'off'];
 
 /** Options that may be a Home Assistant template. */

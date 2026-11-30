@@ -31,6 +31,23 @@ export interface BoberCameraConfig {
   ptz?: CameraPtz | null;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'entity',
+  'label',
+  'aspect',
+  'ptz',
+] as const satisfies readonly (keyof BoberCameraConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberCameraConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** The slice of a Lovelace card element that the camera card drives. */
 interface InnerCard extends HTMLElement {
   hass?: HomeAssistant;

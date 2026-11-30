@@ -26,6 +26,25 @@ export interface BoberActionConfig {
   hold_action?: ActionConfig;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'name',
+  'icon',
+  'icon_color',
+  'entity',
+  'tap_action',
+  'hold_action',
+] as const satisfies readonly (keyof BoberActionConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberActionConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 /** Small command button: icon, name and a required tap action. */
 export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
   static getConfigForm(): HaConfigForm {

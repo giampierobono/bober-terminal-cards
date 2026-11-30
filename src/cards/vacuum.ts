@@ -27,6 +27,25 @@ export interface BoberVacuumConfig {
   locate?: boolean | null;
 }
 
+/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
+export const CONFIG_KEYS = [
+  'entity',
+  'title',
+  'source',
+  'battery_entity',
+  'charging_entity',
+  'locate',
+] as const satisfies readonly (keyof BoberVacuumConfig)[];
+
+// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
+export type ConfigKeysComplete<
+  T extends true = [
+    Exclude<keyof BoberVacuumConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
+  ] extends [never]
+    ? true
+    : false,
+> = T;
+
 type Command = 'start' | 'pause' | 'dock' | 'stop';
 
 export interface VacuumModel {
