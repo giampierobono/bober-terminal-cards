@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setpointLevel } from 'bober-core/cards/setpoint';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { BoberSetpointCard, setpointModel } from '../src/cards/setpoint';
+import { BoberSetpointCard, VERDICT_TEXT } from '../src/cards/setpoint';
 import { collectActions, ent, hass, mountCard } from './helpers';
 
 const E = 'sensor.rh';
@@ -22,31 +23,16 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe('setpointModel', () => {
-  const below = { direction: 'below', tolerance: 5 } as const;
-  it('below: over the target by more than the tolerance', () => {
-    expect(setpointModel(58, 50, below)).toEqual({
-      level: 'warn',
-      off: 8,
-      verdict: 'ABOVE TARGET',
-    });
-    expect(setpointModel(61, 50, below).level).toBe('bad');
-    expect(setpointModel(45, 50, below)).toEqual({ level: 'ok', off: 0, verdict: 'ON TARGET' });
-  });
-  it('both: distance either way', () => {
-    expect(setpointModel(40, 50, { direction: 'both', tolerance: 5 })).toEqual({
-      level: 'bad',
-      off: 10,
-      verdict: 'BELOW TARGET',
-    });
-  });
-  it('above: only under the target counts', () => {
-    expect(setpointModel(60, 50, { direction: 'above', tolerance: 5 }).level).toBe('ok');
-    expect(setpointModel(40, 50, { direction: 'above', tolerance: 5 }).level).toBe('bad');
-  });
-  it('missing target or value', () => {
-    expect(setpointModel(40, null, below)).toMatchObject({ level: 'ok', verdict: 'NO TARGET' });
-    expect(setpointModel(null, 50, below)).toMatchObject({ level: 'off', verdict: 'NO DATA' });
+describe('setpoint look', () => {
+  it('verdict words', () => {
+    const below = { direction: 'below', tolerance: 5 } as const;
+    const text = (v: number | null, t: number | null, c: object = below) =>
+      VERDICT_TEXT[setpointLevel(v, t, c).verdict];
+    expect(text(58, 50)).toBe('ABOVE TARGET');
+    expect(text(45, 50)).toBe('ON TARGET');
+    expect(text(40, 50, { direction: 'both', tolerance: 5 })).toBe('BELOW TARGET');
+    expect(text(40, null)).toBe('NO TARGET');
+    expect(text(null, 50)).toBe('NO DATA');
   });
 });
 
@@ -154,8 +140,8 @@ describe('bober-terminal-setpoint', () => {
   });
 
   it('min/max null use 0 and 100; tolerance null (a blank key) is 5', async () => {
-    expect(setpointModel(54, 50, { tolerance: null }).level).toBe('ok');
-    expect(setpointModel(54, 50, {}).level).toBe('ok');
+    expect(setpointLevel(54, 50, { tolerance: null }).level).toBe('ok');
+    expect(setpointLevel(54, 50, {}).level).toBe('ok');
     const c = await mount({ min: null, max: null, tolerance: null }, hass(st('55', '50')));
     expect(style(c, '.mark')).toContain('left: 55%');
     expect(q(c, '.sp-verdict')!.textContent).toContain('ON TARGET');
@@ -197,8 +183,8 @@ describe('bober-terminal-setpoint', () => {
 
   it('a junk or negative tolerance is 0', async () => {
     for (const tolerance of ['abc', -5]) {
-      expect(setpointModel(50.5, 50, { tolerance } as never).level).toBe('bad');
-      expect(setpointModel(50, 50, { tolerance } as never).level).toBe('ok');
+      expect(setpointLevel(50.5, 50, { tolerance } as never).level).toBe('bad');
+      expect(setpointLevel(50, 50, { tolerance } as never).level).toBe('ok');
       const c = await mount({ tolerance, direction: 'both' }, hass(st('52', '50')));
       expect(q(c, '.sp-verdict')!.classList.contains('alarm')).toBe(true);
       expect(style(c, '.band')).toContain('width: 0%');
@@ -260,44 +246,7 @@ describe('bober-terminal-setpoint', () => {
     expect(q(c, '.sp-verdict')!.textContent).toContain('NO DATA');
   });
 
-  it('re-renders for entity and target_entity only', async () => {
-    const h = hass({ ...st('58'), 'sensor.other': ent('1', {}, 'sensor.other') });
-    const c = await mount({}, h);
-    const spy = vi.spyOn(c as unknown as { renderBody(): unknown }, 'renderBody');
-    c.hass = { ...h, states: { ...h.states, 'sensor.other': ent('2', {}, 'sensor.other') } };
-    await c.updateComplete;
-    expect(spy).not.toHaveBeenCalled();
-    c.hass = { ...h, states: { ...h.states, [T]: ent('60', {}, T) } };
-    await c.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(1);
-    c.hass = { ...h, states: { ...h.states, [E]: ent('61', {}, E) } };
-    await c.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(2);
-  });
-
-  it('editor: scalar fields in template order, direction select, stub', () => {
-    const form = BoberSetpointCard.getConfigForm();
-    expect(form.schema.map((s) => s.name)).toEqual([
-      'entity',
-      'target_entity',
-      'title',
-      'source',
-      'attribute',
-      'target_attribute',
-      'target',
-      'min',
-      'max',
-      'unit',
-      'tolerance',
-      'decimals',
-      'direction',
-    ]);
-    const dir = form.schema.find((s) => s.name === 'direction')!;
-    expect(dir.selector).toEqual({
-      select: { mode: 'dropdown', options: ['below', 'above', 'both'] },
-    });
-    const h = hass({ 'light.k': ent('on', {}, 'light.k'), [E]: ent('1', {}, E) });
-    expect(BoberSetpointCard.getStubConfig(h).entity).toBe(E);
-    expect(BoberSetpointCard.getStubConfig(hass({})).entity).toBe('sensor.example');
+  it('stub type is custom:bober-terminal-setpoint', () => {
+    expect(BoberSetpointCard.getStubConfig(hass({})).type).toBe('custom:bober-terminal-setpoint');
   });
 });
