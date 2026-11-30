@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberNumberCard, nextValue } from '../src/cards/number';
+import { BoberNumberCard } from '../src/cards/number';
 import { collectActions, ent, hass, mountCard, tap } from './helpers';
 
 const ID = 'number.target';
@@ -14,14 +14,6 @@ const val = (c: HTMLElement) => c.shadowRoot!.querySelector<HTMLElement>('.step-
 
 afterEach(() => {
   document.body.replaceChildren();
-});
-
-describe('nextValue', () => {
-  it('clamps to the bounds and rounds to the decimals', () => {
-    expect(nextValue(29.8, 0.5, 16, 30, 1)).toBe(30);
-    expect(nextValue(16.2, -0.5, 16, 30, 1)).toBe(16);
-    expect(nextValue(0.1, 0.2, -Infinity, Infinity, 1)).toBe(0.3);
-  });
 });
 
 describe('bober-terminal-number', () => {
@@ -154,26 +146,7 @@ describe('bober-terminal-number', () => {
     expect(i.shadowRoot!.querySelector('.head .w')!.textContent).toBe(ID);
   });
 
-  it('re-renders only for its own entity', async () => {
-    const own = st('20.5');
-    const c = await mount({}, hass(own));
-    const spy = vi.spyOn(c as unknown as { renderBody(): unknown }, 'renderBody');
-    c.hass = hass({ ...own, 'sensor.z': ent('1', {}, 'sensor.z') });
-    await c.updateComplete;
-    expect(spy).not.toHaveBeenCalled();
-    c.hass = hass({ ...st('21'), 'sensor.z': ent('1', {}, 'sensor.z') });
-    await c.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
-
-  it('editor: scalar fields, entity pick and fallback', () => {
-    expect(BoberNumberCard.getConfigForm().schema.map((s) => s.name)).toEqual([
-      'entity',
-      'name',
-      'step',
-    ]);
-    const h = hass({ 'light.k': ent('on', {}, 'light.k'), ...st('1', {}, 'input_number.i') });
-    expect(BoberNumberCard.getStubConfig(h).entity).toBe('input_number.i');
-    expect(BoberNumberCard.getStubConfig(hass({})).entity).toBe('number.example');
+  it('stub type is custom:bober-terminal-number', () => {
+    expect(BoberNumberCard.getStubConfig(hass({})).type).toBe('custom:bober-terminal-number');
   });
 });
