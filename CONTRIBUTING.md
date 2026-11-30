@@ -145,9 +145,13 @@ interrupted it cleans up after itself; if a half-started demo is left anyway
 ## Writing a card
 
 Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
-`registerCard()`; import it from `src/index.ts`. The shared pieces:
+`registerCard(info, Card, DOCS_URL)` (`DOCS_URL` from `src/shared/docs.ts`);
+import it from `src/index.ts`. The look-neutral logic comes from the
+[`bober-core`](https://github.com/giampierobono/bober-core) package, imported
+as `bober-core/<module>`; the look (CSS, panels) stays in `src/shared/`. The
+shared pieces:
 
-- `src/shared/base-card.ts`: override `renderBody()` and, as needed,
+- `bober-core/base-card`: override `renderBody()` and, as needed,
   `validateConfig()`, `watchedEntities()`, `defaultActions()`, `cardClass()`,
   `tickMs()` (shared clock, e.g. `CLOCK_MS` for relative times; a plain
   `requestUpdate()` from a controller always renders), `fillsCell()`
@@ -159,36 +163,37 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
   `TemplateController` source read on connect. `stateObj()` is the card
   entity's state; `stateObj(id)` reads `id` and never falls back to the card
   entity, even for an unset `id`.
-- `src/shared/actions.ts`: tap/hold on `ha-card` (`ActionController`; the press
+- `bober-core/actions`: tap/hold on `ha-card` (`ActionController`; the press
   rules live in `PressTracker`). Inner clickable elements must carry
   `data-bober-own-action`, otherwise the captured pointer's click also fires
   the card's tap. `fireMoreInfo(this, entityId)` opens a more-info dialog.
-- `src/shared/press.ts`: `press({ tap, hold })`, the element directive for inner
+- `bober-core/press`: `press({ tap, hold })`, the element directive for inner
   buttons (`<button ${press({ tap })}>`): the same press rules, sets
   `data-bober-own-action`, never fires on a disabled element.
-- `src/shared/services.ts`: `callService(hass, domain, service, data)` for every
+- `bober-core/services`: `callService(hass, domain, service, data)` for every
   service call (no-op without `hass`, logs rejections).
 - `src/shared/panel.ts`: `renderTitle(title, source)` (the `> TITLE` header),
   `renderRing({ pct, color, big, sub })` (layout options `bigSize`, `bigY`,
   `subY`, `subSize` in viewBox units and `glowPx`) and `LEVEL_COLOR` for SVG
   colours.
-- `src/shared/styles.ts`: `boberStyles` (in `BoberBaseCard.styles`), plus
+- `src/shared/styles.ts`: `boberStyles` (the core's `BoberBaseCard.styles` is
+  empty, so every card lists `boberStyles` first in its `static styles`), plus
   `iconStyles`, `nameStyles` and `panelStyles` (`.btn`, `.seg`, `.scale`,
-  `.bars`, `.panel`); `src/shared/icon.ts`:
+  `.bars`, `.panel`); `bober-core/icon`:
   `renderIcon(icon, sizePx, { cls, style, placeholder })` (`style` is a record
   of inline properties, applied with `styleMap`; `placeholder` keeps an empty
   grid cell without an icon).
   Only use the theme variables `--bober-green|cyan|amber|red|dim|text|bright|font`
   (checked by `test/theme-vars.test.ts`).
-- `src/shared/format.ts`: state colours, relative times and dates,
+- `bober-core/format`: state colours, relative times and dates,
   `formatEntityNumber` / `formatNumber` for numbers in the user's locale,
   `formatRate` / `formatMinutes` / `formatAgoShort` for panel values, and
   `toStateList` for state lists from YAML.
-- `src/shared/editor.ts`: `getConfigForm(): HaConfigForm` field helpers;
+- `bober-core/editor`: `getConfigForm(): HaConfigForm` field helpers;
   `getStubConfig()` picks an entity with `firstEntityOf(hass, domains)`
   (`undefined` when no entity of those domains exists, so the stub falls back
   to an example id) or, for a card that shows any entity, `firstEntity()`.
-- `src/shared/template.ts`: Home Assistant templates in an option.
+- `bober-core/template`: Home Assistant templates in an option.
   `isTemplate(value)` is true for a string with `{{` or `{%`.
   `new TemplateController(this, () => ({ hass: this.hass, template }))` renders
   it over the websocket `render_template` subscription (as the markdown card
@@ -209,7 +214,7 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
   number (a unit, a label) when the exact digits matter. Template entities need no
   `watchedEntities()` entry: Home Assistant re-renders the template when they
   change.
-- `src/shared/markup.ts`: `renderMarkup(source)` turns free-form markup (a
+- `bober-core/markup`: `renderMarkup(source)` turns free-form markup (a
   template result) into a Lit `TemplateResult`. It is the only way text from an
   option or a template may become elements; never use `unsafeHTML` or
   `innerHTML`. The string is parsed in an inert `<template>` (no script runs,
