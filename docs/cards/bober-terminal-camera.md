@@ -1,6 +1,6 @@
 # bober-terminal-camera
 
-Live camera stream with a HUD (REC or OFFLINE, label, clock, name, state) and an optional pan/tilt pad.
+Live camera stream with a HUD (REC or OFFLINE, label, clock, name, state) and an optional pan/tilt pad. The HUD clock shows seconds in your Home Assistant profile's time format (24 or 12 hour); see [Numbers and dates](../../README.md#numbers-and-dates).
 
 ![bober-terminal-camera](../images/camera.png)
 

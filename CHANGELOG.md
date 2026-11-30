@@ -17,5 +17,5 @@ First public release.
 - **Theming:** colours, font and sizes come from `--bober-*` CSS variables. Any theme can set them, and the [Bober Terminal theme](https://github.com/giampierobono/bober-terminal-theme) is the matching one.
 - **Accessibility:** `prefers-reduced-motion` stops all animation.
 - **Documentation:** one page per card in `docs/cards/`, with options, YAML examples and screenshots.
-- Numbers and dates follow the Home Assistant profile (number, date and time format).
+- Numbers and dates follow the Home Assistant profile.
 - Home Assistant 2025.5 or newer.

@@ -130,13 +130,13 @@ Empty state: `wireguard peers unavailable`.
 
 `events` is a list, newest first:
 
-| Field  | Type   | Notes                                                                                       |
-| ------ | ------ | ------------------------------------------------------------------------------------------- |
-| `t`    | string | ISO 8601 time. Items without a parseable `t` are dropped.                                   |
-| `id`   | string | Entity id; used for `quiet` matching.                                                       |
-| `name` | string | Label (uppercased, spaces become dots); falls back to `id`.                                 |
-| `from` | string | Previous state; empty shows a dash.                                                         |
-| `to`   | string | New state. `on none home running ok` are green, `off` red (dim when quiet), the rest amber. |
+| Field  | Type             | Notes                                                                                       |
+| ------ | ---------------- | ------------------------------------------------------------------------------------------- |
+| `t`    | string           | ISO 8601 time. Items without a parseable `t` are dropped.                                   |
+| `id`   | string           | Entity id; used for `quiet` matching.                                                       |
+| `name` | string           | Label (uppercased, spaces become dots); falls back to `id`.                                 |
+| `from` | string or number | Previous state; empty shows a dash. A number is shown in the profile's number format.       |
+| `to`   | string or number | New state. `on none home running ok` are green, `off` red (dim when quiet), the rest amber. |
 
 ```json
 {

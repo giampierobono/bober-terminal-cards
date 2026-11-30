@@ -1,6 +1,6 @@
 # bober-terminal-header
 
-Shell-prompt banner with a global verdict (`[ OK ]` or an anomaly list); it also draws the view-wide sweep band.
+Shell-prompt banner with a global verdict (`[ OK ]` or an anomaly list); it also draws the view-wide sweep band. The clock beside the verdict shows the date and the time with seconds in your Home Assistant profile's date and time format (`30/11/2026 14:05:09`, or `11/30/2026, 2:05:09 PM`); see [Numbers and dates](../../README.md#numbers-and-dates).
 
 ![bober-terminal-header](../images/header.png)
 

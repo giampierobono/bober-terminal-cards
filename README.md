@@ -229,12 +229,32 @@ options the editor does not show.
 
 ## Numbers and dates
 
-Numbers and dates follow the Home Assistant user profile (your profile page, language and
-region settings): the decimal separator and grouping come from the language and the
-**number format** (`1.234,5` or `1,234.5`, or none), and dates from the **date format** and
-**time format** (`30/11/2026 14:05` or `11/30/2026, 2:05 PM`). The elapsed-time texts
-(`5M AGO`, `5m ago`), the `bober-terminal-clock` card (it has its own `time_format` and
-`date_format`) and the `--bober-*` styling are not affected.
+Numbers, dates and times follow the Home Assistant user profile (your profile page: language,
+**number format**, **date format** and **time format**).
+
+**Numbers.** Only real numbers are localized (`1.234,5` or `1,234.5`, or no grouping):
+
+- an entity state that Home Assistant itself treats as numeric: a `sensor` with a unit of
+  measurement or a state class, or a `number`, `input_number` or `counter`;
+- any value a card option formats with `decimals` or `scale`;
+- an attribute value whose type is a number (never a numeric-looking string);
+- computed values: cpu, memory, bytes, rates and the gauge rings.
+
+Text states stay exactly as they are, even when they look numeric: an `input_text`, or a
+sensor without a unit (`2026`, `8080`, `2025.11`, `1.10`). In `bober-terminal-kv`,
+`format: raw` opts a row out. Digits that a number cannot hold exactly (more than 15 integer
+digits) are never changed. Compact byte and memory values with a unit suffix (`1023B`,
+`12345M`) have no grouping, only the decimal separator.
+
+**Dates and times.** Every date and time follows the profile (`30/11/2026 14:05` or
+`11/30/2026, 2:05 PM`): the `date` rows of `bober-terminal-kv`, the header timestamp, the
+camera HUD clock and the times and day separators (`30 NOV`) of `bober-terminal-event-log`.
+Not affected: relative times (`5M AGO`, `5m ago`) and the `bober-terminal-clock` card, which
+has its own `time_format` and `date_format`.
+
+**Not localized** (plain digits): the counts `events`, `procs`, `up`, `fault`, `live`,
+`known` and `link down`, handshake ages (`5m`), countdown `H:MM`, the row index (`01`) and
+the fan levels (`lvl/n`). Select option labels are text and stay as they are.
 
 ## Markup vocabulary
 

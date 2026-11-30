@@ -16,7 +16,7 @@ Countdown ring: the time remaining against the total, the device status and opti
 | `idle`             | list of strings | `off`, `idle`, `standby` | Statuses (case-insensitive) that mean idle: the ring shows IDLE.                                                                              |
 | `rows`             | list            | none                     | Detail rows, each with `entity` (required), `label` and `unit` (default: the entity's unit). A row shows its state, or `--` when unavailable. |
 
-The ring shows DONE when the device is neither idle nor running. `idle` and `rows` must be lists.
+Row values follow the Home Assistant profile's number format when they are numeric states (a sensor with a unit, a number). The ring shows DONE when the device is neither idle nor running. `idle` and `rows` must be lists.
 
 The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
 

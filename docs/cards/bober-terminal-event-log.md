@@ -4,6 +4,8 @@ Terminal log of state changes, one line per event with day separators; it scroll
 
 ![bober-terminal-event-log](../images/event-log.png)
 
+The time of each line (with seconds) and the day separators (`30 NOV`, `1 DIC`) follow your Home Assistant profile's language and time format, and numeric `from` and `to` values its number format; see [Numbers and dates](../../README.md#numbers-and-dates).
+
 Advanced card: the `events` attribute shape is in [data formats](../data-formats.md#bober-terminal-event-log).
 
 ## Options
