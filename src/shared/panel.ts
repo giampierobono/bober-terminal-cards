@@ -15,10 +15,14 @@ export const LEVEL_COLOR: Record<Level, string> = {
 
 /**
  * The card header row: `> TITLE` on the left, `source` (text or a template) on
- * the right. Styled by `.title` in `boberStyles`.
+ * the right. Styled by `.title` in `boberStyles`; `cls` adds classes to the row.
  */
-export function renderTitle(title: string, source?: TemplateResult | string): TemplateResult {
-  return html`<div class="title">
+export function renderTitle(
+  title: string,
+  source?: TemplateResult | string,
+  cls = '',
+): TemplateResult {
+  return html`<div class="title ${cls}">
     <span><b>&gt; ${title}</b></span
     ><span>${source ?? ''}</span>
   </div>`;

@@ -72,6 +72,12 @@
   optional uptime and a 1 s clock. Draws the view sweep, one band per page however many headers
   there are (`sweep: false` opts out). `meta` accepts plain text or a Home Assistant template
   (`{{ ... }}`), rendered live over the websocket `render_template` subscription. Full width.
+- `bober-panel`: free-form panel with the `> TITLE` row, `source` and a `body`. Each of
+  `title`, `source` and `body` accepts plain text or a Home Assistant template; `title`
+  is text only, `source` and `body` go through the `renderMarkup` whitelist. `size`
+  `s`/`m`/`l` sets the base font (10/12/16px; `l` with the `t-` classes reaches
+  wall-tablet sizes). A title-only panel drops the title margin. `entity`, `tap_action`
+  and `hold_action` (default `none`). 12 columns.
 - Visual editors (`getConfigForm`) and stub configs for every card.
 
 ### Shared foundation

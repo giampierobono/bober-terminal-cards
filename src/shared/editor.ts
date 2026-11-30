@@ -17,7 +17,11 @@ export const entityField = (name = 'entity'): HaFormSchema => ({
   name,
   selector: { entity: {} },
 });
-export const textField = (name: string): HaFormSchema => ({ name, selector: { text: {} } });
+/** A text field; `multiline` gives a textarea (templates, markup). */
+export const textField = (name: string, { multiline = false } = {}): HaFormSchema => ({
+  name,
+  selector: { text: multiline ? { multiline: true } : {} },
+});
 export const iconField = (name = 'icon'): HaFormSchema => ({ name, selector: { icon: {} } });
 export const numberField = (
   name: string,

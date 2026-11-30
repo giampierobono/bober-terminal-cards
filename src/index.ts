@@ -13,6 +13,7 @@ import './cards/header';
 import './cards/kv';
 import './cards/matrix';
 import './cards/number';
+import './cards/panel';
 import './cards/select';
 import './cards/setpoint';
 import './cards/switchboard';
