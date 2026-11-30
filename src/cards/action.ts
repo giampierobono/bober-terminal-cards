@@ -19,6 +19,8 @@ export interface BoberActionConfig {
   type: string;
   name: string;
   icon?: string;
+  /** Icon colour (any CSS colour); red by default. */
+  icon_color?: string;
   entity?: string;
   tap_action: ActionConfig;
   hold_action?: ActionConfig;
@@ -78,7 +80,8 @@ export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
 
   protected renderBody(): TemplateResult {
     const c = this.config;
-    return html`${renderIcon(c.icon, 16, { placeholder: true })}
+    const style = c.icon_color ? `color:${c.icon_color}` : '';
+    return html`${renderIcon(c.icon, 16, { placeholder: true, style })}
       <span class="name ell">${c.name}</span>`;
   }
 }

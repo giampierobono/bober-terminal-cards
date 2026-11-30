@@ -8,7 +8,7 @@
   sub-line and optional animated icon. Level from `level`, `good_states`/`bad_states`
   or `warn`/`bad` thresholds (with `invert`); `decimals` and the entity's display
   precision format the value for the user's locale. Default size 6×2.
-- `bober-action`: small command button (icon, name, required `tap_action`). 6×1.
+- `bober-action`: small command button (icon, optional `icon_color`, name, required `tap_action`). 6×1.
 - `bober-button`: large or `size: small` touch button that lights up while its entity
   is on; tap toggles the entity by default. 6×1 (large), 3×2 (small).
 - `bober-control`: compact row with icon, name and the bracketed state

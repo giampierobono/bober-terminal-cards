@@ -29,6 +29,22 @@ describe('bober-action', () => {
     );
   });
 
+  it('colours the icon with icon_color, red by default', async () => {
+    const coloured = await mountCard<BoberActionCard>(
+      'bober-action',
+      { name: 'X', icon: 'mdi:refresh', icon_color: '#00e5ff', tap_action: { action: 'none' } },
+      hass({}),
+    );
+    const icon = coloured.shadowRoot!.querySelector<HTMLElement>('ha-icon')!;
+    expect(icon.style.color).toBe('#00e5ff');
+    const plain = await mountCard<BoberActionCard>(
+      'bober-action',
+      { name: 'Y', icon: 'mdi:refresh', tap_action: { action: 'none' } },
+      hass({}),
+    );
+    expect(plain.shadowRoot!.querySelector<HTMLElement>('ha-icon')!.style.color).toBe('');
+  });
+
   it('has a compact grid size', async () => {
     const card = await mountCard<BoberActionCard>(
       'bober-action',
