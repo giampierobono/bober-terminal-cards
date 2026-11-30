@@ -27,7 +27,7 @@ Everything else (`script`, `style`, `href`, `on*`) shows as text or is dropped. 
 
 ```yaml
 type: custom:bober-panel
-title: DOCK.STATION
+title: STATUS
 size: l
 source: "{{ states('sensor.example_dock_status') }}"
 body: >-

@@ -180,7 +180,11 @@ template sensor that produces this attribute is in
 
 The details line reads the container's `state`, `health`, `status`
 (`containers_entity`) and `cpu_percent`, `memory_usage_mib` (`stats_entity`),
-in the shapes above. Malformed data shows `● UNKNOWN`.
+in the shapes above. Malformed data shows `● UNKNOWN`; a null or non-numeric
+`cpu_percent` or `memory_usage_mib` shows `--`.
+
+The card always has a pointer cursor: the default `hold_action` (more-info) is
+active even without a `tap_action`.
 
 The card has no built-in service. The `tap_action` is fired as a standard
 action, so Home Assistant itself asks for the `confirmation` and runs it:
@@ -206,7 +210,8 @@ setup; the card does not provide it.
 
 ## bober-panel
 
-Free-form panel. `title` is text. `source` (top right) and `body` accept plain
+Free-form panel. `title` accepts a template and is rendered as plain text
+(no markup). `source` (top right) and `body` accept plain
 text or a Home Assistant template (`{{ ... }}`), rendered live. Their output
 goes through a whitelist renderer:
 
@@ -232,7 +237,7 @@ At least one of `title`, `source`, `body` is required.
 
 ```yaml
 type: custom:bober-panel
-title: DOCK.STATION
+title: STATUS
 size: l
 source: "{{ states('sensor.example_dock_status') }}"
 body: >-
@@ -245,16 +250,19 @@ tap_action:
 
 ## bober-clock
 
-| Option         | Type   | Notes                                                                                                                       |
-| -------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `time_format`  | string | Default `HH:mm`.                                                                                                            |
-| `date_format`  | string | Default `ddd D MMMM`; shown uppercase.                                                                                      |
-| `body`         | string | Text or template, through the markup whitelist, below the date.                                                             |
-| `night_entity` | entity | `input_boolean` or `binary_sensor`; while `on`, a full-screen black overlay shows the dimmed time. A tap hides it for 60 s. |
-| `entity`       | entity | Optional, for the actions.                                                                                                  |
+| Option                      | Type   | Notes                                                                                                                       |
+| --------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `time_format`               | string | Default `HH:mm`.                                                                                                            |
+| `date_format`               | string | Default `ddd D MMMM`; shown uppercase.                                                                                      |
+| `body`                      | string | Text or template, through the markup whitelist, below the date.                                                             |
+| `night_entity`              | entity | `input_boolean` or `binary_sensor`; while `on`, a full-screen black overlay shows the dimmed time. A tap hides it for 60 s. |
+| `entity`                    | entity | Optional; the target of `tap_action` and `hold_action`.                                                                     |
+| `tap_action`, `hold_action` | action | Optional; standard actions on the clock.                                                                                    |
 
 Format tokens: `YYYY MMMM MMM MM M dddd ddd DD D HH H hh h mm A`, and
-`[literal]` for fixed text. Names are English.
+`[literal]` for fixed text. Names are English. Bare letters in a custom format
+are tokens (`D`, `M`, `H`, `A`, `h`, ...), so `Day D` renders `14ay 14`: wrap
+other letters in `[...]`, as in `[Day] D`.
 
 ```yaml
 type: custom:bober-clock

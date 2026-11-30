@@ -96,7 +96,9 @@
   line read from `containers_entity` and `stats_entity` (`containers` attributes) for `container_name`.
   No built-in service: your `tap_action` (with `confirmation`) is fired as a standard action, so tapping
   does nothing without one. Hold opens more-info of the containers sensor. `icon_color`, `border_color`.
-  Malformed data shows `● UNKNOWN`. 6 columns, 1 row.
+  `container_name` falls back to `tap_action.data.name`. Malformed data shows `● UNKNOWN`; a null or
+  non-numeric cpu or memory shows `--`. The pointer cursor is always on (the default hold is more-info).
+  6 columns, 1 row.
 - `bober-clock`: wall-tablet clock with the time (`time_format`, default `HH:mm`), the date
   (`date_format`, default `ddd D MMMM`, shown uppercase) and a `body` (text or a template, through the
   markup whitelist) below. Format tokens: `YYYY MMMM MMM MM M dddd ddd DD D HH H hh h mm A` and

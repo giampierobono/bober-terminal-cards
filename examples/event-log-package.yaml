@@ -19,6 +19,8 @@ template:
         not_to:
           - unknown
           - unavailable
+    # A removed entity fires with to_state = none; skip it.
+    condition: '{{ trigger.to_state is not none }}'
     sensor:
       - name: Event Log
         unique_id: event_log
