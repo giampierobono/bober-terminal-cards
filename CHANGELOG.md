@@ -108,6 +108,13 @@
   `t-track` (wide letter spacing for small labels) classes.
 - Visual editors (`getConfigForm`) and stub configs for every card.
 
+### Strategy
+
+- `custom:bober-terminal` dashboard strategy: a Home view with one panel per area (tap opens
+  it) plus one `sections` view per area and an "Other" view for entities without an area,
+  built from the bober cards. Optional `prompt` (default `bober@home:~$`). Listed as
+  "Bober Terminal" in the new-dashboard dialog.
+
 ### Shared foundation
 
 - `BoberBaseCard`: config validation, re-render only on watched entity changes,
