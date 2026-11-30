@@ -102,9 +102,9 @@ describe('BoberBaseCard', () => {
       .map((s) => s.cssText)
       .join('\n')
       .replace(/\s+/g, ' ');
-    expect(css).toContain(
-      ':host([data-bober-fill]) { height: 100%; height: -webkit-fill-available; height: stretch; }',
-    );
+    expect(css).toContain(':host([data-bober-fill]) { height: 100%; height: stretch; }');
+    // Safari resolves -webkit-fill-available taller than the grid cell, which opens gaps between rows.
+    expect(css).not.toContain('-webkit-fill-available');
     expect(css).toContain(
       ':host([data-bober-fill]) ha-card { height: 100%; box-sizing: border-box; }',
     );
