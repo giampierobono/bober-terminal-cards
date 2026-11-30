@@ -7,6 +7,7 @@ import './cards/control';
 import './cards/countdown';
 import './cards/docker-table';
 import './cards/covers';
+import './cards/event-log';
 import './cards/fan';
 import './cards/gallery';
 import './cards/gauges';

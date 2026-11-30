@@ -87,6 +87,10 @@
   `peers`): name without `peer_`, `● LIVE` / `○ idle`, VPN IP, endpoint, handshake age and RX / TX;
   the title shows `K live / N known`. Below 760 px rows collapse to two columns with a one-line
   summary. Malformed data shows `wireguard peers unavailable`. 12 columns, auto height.
+- `bober-event-log`: state-change log from an `entity` sensor (`events` attribute, newest first) with
+  day separators, `rows` (25) and a YAML-only `quiet` list of entity id prefixes whose `off` is dim,
+  not red. Scrolls inside a 420 px box; the title shows `last Xm ago` and refreshes every minute.
+  Malformed data shows `waiting for the first state change`. 12 columns, auto height.
 - Visual editors (`getConfigForm`) and stub configs for every card.
 
 ### Shared foundation
