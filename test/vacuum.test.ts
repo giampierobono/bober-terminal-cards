@@ -1,6 +1,7 @@
+import { vacuumFlags } from 'bober-core/cards/vacuum';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberVacuumCard, vacuumModel } from '../src/cards/vacuum';
+import { BoberVacuumCard, vacuumLook } from '../src/cards/vacuum';
 import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 const ID = 'vacuum.robot';
@@ -19,9 +20,9 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe('vacuumModel', () => {
-  it('battery colour and bars', () => {
-    const col = (b: number | null) => vacuumModel('docked', b).batteryColor;
+describe('vacuumLook', () => {
+  it('battery colour', () => {
+    const col = (b: number | null) => vacuumLook(vacuumFlags('docked', b)).batteryColor;
     expect(col(12)).toContain('--bober-red');
     expect(col(30)).toContain('--bober-amber');
     expect(col(80)).toContain('--bober-green');
@@ -30,41 +31,14 @@ describe('vacuumModel', () => {
     expect(col(35)).toContain('--bober-amber');
   });
 
-  it('state flags and colours', () => {
-    expect(vacuumModel('cleaning', 50)).toMatchObject({ cleaning: true, returning: false });
-    expect(vacuumModel('mopping', 50).cleaning).toBe(true);
-    expect(vacuumModel('returning', 50)).toMatchObject({ returning: true });
-    expect(vacuumModel('returning', 50).color).toContain('--bober-cyan');
-    expect(vacuumModel('charging', 50)).toMatchObject({ docked: true });
-    expect(vacuumModel('docked', 50).color).toContain('--bober-green');
-    expect(vacuumModel('paused', 50).color).toContain('--bober-amber');
-    expect(vacuumModel('error', 50)).toMatchObject({ err: true });
-    expect(vacuumModel('error', 50).color).toContain('--bober-red');
-    expect(vacuumModel('unavailable', null)).toMatchObject({ dead: true });
-    expect(vacuumModel('unknown', null).dead).toBe(true);
-  });
-
-  it('button availability', () => {
-    expect(vacuumModel('cleaning', 50).disabled).toEqual({
-      start: true,
-      pause: false,
-      dock: false,
-      stop: false,
-    });
-    expect(vacuumModel('docked', 50).disabled).toEqual({
-      start: false,
-      pause: true,
-      dock: true,
-      stop: true,
-    });
-    expect(vacuumModel('paused', 50).disabled.pause).toBe(true);
-    expect(vacuumModel('returning', 50).disabled.pause).toBe(false);
-    expect(vacuumModel('unavailable', null).disabled).toEqual({
-      start: true,
-      pause: true,
-      dock: true,
-      stop: true,
-    });
+  it('status colours', () => {
+    const col = (s: string) => vacuumLook(vacuumFlags(s, 50)).color;
+    expect(col('cleaning')).toContain('--bober-green');
+    expect(col('returning')).toContain('--bober-cyan');
+    expect(col('docked')).toContain('--bober-green');
+    expect(col('paused')).toContain('--bober-amber');
+    expect(col('error')).toContain('--bober-red');
+    expect(col('unavailable')).toContain('--bober-red');
   });
 });
 
@@ -265,44 +239,7 @@ describe('bober-terminal-vacuum', () => {
     );
   });
 
-  it('watches the entity, battery and charging; ignores others', async () => {
-    const h = hass({
-      ...vac('docked'),
-      [BAT]: ent('40', {}, BAT),
-      [CHG]: ent('charging', {}, CHG),
-      'sensor.other': ent('1', {}, 'sensor.other'),
-    });
-    const c = await mount({ battery_entity: BAT, charging_entity: CHG }, h);
-    const spy = vi.spyOn(c as unknown as { renderBody(): unknown }, 'renderBody');
-    const set = async (id: string, state: string) => {
-      c.hass = hass({ ...h.states, [id]: ent(state, {}, id) });
-      await c.updateComplete;
-    };
-    await set('sensor.other', '2');
-    expect(spy).not.toHaveBeenCalled();
-    await set(BAT, '39');
-    expect(spy).toHaveBeenCalledTimes(1);
-    await set(CHG, 'idle');
-    expect(spy).toHaveBeenCalledTimes(2);
-    await set(ID, 'cleaning');
-    expect(spy).toHaveBeenCalledTimes(3);
-  });
-
-  it('editor: fields, stub', () => {
-    const form = BoberVacuumCard.getConfigForm();
-    expect(form.schema.map((s) => s.name)).toEqual([
-      'entity',
-      'title',
-      'source',
-      'battery_entity',
-      'charging_entity',
-      'locate',
-    ]);
-    expect(form.schema[0].selector).toEqual({ entity: { domain: 'vacuum' } });
-    expect(form.schema[3].selector).toEqual({ entity: {} });
-    expect(form.schema[5].selector).toEqual({ boolean: {} });
-    const h = hass({ 'light.k': ent('on', {}, 'light.k'), [ID]: ent('docked', {}, ID) });
-    expect(BoberVacuumCard.getStubConfig(h).entity).toBe(ID);
-    expect(BoberVacuumCard.getStubConfig(hass({})).entity).toBe('vacuum.example');
+  it('stub type is custom:bober-terminal-vacuum', () => {
+    expect(BoberVacuumCard.getStubConfig(hass({})).type).toBe('custom:bober-terminal-vacuum');
   });
 });

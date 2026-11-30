@@ -1,108 +1,34 @@
 import { fireMoreInfo } from 'bober-core/actions';
-import { BoberBaseCard } from 'bober-core/base-card';
 import {
-  boolField,
-  computeLabel,
-  entityField,
-  firstEntityOf,
-  type HaConfigForm,
-  textField,
-} from 'bober-core/editor';
-import { formatNumber } from 'bober-core/format';
+  VacuumCardLogic,
+  type VacuumCommand,
+  type VacuumFlags,
+  type VacuumModel,
+  type VacuumStatus,
+} from 'bober-core/cards/vacuum';
 import { press } from 'bober-core/press';
 import { registerCard } from 'bober-core/register';
-import { callService } from 'bober-core/services';
-import type { HomeAssistant } from 'bober-core/types';
 import { css, html, nothing, svg, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
 import { LEVEL_COLOR, renderTitle } from '../shared/panel';
 import { boberStyles, panelStyles } from '../shared/styles';
 
-export interface BoberVacuumConfig {
-  type: string;
-  entity?: string;
-  title?: string;
-  source?: string;
-  battery_entity?: string | null;
-  charging_entity?: string | null;
-  locate?: boolean | null;
-}
+// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
+export { CONFIG_KEYS } from 'bober-core/cards/vacuum';
 
-/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
-export const CONFIG_KEYS = [
-  'entity',
-  'title',
-  'source',
-  'battery_entity',
-  'charging_entity',
-  'locate',
-] as const satisfies readonly (keyof BoberVacuumConfig)[];
+export const STATUS_COLOR: Record<VacuumStatus, string> = {
+  offline: LEVEL_COLOR.bad,
+  error: LEVEL_COLOR.bad,
+  cleaning: LEVEL_COLOR.ok,
+  returning: 'var(--bober-cyan, #00e5ff)',
+  docked: LEVEL_COLOR.ok,
+  other: LEVEL_COLOR.warn,
+};
 
-// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
-export type ConfigKeysComplete<
-  T extends true = [
-    Exclude<keyof BoberVacuumConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
-  ] extends [never]
-    ? true
-    : false,
-> = T;
-
-type Command = 'start' | 'pause' | 'dock' | 'stop';
-
-export interface VacuumModel {
-  cleaning: boolean;
-  returning: boolean;
-  docked: boolean;
-  err: boolean;
-  dead: boolean;
-  /** Status colour (CSS colour string). */
-  color: string;
-  /** Battery colour: red up to 15, amber up to 35, green above, dim when unknown. */
-  batteryColor: string;
-  disabled: Record<Command, boolean>;
-}
-
-/** Everything the card derives from the vacuum state and the battery level. */
-export function vacuumModel(state: string, battery: number | null): VacuumModel {
-  const dead = state === 'unavailable' || state === 'unknown';
-  const cleaning = state === 'cleaning' || state === 'mopping';
-  const returning = state.includes('return');
-  const docked = state === 'docked' || state === 'charging';
-  const err = state === 'error' || state === 'problem';
-  const color =
-    dead || err
-      ? LEVEL_COLOR.bad
-      : cleaning
-        ? LEVEL_COLOR.ok
-        : returning
-          ? 'var(--bober-cyan, #00e5ff)'
-          : docked
-            ? LEVEL_COLOR.ok
-            : LEVEL_COLOR.warn;
-  const batteryColor =
-    battery === null || Number.isNaN(battery)
-      ? LEVEL_COLOR.off
-      : battery <= 15
-        ? LEVEL_COLOR.bad
-        : battery <= 35
-          ? LEVEL_COLOR.warn
-          : LEVEL_COLOR.ok;
-  return {
-    cleaning,
-    returning,
-    docked,
-    err,
-    dead,
-    color,
-    batteryColor,
-    disabled: {
-      start: dead || cleaning,
-      pause: dead || (!cleaning && !returning),
-      dock: dead || docked,
-      stop: dead || docked,
-    },
-  };
+/** The status colour, and the battery colour: red up to 15, amber up to 35, green, dim. */
+export function vacuumLook(m: VacuumFlags): { color: string; batteryColor: string } {
+  return { color: STATUS_COLOR[m.status], batteryColor: LEVEL_COLOR[m.batteryLevel] };
 }
 
 /** Blip positions on the radar, in viewBox units. */
@@ -118,25 +44,8 @@ const BLIPS: [number, number][] = [
 let instances = 0;
 
 /** Robot vacuum panel: radar, status, battery bars and start / pause / dock / stop buttons. */
-export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
-  static getConfigForm(): HaConfigForm {
-    return {
-      schema: [
-        { name: 'entity', selector: { entity: { domain: 'vacuum' } } },
-        textField('title'),
-        textField('source'),
-        entityField('battery_entity'),
-        entityField('charging_entity'),
-        boolField('locate'),
-      ],
-      computeLabel,
-    };
-  }
-
-  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntityOf(hass, ['vacuum']);
-    return { type: 'custom:bober-terminal-vacuum', entity: entity ?? 'vacuum.example' };
-  }
+export class BoberVacuumCard extends VacuumCardLogic {
+  static cardType = 'bober-terminal-vacuum';
 
   static styles = [
     boberStyles,
@@ -181,21 +90,8 @@ export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
   /** Unique per instance; used by the `<linearGradient id>` and its `url(#…)`. */
   private readonly gradientId = `bober-sweep-${++instances}`;
 
-  getCardSize(): number {
-    return 4;
-  }
-
-  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
-    return { columns: 12, rows: 'auto' };
-  }
-
-  protected watchedEntities(): string[] {
-    const c = this.config;
-    return [c.entity, c.battery_entity, c.charging_entity].filter((id): id is string => !!id);
-  }
-
   private renderRadar(m: VacuumModel): TemplateResult {
-    const col = m.color;
+    const col = vacuumLook(m).color;
     const moving = m.cleaning || m.returning;
     const ring = (r: number, extra: string): TemplateResult =>
       svg`<circle cx="50" cy="50" r=${r} style="fill: none; stroke: ${col}; ${extra}"></circle>`;
@@ -273,29 +169,20 @@ export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
 
   protected renderBody(): TemplateResult {
     const c = this.config;
-    const s = this.stateObj();
-    if (!c.entity || !s) return html`<span class="r">NO ENTITY</span>`;
-    const id = c.entity;
-    const raw = c.battery_entity
-      ? this.stateObj(c.battery_entity)?.state
-      : s.attributes.battery_level;
-    const parsed =
-      typeof raw === 'string' || typeof raw === 'number' ? parseFloat(String(raw)) : NaN;
-    const bat = Number.isNaN(parsed) ? null : parsed;
-    const m = vacuumModel(s.state, bat);
-    const chg = this.stateObj(c.charging_entity)?.state ?? '';
-    const label = m.dead ? 'OFFLINE' : s.state.replace(/_/g, ' ').toUpperCase();
+    const m = this.model();
+    if (!m) return html`<span class="r">NO ENTITY</span>`;
+    const id = m.entityId;
+    const { color, batteryColor } = vacuumLook(m);
+    const bat = m.battery;
+    const label = m.dead ? 'OFFLINE' : m.state.replace(/_/g, ' ').toUpperCase();
     const lit = bat === null ? 0 : Math.round(bat / 10);
-    const run = (service: string, off: boolean): { tap: () => void } => ({
-      tap: () => {
-        if (!off) callService(this.hass, 'vacuum', service, { entity_id: id });
-      },
+    const run = (cmd: VacuumCommand): { tap: () => void } => ({
+      tap: () => this.command(m, cmd),
     });
-    const button = (txt: string, service: string, off: boolean, on = false): TemplateResult =>
-      html`<button class="btn ${on ? 'on' : ''}" ?disabled=${off} ${press(run(service, off))}>
+    const commandButton = (txt: string, cmd: VacuumCommand, on = false): TemplateResult =>
+      html`<button class="btn ${on ? 'on' : ''}" ?disabled=${m.disabled[cmd]} ${press(run(cmd))}>
         ${txt}
       </button>`;
-    const d = m.disabled;
     return html`${renderTitle(
         c.title ?? 'RADAR',
         html`<span class="link" ${press({ tap: () => fireMoreInfo(this, id) })}
@@ -308,14 +195,14 @@ export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
           <div class="d label">STATUS</div>
           <div
             class="ell status ${m.err || m.dead ? 'alarm' : ''}"
-            style="color: ${m.color}; text-shadow: 0 0 8px color-mix(in srgb, ${m.color} 50%, transparent)"
+            style="color: ${color}; text-shadow: 0 0 8px color-mix(in srgb, ${color} 50%, transparent)"
           >
             ${label}
           </div>
           <div class="d label" style="margin-top: 10px">
             BATTERY
-            <span style="color: ${m.batteryColor}"
-              >${bat === null ? '--' : `${formatNumber(this.hass, Math.round(bat), 0)}%`}</span
+            <span style="color: ${batteryColor}"
+              >${m.batteryText === null ? '--' : `${m.batteryText}%`}</span
             >
           </div>
           <div class="bars">
@@ -326,28 +213,28 @@ export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
                   class=${i < lit ? 'on' : ''}
                   style=${
                     i < lit
-                      ? `background: ${m.batteryColor}; border-color: ${m.batteryColor}; box-shadow: 0 0 6px color-mix(in srgb, ${m.batteryColor} 60%, transparent)`
+                      ? `background: ${batteryColor}; border-color: ${batteryColor}; box-shadow: 0 0 6px color-mix(in srgb, ${batteryColor} 60%, transparent)`
                       : ''
                   }
                 ></i>`,
             )}
           </div>
-          ${chg ? html`<div class="d ell chg">${chg.toUpperCase()}</div>` : nothing}
+          ${m.charging ? html`<div class="d ell chg">${m.charging.toUpperCase()}</div>` : nothing}
         </div>
       </div>
       <div class="seg">
-        ${button('▶ START', 'start', d.start, m.cleaning)}
-        ${button('❚❚ PAUSE', 'pause', d.pause, s.state === 'paused')}
-        ${button('⌂ DOCK', 'return_to_base', d.dock, m.returning || m.docked)}
-        ${button('■ STOP', 'stop', d.stop)}
-        ${c.locate ? button('◎ LOCATE', 'locate', m.dead) : nothing}
+        ${commandButton('▶ START', 'start', m.cleaning)}
+        ${commandButton('❚❚ PAUSE', 'pause', m.state === 'paused')}
+        ${commandButton('⌂ DOCK', 'dock', m.returning || m.docked)}
+        ${commandButton('■ STOP', 'stop')}
+        ${m.locate ? commandButton('◎ LOCATE', 'locate') : nothing}
       </div>`;
   }
 }
 
 registerCard(
   {
-    type: 'bober-terminal-vacuum',
+    type: BoberVacuumCard.cardType,
     name: 'Bober Vacuum',
     description: 'Robot vacuum panel with a radar, battery bars and control buttons',
   },
