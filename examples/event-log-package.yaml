@@ -1,0 +1,36 @@
+# Rolling event log for bober-event-log.
+# Keeps the last 40 state changes of the watched entities in the `events`
+# attribute of sensor.event_log; a trigger-based template sensor restores it
+# after a restart. Add or remove entities in `entity_id` below.
+#
+# Put this in a package (homeassistant: packages: !include_dir_named ...)
+# or merge the `template:` block into your configuration.
+
+template:
+  - trigger:
+      - trigger: state
+        entity_id:
+          - binary_sensor.example_internet
+          - binary_sensor.example_door
+          - binary_sensor.example_server_healthy
+        not_from:
+          - unknown
+          - unavailable
+        not_to:
+          - unknown
+          - unavailable
+    sensor:
+      - name: Event Log
+        unique_id: event_log
+        icon: mdi:console-line
+        state: '{{ now().isoformat() }}'
+        attributes:
+          events: >
+            {% set e = {
+              't': now().isoformat(),
+              'id': trigger.entity_id,
+              'name': trigger.to_state.name,
+              'from': trigger.from_state.state if trigger.from_state else '',
+              'to': trigger.to_state.state
+            } %}
+            {{ ([e] + (this.attributes.events | default([], true)))[:40] }}

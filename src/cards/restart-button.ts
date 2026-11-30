@@ -76,7 +76,7 @@ export function containerDetails(
 const TAP_HELP =
   'No default: the card never calls a service itself. Choose "Perform action" and add a ' +
   'confirmation in YAML, e.g. `tap_action: {action: perform-action, perform_action: ' +
-  'rest_command.docker_restart, data: {name: vpn}, confirmation: {text: "Restart vpn?"}}`. ' +
+  'rest_command.docker_restart, data: {name: web}, confirmation: {text: "Restart web?"}}`. ' +
   'Home Assistant asks first and runs it.';
 
 /** Container restart button: icon, name and a live `● STATE · cpu · mem · uptime` line. */

@@ -119,6 +119,12 @@
   `style`, `template` and `noscript` are dropped with their text; anything else keeps
   only its text). Assigning `innerHTML` is a lint error.
 
+### Docs
+
+- `docs/data-formats.md`: attribute shapes, options and examples of the advanced cards and the
+  `bober-panel` markup vocabulary; `examples/event-log-package.yaml` is a generic template sensor
+  for `bober-event-log`.
+
 ### Tooling
 
 - `npm run deploy:dev` (copy the bundle and register the Lovelace resource) and

@@ -10,8 +10,8 @@ afterEach(() => {
 
 const C = 'sensor.docker_containers';
 const S = 'sensor.docker_container_stats';
-const info = [{ name: 'vpn', state: 'running', health: 'healthy', status: 'Up 3 days' }];
-const stats = [{ name: 'vpn', cpu_percent: 1.234, memory_usage_mib: 41.6 }];
+const info = [{ name: 'web', state: 'running', health: 'healthy', status: 'Up 3 days' }];
+const stats = [{ name: 'web', cpu_percent: 1.234, memory_usage_mib: 41.6 }];
 const states = (containers: unknown = info, st: unknown = stats) =>
   hass({
     [C]: ent('ok', { containers }, C),
@@ -20,13 +20,13 @@ const states = (containers: unknown = info, st: unknown = stats) =>
 const TAP = {
   action: 'perform-action',
   perform_action: 'rest_command.docker_restart',
-  data: { name: 'vpn' },
-  confirmation: { text: 'Restart vpn?' },
+  data: { name: 'web' },
+  confirmation: { text: 'Restart web?' },
 };
 const mount = (cfg: Record<string, unknown> = {}, h = states()) =>
   mountCard<BoberRestartButtonCard>(
     'bober-restart-button',
-    { name: 'VPN', containers_entity: C, stats_entity: S, container_name: 'vpn', ...cfg },
+    { name: 'Web', containers_entity: C, stats_entity: S, container_name: 'web', ...cfg },
     h,
   );
 const css = (): string =>
@@ -34,7 +34,7 @@ const css = (): string =>
 
 describe('containerDetails', () => {
   it('running is green with cpu, memory and uptime without the Up prefix', () => {
-    expect(containerDetails('vpn', info, stats)).toEqual({
+    expect(containerDetails('web', info, stats)).toEqual({
       cls: 'g',
       text: '● RUNNING / HEALTHY',
       sub: ' · cpu 1.2% · 42M · 3 days',
@@ -76,10 +76,10 @@ describe('containerDetails', () => {
 
 describe('render', () => {
   it('renders icon (default mdi:restart), name text and the details', async () => {
-    const card = await mount({ name: '<b>VPN</b>' });
+    const card = await mount({ name: '<b>Web</b>' });
     const root = card.shadowRoot!;
     expect((root.querySelector('ha-icon') as unknown as { icon: string }).icon).toBe('mdi:restart');
-    expect(root.querySelector('.name')!.textContent).toBe('<b>VPN</b>');
+    expect(root.querySelector('.name')!.textContent).toBe('<b>Web</b>');
     expect(root.querySelector('.name b')).toBeNull();
     expect(root.querySelector('.details .g')!.textContent).toBe('● RUNNING / HEALTHY');
     expect(root.querySelector('.details .d')!.textContent).toBe(' · cpu 1.2% · 42M · 3 days');
@@ -138,7 +138,7 @@ describe('actions (Review Focus 3)', () => {
     expect(events).toHaveLength(1);
     expect(events[0].detail.action).toBe('tap');
     expect(events[0].detail.config.tap_action).toEqual(TAP);
-    expect(events[0].detail.config.tap_action?.confirmation).toEqual({ text: 'Restart vpn?' });
+    expect(events[0].detail.config.tap_action?.confirmation).toEqual({ text: 'Restart web?' });
     expect(callService).not.toHaveBeenCalled();
   });
 
