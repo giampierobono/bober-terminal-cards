@@ -33,6 +33,7 @@ export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
       schema: [
         textField('name'),
         iconField(),
+        textField('icon_color'),
         entityField(),
         actionField('tap_action'),
         actionField('hold_action'),
@@ -80,7 +81,7 @@ export class BoberActionCard extends BoberBaseCard<BoberActionConfig> {
 
   protected renderBody(): TemplateResult {
     const c = this.config;
-    const style = c.icon_color ? `color:${c.icon_color}` : '';
+    const style: Record<string, string> = c.icon_color ? { color: c.icon_color } : {};
     return html`${renderIcon(c.icon, 16, { placeholder: true, style })}
       <span class="name ell">${c.name}</span>`;
   }

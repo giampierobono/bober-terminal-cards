@@ -13,11 +13,12 @@ function mount(t: ReturnType<typeof renderIcon>): HTMLElement {
 describe('renderIcon', () => {
   it('renders an ha-icon sized through --bober-icon-size', () => {
     const icon = mount(
-      renderIcon('mdi:fan', 16, { cls: 'spin', style: 'color:red' }),
-    ).querySelector('ha-icon')!;
+      renderIcon('mdi:fan', 16, { cls: 'spin', style: { color: 'red' } }),
+    ).querySelector<HTMLElement>('ha-icon')!;
     expect((icon as unknown as { icon: string }).icon).toBe('mdi:fan');
     expect(icon.getAttribute('class')).toBe('spin');
-    expect(icon.getAttribute('style')).toBe('--bober-icon-size:16px;color:red');
+    expect(icon.style.getPropertyValue('--bober-icon-size')).toBe('16px');
+    expect(icon.style.color).toBe('red');
   });
 
   it('renders nothing or an empty grid placeholder without an icon', () => {

@@ -220,7 +220,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
     const colour = c.icon_color || 'currentColor';
     return renderIcon(c.icon, 30, {
       cls: c.icon_anim ?? '',
-      style: `color:${colour};filter:drop-shadow(0 0 6px ${colour})`,
+      style: { color: colour, filter: `drop-shadow(0 0 6px ${colour})` },
     });
   }
 

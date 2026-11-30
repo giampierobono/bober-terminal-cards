@@ -45,7 +45,7 @@ const cases: [string, string, Cls, string[]][] = [
     'action',
     'bober-action',
     BoberActionCard,
-    ['name', 'icon', 'entity', 'tap_action', 'hold_action'],
+    ['name', 'icon', 'icon_color', 'entity', 'tap_action', 'hold_action'],
   ],
   ['button', 'bober-button', BoberButtonCard, ['name', 'icon', 'entity', 'size', 'tap_action']],
   [

@@ -1,10 +1,11 @@
 import { html, nothing, type TemplateResult } from 'lit';
+import { styleMap } from 'lit/directives/style-map.js';
 
 export interface IconOptions {
   /** Classes for the `ha-icon`, e.g. a colour class or an animation (`spin`). */
   cls?: string;
-  /** Extra inline style, appended after the size. */
-  style?: string;
+  /** Extra inline style properties (applied with `styleMap`, one value per property). */
+  style?: Readonly<Record<string, string>>;
   /** Render an empty `<span>` when there is no icon, to keep a grid column. */
   placeholder?: boolean;
 }
@@ -18,9 +19,9 @@ export interface IconOptions {
 export function renderIcon(
   icon: string | undefined,
   sizePx: number,
-  { cls = '', style = '', placeholder = false }: IconOptions = {},
+  { cls = '', style = {}, placeholder = false }: IconOptions = {},
 ): TemplateResult | typeof nothing {
   if (!icon) return placeholder ? html`<span></span>` : nothing;
-  const s = `--bober-icon-size:${sizePx}px${style ? `;${style}` : ''}`;
+  const s = styleMap({ '--bober-icon-size': `${sizePx}px`, ...style });
   return html`<ha-icon class=${cls} .icon=${icon} style=${s}></ha-icon>`;
 }
