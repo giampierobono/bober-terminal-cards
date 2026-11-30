@@ -24,8 +24,13 @@ import {
 import { renderIcon } from '../shared/icon';
 import { registerCard } from '../shared/register';
 import { iconStyles } from '../shared/styles';
+import { isTemplate, TemplateController } from '../shared/template';
 import type { ActionConfig, HassEntity, HomeAssistant, Level } from '../shared/types';
 
+/**
+ * `label`, `value`, `sub`, `level`, `icon`, `icon_color` and `icon_anim` also
+ * accept a Home Assistant template (`{{ ... }}`), rendered live.
+ */
 export interface BoberTileConfig {
   type: string;
   entity?: string;
@@ -48,6 +53,10 @@ export interface BoberTileConfig {
 }
 
 const LEVELS: readonly Level[] = ['ok', 'warn', 'bad', 'off'];
+
+/** Options that may be a Home Assistant template. */
+const TEMPLATED = ['label', 'value', 'sub', 'level', 'icon', 'icon_color', 'icon_anim'] as const;
+type Templated = (typeof TEMPLATED)[number];
 
 /** Resolves the status level of a tile from its config and entity state. */
 export function resolveLevel(cfg: BoberTileConfig, s?: HassEntity): Level {
@@ -153,14 +162,42 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
     `,
   ];
 
+  /** One controller per templatable option; idle unless that option is a template. */
+  private readonly templates = Object.fromEntries(
+    TEMPLATED.map((key) => [
+      key,
+      new TemplateController(this, () => ({ hass: this.hass, template: this.templateOf(key) })),
+    ]),
+  ) as Record<Templated, TemplateController>;
+
+  private templateOf(key: Templated): string | undefined {
+    // Read before setConfig too (a controller may sync on connect).
+    const value = (this.config as Partial<BoberTileConfig> | undefined)?.[key];
+    return isTemplate(value) ? value : undefined;
+  }
+
+  /** The config with each templated option replaced by its latest result. */
+  private resolved(): BoberTileConfig {
+    const c: BoberTileConfig = { ...this.config };
+    const out = c as unknown as Record<Templated, string | undefined>;
+    for (const key of TEMPLATED) {
+      if (this.templateOf(key) !== undefined) out[key] = this.templates[key].value.trim();
+    }
+    if (this.templateOf('level') !== undefined && !LEVELS.includes(c.level ?? 'off')) {
+      c.level = 'off';
+    }
+    return c;
+  }
+
   protected validateConfig(config: Partial<BoberTileConfig>): void {
-    if (config.level !== undefined && !LEVELS.includes(config.level)) {
-      throw new Error(`level must be one of ${LEVELS.join(', ')} (got "${config.level}")`);
+    const level: unknown = config.level;
+    if (level !== undefined && !isTemplate(level) && !LEVELS.includes(level as Level)) {
+      throw new Error(`level must be one of ${LEVELS.join(', ')} (got ${JSON.stringify(level)})`);
     }
   }
 
   protected cardClass(): string {
-    return `level-${resolveLevel(this.config, this.stateObj())}`;
+    return `level-${resolveLevel(this.resolved(), this.stateObj())}`;
   }
 
   protected defaultActions(): { tap_action: ActionConfig } {
@@ -171,8 +208,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
     return { columns: 6, rows: 2 };
   }
 
-  private valueText(s: HassEntity | undefined): string {
-    const c = this.config;
+  private valueText(c: BoberTileConfig, s: HassEntity | undefined): string {
     if (c.value !== undefined) return c.value;
     if (!s || isUnavailable(s.state)) return '--';
     const unit = c.unit ?? (s.attributes.unit_of_measurement as string | undefined) ?? '';
@@ -180,8 +216,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
     return joinValueUnit(value, unit);
   }
 
-  private icon(): TemplateResult | typeof nothing {
-    const c = this.config;
+  private icon(c: BoberTileConfig): TemplateResult | typeof nothing {
     const colour = c.icon_color || 'currentColor';
     return renderIcon(c.icon, 30, {
       cls: c.icon_anim ?? '',
@@ -190,7 +225,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
   }
 
   protected renderBody(): TemplateResult {
-    const c = this.config;
+    const c = this.resolved();
     const s = this.stateObj();
     const level = resolveLevel(c, s);
     const cls = levelClass(level);
@@ -201,8 +236,8 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
         <span class="tag ${cls} ${level === 'bad' ? 'alarm' : ''}">● ${levelTag(level)}</span>
       </div>
       <div class="main">
-        <div class="value ${missing ? 'd' : cls} ell">${this.valueText(s)}</div>
-        ${this.icon()}
+        <div class="value ${missing ? 'd' : cls} ell">${this.valueText(c, s)}</div>
+        ${this.icon(c)}
       </div>
       <div class="sub d ell">${c.sub ?? ''}</div>`;
   }

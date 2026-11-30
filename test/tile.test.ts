@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberTileCard, type BoberTileConfig, resolveLevel } from '../src/cards/tile';
-import type { HomeAssistant } from '../src/shared/types';
+import type { HassConnection, HomeAssistant } from '../src/shared/types';
 import { ent, hass, mountCard } from './helpers';
 
 async function mount(config: Partial<BoberTileConfig>, h: HomeAssistant): Promise<BoberTileCard> {
@@ -10,7 +10,24 @@ async function mount(config: Partial<BoberTileConfig>, h: HomeAssistant): Promis
 
 afterEach(() => {
   document.body.innerHTML = '';
+  vi.restoreAllMocks();
 });
+
+type Callback = (msg: unknown) => void;
+
+/** A mocked `hass.connection`: one callback per subscribed template. */
+function mockConnection() {
+  const subs = new Map<string, Callback>();
+  const connection: HassConnection = {
+    subscribeMessage: (cb: Callback, msg: Record<string, unknown>) => {
+      subs.set(msg.template as string, cb);
+      return Promise.resolve(() => Promise.resolve());
+    },
+  };
+  return { connection, subs };
+}
+
+const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('resolveLevel', () => {
   it.each([
@@ -136,6 +153,76 @@ describe('bober-tile', () => {
     await card.updateComplete;
     expect(card.shadowRoot!.querySelector('.value')!.textContent).toBe('2');
     expect(card.shadowRoot!.querySelector('ha-icon')).toBe(icon);
+  });
+
+  describe('templates', () => {
+    const T = {
+      label: "{{ 'WAN' }}",
+      level: "{{ 'bad' }}",
+      value: "{{ 'DOWN' }}",
+      sub: "{{ 'internet link' }}",
+      icon: "{{ 'mdi:fan' }}",
+      icon_color: "{{ '#ffb000' }}",
+      icon_anim: "{{ 'spin' }}",
+    };
+    const text = (card: HTMLElement, sel: string) =>
+      card.shadowRoot!.querySelector(sel)!.textContent.trim();
+
+    it('renders every templated option from its subscription', async () => {
+      const { connection, subs } = mockConnection();
+      const card = await mount(
+        { entity: 'sensor.x', ...T } as Partial<BoberTileConfig>,
+        hass({ 'sensor.x': ent('on') }, { connection }),
+      );
+      await flush();
+      expect([...subs.keys()].sort()).toEqual(Object.values(T).sort());
+      const results: Record<string, string> = {
+        label: 'WAN',
+        level: 'bad',
+        value: 'DOWN',
+        sub: 'internet link',
+        icon: 'mdi:fan',
+        icon_color: '#ffb000',
+        icon_anim: 'spin',
+      };
+      for (const [key, tpl] of Object.entries(T)) subs.get(tpl)!({ result: results[key] });
+      await card.updateComplete;
+      expect(text(card, '.label')).toBe('WAN');
+      expect(text(card, '.tag')).toBe('● FAIL');
+      expect(card.shadowRoot!.querySelector('ha-card')!.classList).toContain('level-bad');
+      expect(text(card, '.value')).toBe('DOWN');
+      expect(card.shadowRoot!.querySelector('.value')!.classList).toContain('r');
+      expect(text(card, '.sub')).toBe('internet link');
+      const icon = card.shadowRoot!.querySelector<HTMLElement>('ha-icon')!;
+      expect((icon as unknown as { icon: string }).icon).toBe('mdi:fan');
+      expect(icon.classList).toContain('spin');
+      expect(icon.style.color).toBe('#ffb000');
+    });
+
+    it('treats an unknown level result as off and accepts a level template', async () => {
+      const { connection, subs } = mockConnection();
+      const el = new BoberTileCard();
+      expect(() => {
+        el.setConfig({ type: 'custom:bober-tile', level: T.level as never });
+      }).not.toThrow();
+      const card = await mount(
+        { entity: 'sensor.x', level: T.level as never },
+        hass({ 'sensor.x': ent('1') }, { connection }),
+      );
+      await flush();
+      subs.get(T.level)!({ result: 'purple' });
+      await card.updateComplete;
+      expect(text(card, '.tag')).toBe('● N/A');
+    });
+
+    it('shows nothing for a template before its first result, without hass.connection too', async () => {
+      const card = await mount(
+        { entity: 'sensor.x', value: T.value },
+        hass({ 'sensor.x': ent('1') }),
+      );
+      expect(text(card, '.value')).toBe('');
+      expect(card.shadowRoot!.querySelector('ha-icon')).toBeNull();
+    });
   });
 
   it('exposes sizes', async () => {

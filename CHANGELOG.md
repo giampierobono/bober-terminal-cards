@@ -7,7 +7,8 @@
 - `bober-tile`: status tile with label, level tag (`OK`/`WARN`/`FAIL`/`N/A`), value,
   sub-line and optional animated icon. Level from `level`, `good_states`/`bad_states`
   or `warn`/`bad` thresholds (with `invert`); `decimals` and the entity's display
-  precision format the value for the user's locale. Default size 6×2.
+  precision format the value for the user's locale. `label`, `value`, `sub`, `level`,
+  `icon`, `icon_color` and `icon_anim` also accept a Home Assistant template. Default size 6×2.
 - `bober-action`: small command button (icon, optional `icon_color`, name, required `tap_action`). 6×1.
 - `bober-button`: large or `size: small` touch button that lights up while its entity
   is on; tap toggles the entity by default. 6×1 (large), 3×2 (small).
