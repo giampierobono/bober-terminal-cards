@@ -25,6 +25,10 @@
 - `bober-number`: stepper for `number` / `input_number` (minus, value, plus). `step` overrides
   the entity's step (decimals follow it); the buttons stop at the entity's `min` / `max`,
   shown as a range label. Tapping the value opens more-info. 12 columns, auto height.
+- `bober-fan`: fan panel with a spinning rotor (only the blades layer turns, phase kept across
+  re-renders), status, mode, thrust bars, power, speed-step and preset buttons. `speeds: false`
+  hides the speed buttons; `presets` overrides the entity's. Tapping the source opens
+  more-info. 12 columns, auto height.
 - `bober-gauges`: row of ring gauges (up to 4 columns, 2 on narrow screens) with
   `warn`/`bad` thresholds (`invert` for low-is-bad), `max` and `unit`, plus a footer of
   values (`text`, `rate` or fixed `decimals`, several entities per entry). 12 columns, auto height.

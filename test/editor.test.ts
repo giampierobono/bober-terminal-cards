@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BoberActionCard } from '../src/cards/action';
 import { BoberButtonCard } from '../src/cards/button';
 import { BoberControlCard } from '../src/cards/control';
+import { BoberFanCard } from '../src/cards/fan';
 import { BoberKvCard } from '../src/cards/kv';
 import { BoberSelectCard } from '../src/cards/select';
 import { BoberTileCard } from '../src/cards/tile';
@@ -52,6 +53,7 @@ const cases: [string, string, Cls, string[]][] = [
     BoberControlCard,
     ['entity', 'name', 'icon', 'tap_action', 'hold_action'],
   ],
+  ['fan', 'bober-fan', BoberFanCard, ['entity', 'title', 'source', 'speeds']],
   ['kv', 'bober-kv', BoberKvCard, ['title', 'source']],
   ['select', 'bober-select', BoberSelectCard, ['entity', 'name', 'min']],
 ];
