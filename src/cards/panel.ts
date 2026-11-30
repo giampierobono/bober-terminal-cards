@@ -15,7 +15,7 @@ import { registerCard } from '../shared/register';
 import { TemplateController } from '../shared/template';
 import type { ActionConfig } from '../shared/types';
 
-/** Base font scale of the panel (see `SIZE_PX`). */
+/** Base font scale of the panel (the table is on {@link BoberPanelCard.styles}). */
 export type PanelSize = 's' | 'm' | 'l';
 
 /**
@@ -38,13 +38,9 @@ export interface BoberPanelConfig {
 
 const SIZES: readonly PanelSize[] = ['s', 'm', 'l'];
 
-/**
- * Base font size of each `size` on `ha-card`. `m` is the 12px of every Bober
- * card. `l` is for wall-tablet blocks: with the `t-` classes it reaches
- * 12.8px (`t-xs`), 14.4px (`t-s`), 18.4px (`t-m`), 24px (`t-l`) and 35.2px
- * (`t-xl`); its title row is 14.7px. `s` is a dense 10px.
- */
-export const SIZE_PX: Record<PanelSize, number> = { s: 10, m: 12, l: 16 };
+/** Editor help for the two markup fields. */
+const MARKUP_HELP =
+  'Text or a template. Markup: span, b, i, div, br, small with the classes g c a r d w alarm blink ell t-xs t-s t-m t-l t-xl t-row t-line.';
 
 const FIELDS = ['title', 'source', 'body'] as const;
 type Field = (typeof FIELDS)[number];
@@ -69,9 +65,7 @@ export class BoberPanelCard extends BoberBaseCard<BoberPanelConfig> {
       ],
       computeLabel,
       computeHelper: (s: { name: string }) =>
-        s.name === 'body'
-          ? 'Text or a template. Markup: span, b, i, div, br, small with the classes g c a r d w alarm blink ell t-xs t-s t-m t-l t-xl t-row t-line.'
-          : undefined,
+        s.name === 'source' || s.name === 'body' ? MARKUP_HELP : undefined,
     };
   }
 
@@ -79,6 +73,19 @@ export class BoberPanelCard extends BoberBaseCard<BoberPanelConfig> {
     return { type: 'custom:bober-panel', title: 'PANEL', body: 'hello' };
   }
 
+  /**
+   * Base font size of each `size` on `ha-card` (the single source of these
+   * values):
+   *
+   * | size | base | title row | t-xs   | t-s    | t-m    | t-l  | t-xl   |
+   * | ---- | ---- | --------- | ------ | ------ | ------ | ---- | ------ |
+   * | s    | 10px | 9.2px     | 8px    | 9px    | 11.5px | 15px | 22px   |
+   * | m    | 12px | 11px      | 9.6px  | 10.8px | 13.8px | 18px | 26.4px |
+   * | l    | 16px | 14.7px    | 12.8px | 14.4px | 18.4px | 24px | 35.2px |
+   *
+   * `m` is the 12px of every Bober card; `l` reaches the wall-tablet sizes
+   * (14-24px); `s` is dense.
+   */
   static styles = [
     BoberBaseCard.styles,
     css`
@@ -145,16 +152,22 @@ export class BoberPanelCard extends BoberBaseCard<BoberPanelConfig> {
     return { columns: 12, rows: 'auto' };
   }
 
+  /**
+   * The title row. An empty title value (a source-only panel, or a title
+   * template before its first result) shows no bare `> ` prompt.
+   */
+  private titleRow(source: TemplateResult, cls: string): TemplateResult {
+    const title = this.templates.title.value;
+    if (title) return renderTitle(title, source, cls);
+    return html`<div class="title ${cls}"><span></span><span>${source}</span></div>`;
+  }
+
   protected renderBody(): TemplateResult {
     const c = this.config;
     const body = this.hasBody();
     const head =
       text(c.title) || text(c.source)
-        ? renderTitle(
-            this.templates.title.value,
-            renderMarkup(this.templates.source.value),
-            body ? '' : 'flush',
-          )
+        ? this.titleRow(renderMarkup(this.templates.source.value), body ? '' : 'flush')
         : nothing;
     return html`${head}${
       body ? html`<div class="body">${renderMarkup(this.templates.body.value)}</div>` : nothing

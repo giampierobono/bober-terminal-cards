@@ -117,15 +117,68 @@ describe('bober-panel', () => {
   it('opens one subscription per templated field and none on a hass update', async () => {
     const { connection, subscribe } = mockConnection();
     const card = await mount(
+      { title: '{{ 1 }}', source: '{{ 2 }}', body: '{{ 3 }}', entity: 'sensor.x' },
+      hass({ 'sensor.x': ent('1') }, { connection }),
+    );
+    await flush();
+    expect(subscribe).toHaveBeenCalledTimes(3);
+    // A watched entity change, so the update really runs the controllers.
+    const spy = vi.spyOn(card as unknown as { renderBody: () => unknown }, 'renderBody');
+    card.hass = hass({ 'sensor.x': ent('2') }, { connection });
+    await card.updateComplete;
+    await flush();
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(subscribe).toHaveBeenCalledTimes(3);
+  });
+
+  it('unsubscribes all three templates on disconnect', async () => {
+    const unsub = vi.fn(() => Promise.resolve());
+    const subscribe = vi.fn(() => Promise.resolve(unsub));
+    const connection = { subscribeMessage: subscribe } as unknown as HassConnection;
+    const card = await mount(
       { title: '{{ 1 }}', source: '{{ 2 }}', body: '{{ 3 }}' },
       hass({}, { connection }),
     );
     await flush();
     expect(subscribe).toHaveBeenCalledTimes(3);
-    card.hass = hass({ 'sensor.x': ent('1') }, { connection });
+    card.remove();
+    await flush();
+    expect(unsub).toHaveBeenCalledTimes(3);
+  });
+
+  it('swaps the body subscription when setConfig changes the body template', async () => {
+    const unsubs = new Map<string, ReturnType<typeof vi.fn>>();
+    const subscribe = vi.fn((_cb: Callback, msg: Record<string, unknown>) => {
+      const unsub = vi.fn(() => Promise.resolve());
+      unsubs.set(msg.template as string, unsub);
+      return Promise.resolve(unsub);
+    });
+    const connection = { subscribeMessage: subscribe } as unknown as HassConnection;
+    const card = await mount({ title: 'T', body: '{{ "old" }}' }, hass({}, { connection }));
+    await flush();
+    expect(subscribe).toHaveBeenCalledTimes(1);
+    card.setConfig({ type: 'bober-panel', title: 'T', body: '{{ "new" }}' });
     await card.updateComplete;
     await flush();
-    expect(subscribe).toHaveBeenCalledTimes(3);
+    expect(unsubs.get('{{ "old" }}')).toHaveBeenCalledTimes(1);
+    expect(subscribe).toHaveBeenCalledTimes(2);
+    expect(subscribe.mock.calls[1][1]).toMatchObject({ template: '{{ "new" }}' });
+    expect(unsubs.get('{{ "new" }}')).not.toHaveBeenCalled();
+  });
+
+  it('shows no bare > for an empty title value', async () => {
+    const plain = await mount({ source: 'scripts' });
+    const row = root(plain).querySelector('.title')!;
+    expect(row.querySelector('b')).toBeNull();
+    expect(row.textContent).not.toContain('>');
+    expect(row.children[1].textContent).toBe('scripts');
+    const { connection, subs } = mockConnection();
+    const card = await mount({ title: '{{ "T" }}', source: 'S' }, hass({}, { connection }));
+    expect(root(card).querySelector('.title b')).toBeNull();
+    await flush();
+    subs.get('{{ "T" }}')!({ result: 'T' });
+    await card.updateComplete;
+    expect(root(card).querySelector('.title b')!.textContent).toBe('> T');
   });
 
   it('fires one hass-action for tap_action navigate', async () => {
@@ -240,6 +293,11 @@ describe('editor', () => {
     expect(field('body')).toEqual({ text: { multiline: true } });
     expect(field('size')).toEqual({ select: { mode: 'dropdown', options: ['s', 'm', 'l'] } });
     expect(field('hold_action')).toEqual({ ui_action: {} });
+    const form = BoberPanelCard.getConfigForm();
+    for (const name of ['source', 'body']) {
+      expect(form.computeHelper!({ name })).toContain('t-xs t-s t-m t-l t-xl t-row t-line');
+    }
+    expect(form.computeHelper!({ name: 'title' })).toBeUndefined();
   });
 
   it('stubs a titled panel with a body', () => {
