@@ -108,6 +108,12 @@ export abstract class BoberBaseCard<
    * Set by a plain `requestUpdate()` (no property name), e.g. a clock tick or a
    * template result. Not initialised as a field: Lit calls `requestUpdate()`
    * from its constructor, before field initialisers run.
+   *
+   * `shouldUpdate()` clears it. A plain `requestUpdate()` from a hook that runs
+   * after `shouldUpdate()` in the same update (`willUpdate()`, a controller's
+   * `hostUpdate()`) schedules nothing, since that update is still pending, but
+   * leaves the flag set: the next update then renders even when only an
+   * unwatched `hass` changed. One extra render, then the flag is clear.
    */
   private forcedUpdate?: boolean;
 

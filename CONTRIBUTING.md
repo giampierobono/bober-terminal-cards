@@ -89,13 +89,13 @@ download) and prints one JSON line:
 
 ```json
 {
-  "path": "/my-dashboard/sandbox",
+  "path": "/dashboard-test/sandbox",
   "mobile": true,
   "fps": 56.4,
   "loadMs": 2198,
   "banner": true,
   "consoleErrors": [],
-  "screenshot": "perf-my-dashboard-sandbox-mobile.png"
+  "screenshot": "perf-dashboard-test-sandbox-mobile.png"
 }
 ```
 
@@ -124,28 +124,40 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
   `tickMs()` (shared clock, e.g. `CLOCK_MS` for relative times; a plain
   `requestUpdate()` from a controller always renders), `fillsCell()`
   (default true: the card fills its sections/layout-card cell), `getCardSize()`
-  and `getGridOptions()`.
+  and `getGridOptions()`. Read `this.config` (throws before `setConfig()`), or
+  `this.maybeConfig` in code that can run earlier, such as a
+  `TemplateController` source read on connect. `stateObj()` is the card
+  entity's state; `stateObj(id)` reads `id` and never falls back to the card
+  entity, even for an unset `id`.
 - `src/shared/actions.ts`: tap/hold on `ha-card` (`ActionController`; the press
   rules live in `PressTracker`). Inner clickable elements must carry
   `data-bober-own-action`, otherwise the captured pointer's click also fires
-  the card's tap.
+  the card's tap. `fireMoreInfo(this, entityId)` opens a more-info dialog.
 - `src/shared/press.ts`: `press({ tap, hold })`, the element directive for inner
   buttons (`<button ${press({ tap })}>`): the same press rules, sets
   `data-bober-own-action`, never fires on a disabled element.
 - `src/shared/services.ts`: `callService(hass, domain, service, data)` for every
   service call (no-op without `hass`, logs rejections).
 - `src/shared/panel.ts`: `renderTitle(title, source)` (the `> TITLE` header),
-  `renderRing({ pct, color, big, sub })` and `LEVEL_COLOR` for SVG colours.
+  `renderRing({ pct, color, big, sub })` (layout options `bigSize`, `bigY`,
+  `subY`, `subSize` in viewBox units and `glowPx`) and `LEVEL_COLOR` for SVG
+  colours.
 - `src/shared/styles.ts`: `boberStyles` (in `BoberBaseCard.styles`), plus
   `iconStyles`, `nameStyles` and `panelStyles` (`.btn`, `.seg`, `.scale`,
-  `.bars`, `.panel`); `src/shared/icon.ts`: `renderIcon(icon, sizePx)`.
+  `.bars`, `.panel`); `src/shared/icon.ts`:
+  `renderIcon(icon, sizePx, { cls, style, placeholder })` (`style` is a record
+  of inline properties, applied with `styleMap`; `placeholder` keeps an empty
+  grid cell without an icon).
   Only use the theme variables `--bober-green|cyan|amber|red|dim|text|bright|font`
   (checked by `test/theme-vars.test.ts`).
 - `src/shared/format.ts`: state colours, relative times and dates,
   `formatEntityNumber` / `formatNumber` for numbers in the user's locale,
   `formatRate` / `formatMinutes` / `formatAgoShort` for panel values, and
   `toStateList` for state lists from YAML.
-- `src/shared/editor.ts`: `getConfigForm(): HaConfigForm` field helpers.
+- `src/shared/editor.ts`: `getConfigForm(): HaConfigForm` field helpers;
+  `getStubConfig()` picks an entity with `firstEntityOf(hass, domains)`
+  (`undefined` when no entity of those domains exists, so the stub falls back
+  to an example id) or, for a card that shows any entity, `firstEntity()`.
 - `src/shared/template.ts`: Home Assistant templates in an option.
   `isTemplate(value)` is true for a string with `{{` or `{%`.
   `new TemplateController(this, () => ({ hass: this.hass, template }))` renders

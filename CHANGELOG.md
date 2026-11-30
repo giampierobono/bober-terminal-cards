@@ -45,8 +45,9 @@
   `battery_level` attribute), optional `charging_entity` line and start / pause / dock /
   stop buttons (`locate: true` adds LOCATE). Tapping the source opens more-info.
   12 columns, auto height.
-- `bober-switchboard`: rows of toggle buttons (`rows: [{label, entity, buttons: [{label,
-entity, hold_entity}]}]`, `min` button width). Tap toggles (`homeassistant.toggle` for other
+- `bober-switchboard`: rows of toggle buttons
+  (`rows: [{label, entity, buttons: [{label, entity, hold_entity}]}]`, `min` button width).
+  Tap toggles (`homeassistant.toggle` for other
   domains), hold opens more-info of `hold_entity` or the entity; `binary_sensor` / `sensor`
   buttons are read-only (dashed). Lights show brightness and colour; an unavailable button is
   disabled and struck through; a row `entity` shows its state or `OFFLINE`. 12 columns, auto height.
