@@ -12,10 +12,11 @@ import '../src/cards/setpoint';
 import '../src/cards/tile';
 import '../src/cards/vacuum';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { Group, Kind, StrategyEntity } from '../src/strategy/collect';
-import { homeView, viewForGroup } from '../src/strategy/view';
+import { homeView, literal, viewForGroup } from '../src/strategy/view';
+import { ent, flush, hass, mountCard } from './helpers';
 
 const opts = { prompt: 'bober@home:~$' };
 const e = (kind: Kind, id: string, name = id, device_class?: string): StrategyEntity => ({
@@ -234,30 +235,97 @@ describe('homeView', () => {
   });
 });
 
+describe('literal', () => {
+  it('leaves normal text unchanged', () => {
+    for (const t of ['Kitchen', 'Living room', "it's { fine } 100%", '<b>x</b>', '']) {
+      expect(literal(t)).toBe(t);
+    }
+  });
+
+  it.each(['{{ states("lock.front") }}', '{% if 1 %}x{% endif %}', '{# c #}', 'a {{ b'])(
+    'wraps %j as a Jinja string literal',
+    (t) => {
+      const out = literal(t);
+      expect(out).toBe(`{{ ${JSON.stringify(t)} }}`);
+      expect(JSON.parse(out.slice(3, -3))).toBe(t);
+    },
+  );
+
+  it('escapes quotes and backslashes', () => {
+    expect(literal('{{ "q" }} \\ \'')).toBe('{{ "{{ \\"q\\" }} \\\\ \'" }}');
+  });
+});
+
 describe('unsafe text', () => {
   const evil = '<b>{{ 7*7 }}</b>';
-  it('keeps hostile names out of templates', () => {
-    const bad = grp([e('fan', 'fan.f', evil), e('cover', 'cover.c', evil)], 'ok', evil);
+  const nasty = '{{ states("lock.front") }}';
+  const BODY =
+    "{{ area_entities('ok') | select('match', '(light|switch|fan)\\\\.') | select('is_state', 'on') | list | count }} on · 5 entities";
+  const hostile = [evil, nasty, '{% if 1 %}x{% endif %}', '{# c #}'];
+  const isLiteral = (x: string): boolean => {
+    if (!/^\{\{ ".*" \}\}$/.test(x)) return false;
+    return hostile.includes(JSON.parse(x.slice(3, -3)) as string);
+  };
+
+  it.each(hostile)('renders %j literally in templated fields', (name) => {
+    const bad = grp(
+      [
+        e('measure', 'sensor.m', name),
+        e('binary', 'binary_sensor.b', name),
+        e('fan', 'fan.f', name),
+        e('cover', 'cover.c', name),
+        e('text', 'sensor.t', name),
+      ],
+      'ok',
+      name,
+    );
     const views = [viewForGroup(bad, opts), homeView([bad], grp([], 'other', 'Other'), opts)];
-    for (const v of views) {
-      const walk = (x: unknown, key: string): void => {
-        if (typeof x === 'string') {
-          if (x.includes('{{')) {
-            if (key === 'title' || key === 'label') {
-              expect(x).toBe(evil);
-              return;
-            }
-            expect(key).toBe('body');
-            expect(x).toBe(
-              "{{ area_entities('ok') | select('match', '(light|switch|fan)\\\\.') | select('is_state', 'on') | list | count }} on · 2 entities",
-            );
-          }
-        } else if (Array.isArray(x)) x.forEach((i) => walk(i, key));
-        else if (x && typeof x === 'object') Object.entries(x).forEach(([k, val]) => walk(val, k));
-      };
-      walk(v, '');
-    }
-    expect(JSON.stringify(views[0])).toContain(evil);
+    // Cards whose title/label/body are templates: any markup there must be a literal.
+    const templated = new Set(['custom:bober-tile', 'custom:bober-panel']);
+    let literals = 0;
+    const walk = (x: unknown, key: string, type: string): void => {
+      if (typeof x === 'string') {
+        if (!/\{\{|\{%|\{#/.test(x)) return;
+        if (key === 'body') {
+          expect(x).toBe(BODY);
+          return;
+        }
+        if (templated.has(type)) {
+          expect(isLiteral(x), x).toBe(true);
+          literals++;
+        }
+      } else if (Array.isArray(x)) x.forEach((i) => walk(i, key, type));
+      else if (x && typeof x === 'object') {
+        const t = (x as { type?: unknown }).type;
+        Object.entries(x).forEach(([k, val]) => walk(val, k, typeof t === 'string' ? t : type));
+      }
+    };
+    views.forEach((v) => walk(v, '', ''));
+    expect(literals).toBe(3); // two tiles and the home panel title
+  });
+
+  it('keeps plain names in non-templated fields as they are', () => {
+    const v = viewForGroup(grp([e('cover', 'cover.c', evil), e('text', 'sensor.t', evil)]), opts);
+    expect(JSON.stringify(v)).toContain(evil);
+  });
+
+  it('never sends the original expression to render_template', async () => {
+    const [card] = find(grp([e('measure', 'sensor.m', nasty)]), 'custom:bober-tile');
+    const sent: string[] = [];
+    const h = hass(
+      { 'sensor.m': ent('1') },
+      {
+        connection: {
+          subscribeMessage: vi.fn((_cb: unknown, msg: Record<string, unknown>) => {
+            sent.push(msg.template as string);
+            return Promise.resolve(() => Promise.resolve());
+          }),
+        },
+      },
+    );
+    await mountCard('bober-tile', card, h);
+    await flush();
+    expect(sent).toEqual([`{{ ${JSON.stringify(nasty)} }}`]);
   });
 
   it.each(["a'b", 'Kitchen', 'a-b', "x') }}{{ 1", ''])('plain body for id %j', (id) => {

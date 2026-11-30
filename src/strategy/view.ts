@@ -38,6 +38,14 @@ const SAFE_ID = /^[a-z0-9_]+$/;
 
 const MAX_COLUMNS = 4;
 
+/**
+ * Text for a field the card treats as a template (`bober-tile` `label`, `bober-panel` `title`).
+ * Text with Jinja markup becomes a Jinja string literal, so Home Assistant renders it verbatim.
+ */
+export function literal(text: string): string {
+  return /\{\{|\{%|\{#/.test(text) ? `{{ ${JSON.stringify(text)} }}` : text;
+}
+
 const title = (text: string): Card => ({ type: 'custom:bober-panel', title: text });
 
 const header = (opts: StrategyOptions, command: string): LovelaceSection => ({
@@ -52,7 +60,7 @@ const section = (heading: string, cards: Card[]): LovelaceSection => ({
 });
 
 function binaryTile(e: StrategyEntity): Card {
-  const card: Card = { type: 'custom:bober-tile', entity: e.entity_id, label: e.name };
+  const card: Card = { type: 'custom:bober-tile', entity: e.entity_id, label: literal(e.name) };
   if (e.device_class && PROBLEM_CLASSES.has(e.device_class)) {
     card.good_states = ['off'];
     card.bad_states = ['on'];
@@ -114,7 +122,7 @@ function sectionsFor(entities: StrategyEntity[]): LovelaceSection[] {
     ...of('measure').map((e) => ({
       type: 'custom:bober-tile',
       entity: e.entity_id,
-      label: e.name,
+      label: literal(e.name),
     })),
     ...of('binary').map(binaryTile),
     ...(texts.length > 0 ? [{ type: 'custom:bober-kv', rows: texts.map(textRow) }] : []),
@@ -157,7 +165,7 @@ function groupPanel(group: Group): Card {
       : count;
   return {
     type: 'custom:bober-panel',
-    title: group.name,
+    title: literal(group.name),
     body,
     tap_action: { action: 'navigate', navigation_path: path },
   };
