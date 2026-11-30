@@ -63,6 +63,13 @@ describe('formatHandshake', () => {
     expect(formatHandshake(7200)).toBe('2h');
     expect(formatHandshake(86400 * 3)).toBe('3d');
   });
+
+  it('gives never for infinities and clamps negative ages at 0s', () => {
+    expect(formatHandshake(Infinity)).toBe('never');
+    expect(formatHandshake(-Infinity)).toBe('never');
+    expect(formatHandshake(-5)).toBe('0s');
+    expect(formatHandshake(-4000)).toBe('0s');
+  });
 });
 
 describe('wgPeers', () => {

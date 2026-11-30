@@ -44,8 +44,8 @@ export function formatBytesShort(b: unknown): string {
 
 /** Age of the last handshake: `never` for a non-number, else `Ns`, `Nm`, `Nh` or `Nd`. */
 export function formatHandshake(s: unknown): string {
-  if (typeof s !== 'number' || Number.isNaN(s)) return 'never';
-  if (s < 60) return `${Math.round(s)}s`;
+  if (typeof s !== 'number' || !Number.isFinite(s)) return 'never';
+  if (s < 60) return `${Math.round(Math.max(s, 0))}s`;
   if (s < 3600) return `${Math.round(s / 60)}m`;
   if (s < 86400) return `${Math.round(s / 3600)}h`;
   return `${Math.round(s / 86400)}d`;
