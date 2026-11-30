@@ -225,6 +225,7 @@ goes through a whitelist renderer:
 | `t-row`                         | flex row with wrapping and a 1.2em gap |
 | `t-line`                        | block line                             |
 | `t-gap`                         | 6px space above the element            |
+| `t-track`                       | wide letter spacing, for small labels  |
 
 `size` sets the base font: `s` 10px, `m` 12px (default), `l` 16px.
 At least one of `title`, `source`, `body` is required.

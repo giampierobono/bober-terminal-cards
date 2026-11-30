@@ -102,7 +102,8 @@
   markup whitelist) below. Format tokens: `YYYY MMMM MMM MM M dddd ddd DD D HH H hh h mm A` and
   `[literal]`, English names. Ticks every 10 s. While `night_entity` is `on` a full-screen black
   overlay shows the dimmed time; a tap hides it for 60 s. 6 columns, auto height.
-- Markup vocabulary: new `t-gap` class (6px space above the element).
+- Markup vocabulary: new `t-gap` (6px space above the element) and
+  `t-track` (wide letter spacing for small labels) classes.
 - Visual editors (`getConfigForm`) and stub configs for every card.
 
 ### Shared foundation

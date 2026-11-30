@@ -201,6 +201,9 @@ export const boberStyles = css`
   .t-gap {
     margin-top: 6px;
   }
+  .t-track {
+    letter-spacing: 0.16em;
+  }
 
   .title {
     display: flex;

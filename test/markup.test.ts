@@ -251,6 +251,7 @@ describe('markup vocabulary', () => {
       't-row',
       't-line',
       't-gap',
+      't-track',
     ]);
   });
   it('styles every class in boberStyles', () => {
@@ -265,5 +266,6 @@ describe('markup vocabulary', () => {
     expect(flat).toContain('.t-row { display: flex; flex-wrap: wrap; column-gap: 1.2em; }');
     expect(flat).toContain('.t-line { display: block; }');
     expect(flat).toContain('.t-gap { margin-top: 6px; }');
+    expect(flat).toContain('.t-track { letter-spacing: 0.16em; }');
   });
 });
