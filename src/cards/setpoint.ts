@@ -171,12 +171,15 @@ export class BoberSetpointCard extends BoberBaseCard<BoberSetpointConfig> {
     const t =
       fixed !== null && !Number.isNaN(fixed)
         ? fixed
-        : reading(this.stateObj(c.target_entity), c.target_attribute || undefined);
+        : reading(
+            c.target_entity ? this.stateObj(c.target_entity) : undefined,
+            c.target_attribute || undefined,
+          );
     const lo = num(c.min, 0);
     const hi = num(c.max, 100);
     const tol = num(c.tolerance, 5);
     const dir = c.direction === 'below' || c.direction === 'above' ? c.direction : 'both';
-    const unit = c.unit ?? (ent?.attributes.unit_of_measurement as string | undefined) ?? '';
+    const unit = c.unit || ((ent?.attributes.unit_of_measurement as string | undefined) ?? '');
     const span = hi - lo;
     // A scale with max <= min has no width: every position collapses to 0%.
     const pos = (x: number): number =>

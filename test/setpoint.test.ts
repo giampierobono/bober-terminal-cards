@@ -128,6 +128,40 @@ describe('bober-setpoint', () => {
     expect(q(c, '.sp-tgt')!.textContent).toContain('50,0');
   });
 
+  it('no target and no target_entity shows NO TARGET, not the entity itself', async () => {
+    const c = await mountCard<BoberSetpointCard>(
+      'bober-setpoint',
+      { entity: E },
+      hass(st('42', null)),
+    );
+    expect(q(c, '.sp-verdict')!.textContent).toContain('NO TARGET');
+    expect(q(c, '.sp-tgt')!.textContent).toContain('--');
+    expect(q(c, '.band')).toBeNull();
+  });
+
+  it('tolerance 0: exact match is ok, anything else is bad', async () => {
+    const ok = await mount({ tolerance: 0 }, hass(st('50')));
+    expect(q(ok, '.sp-verdict')!.textContent).toContain('ON TARGET');
+    const bad = await mount({ tolerance: 0 }, hass(st('50.5')));
+    expect(q(bad, '.sp-verdict')!.classList.contains('alarm')).toBe(true);
+  });
+
+  it('a missing attribute is NO DATA', async () => {
+    const c = await mount({ attribute: 'nope' });
+    expect(q(c, '.sp-verdict')!.textContent).toContain('NO DATA');
+  });
+
+  it('a direction outside the enum acts as both', async () => {
+    const c = await mount({ direction: 'sideways' }, hass(st('40')));
+    expect(q(c, '.sp-verdict')!.textContent).toContain('BELOW TARGET');
+    expect(q(c, '.sp-verdict')!.classList.contains('alarm')).toBe(true);
+  });
+
+  it('an empty unit falls back to the entity unit', async () => {
+    const c = await mount({ unit: '' });
+    expect(q(c, '.sp-cur')!.textContent).toContain('%');
+  });
+
   it('unit option overrides the entity unit', async () => {
     const c = await mount({ unit: 'RH' });
     expect(q(c, '.sp-cur')!.textContent).toContain('RH');
