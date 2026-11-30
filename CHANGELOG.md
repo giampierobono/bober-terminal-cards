@@ -52,7 +52,8 @@ entity, hold_entity}]}]`, `min` button width). Tap toggles (`homeassistant.toggl
   disabled and struck through; a row `entity` shows its state or `OFFLINE`. 12 columns, auto height.
 - `bober-covers`: cover rows (`rows: [{label, entity, auto_entity, lock_entity}]`) with position bar,
   OPEN / STOP / CLOSE and optional AUTO and LOCK toggles; a locked, offline or end-of-travel
-  button is disabled; the row header opens more-info. 12 columns, auto height.
+  button is disabled; the row header opens more-info. `source` accepts a Home Assistant
+  template. 12 columns, auto height.
 - `bober-gauges`: row of ring gauges (up to 4 columns, 2 on narrow screens) with
   `warn`/`bad` thresholds (`invert` for low-is-bad), `max` and `unit`, plus a footer of
   values (`text`, `rate` or fixed `decimals`, several entities per entry). 12 columns, auto height.

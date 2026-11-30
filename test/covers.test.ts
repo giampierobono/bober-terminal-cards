@@ -120,6 +120,23 @@ describe('bober-covers', () => {
     expect(s.style.getPropertyValue('--bober-seg-min')).toBe('58px');
   });
 
+  it('source accepts a Home Assistant template', async () => {
+    const tpl = "{{ 'workday · follow sun' }}";
+    let send: ((msg: unknown) => void) | undefined;
+    const connection = {
+      subscribeMessage: (cb: (msg: unknown) => void, msg: Record<string, unknown>) => {
+        if (msg.template === tpl) send = cb;
+        return Promise.resolve(() => Promise.resolve());
+      },
+    };
+    const c = await mount({ source: tpl }, { ...states(), connection });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(root(c).querySelector('.title')!.textContent).not.toContain('{{');
+    send!({ result: 'workday · follow sun' });
+    await c.updateComplete;
+    expect(root(c).querySelector('.title')!.textContent).toContain('workday · follow sun');
+  });
+
   it('the grid is auto-fit', () => {
     const css = (BoberCoversCard.styles as unknown[])
       .flat(Infinity as 1)

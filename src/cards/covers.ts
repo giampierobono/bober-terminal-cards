@@ -8,6 +8,7 @@ import { press } from '../shared/press';
 import { registerCard } from '../shared/register';
 import { callService } from '../shared/services';
 import { panelStyles } from '../shared/styles';
+import { TemplateController } from '../shared/template';
 import type { HassEntity, HomeAssistant } from '../shared/types';
 
 export interface CoverRow {
@@ -20,6 +21,7 @@ export interface CoverRow {
 export interface BoberCoversConfig {
   type: string;
   title?: string;
+  /** Plain text or a Home Assistant template (`{{ ... }}`). */
   source?: string;
   rows: CoverRow[];
 }
@@ -195,9 +197,15 @@ export class BoberCoversCard extends BoberBaseCard<BoberCoversConfig> {
     </div>`;
   }
 
+  /** `source` as plain text or a Home Assistant template. */
+  private readonly source = new TemplateController(this, () => ({
+    hass: this.hass,
+    template: (this.config as Partial<BoberCoversConfig> | undefined)?.source,
+  }));
+
   protected renderBody(): TemplateResult {
     const c = this.config;
-    return html`${renderTitle(c.title ?? 'COVERS', c.source)}
+    return html`${renderTitle(c.title ?? 'COVERS', this.source.value.trim())}
     ${c.rows.map((r) => this.renderRow(r))}`;
   }
 }
