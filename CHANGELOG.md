@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — 2026-11-30
+
+First release: 25 terminal-style Lovelace cards, the `custom:bober-terminal` dashboard strategy, and documentation with screenshots for every card.
 
 ### Cards
 
