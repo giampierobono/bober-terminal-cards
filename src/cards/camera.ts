@@ -295,8 +295,17 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
     return this.config.aspect || '16x9';
   }
 
-  /** Creates the picture-entity card when there is none yet or its entity or aspect changed. */
+  /** Creates the picture-entity card when the camera is live and there is none yet or its entity or aspect changed. */
   private ensureInner(): void {
+    // An offline camera has no stream: opening one makes Home Assistant's stream element
+    // reject `camera/capabilities` ("Camera not found"). Drop an existing card so its
+    // stream stops; a later render with a live camera creates it again.
+    if (!cameraLive(this.stateObj()?.state)) {
+      this.inner = undefined;
+      this.innerKey = undefined;
+      this.failedKey = undefined;
+      return;
+    }
     const key = `${this.config.entity}|${this.aspect()}`;
     if (key === this.innerKey || key === this.failedKey) return;
     // Outside Home Assistant (tests, very old frontends) the placeholder stays;

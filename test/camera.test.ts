@@ -208,11 +208,55 @@ describe('bober-terminal-camera', () => {
     expect(createCardElement).toHaveBeenCalledTimes(2);
     expect(root(c).querySelector('fake-picture-card')).toBe(created[1]);
     expect(created[1].config.aspect_ratio).toBe('1x1');
+    c.hass = hass({ ...states('streaming'), 'camera.other': ent('streaming', {}, 'camera.other') });
     c.setConfig({ type: 'bober-terminal-camera', entity: 'camera.other', aspect: '1x1' });
     await settle(c);
     expect(createCardElement).toHaveBeenCalledTimes(3);
     expect(created[2].config.entity).toBe('camera.other');
     expect(root(c).querySelectorAll('fake-picture-card').length).toBe(1);
+  });
+
+  it('creates no stream card for an offline camera', async () => {
+    for (const st of ['unavailable', 'unknown', 'off']) {
+      const c = await mount({}, st);
+      expect(root(c).querySelector('fake-picture-card')).toBeNull();
+      expect(root(c).querySelector('.cam .placeholder')).not.toBeNull();
+    }
+    const missing = await mount({}, null);
+    expect(root(missing).querySelector('fake-picture-card')).toBeNull();
+    expect(createCardElement).not.toHaveBeenCalled();
+  });
+
+  it('removes the stream card when the camera goes offline and recreates it when it is back', async () => {
+    const c = await mount();
+    expect(root(c).querySelector('fake-picture-card')).toBe(created[0]);
+    c.hass = hass(states('unavailable'));
+    await settle(c);
+    expect(root(c).querySelector('fake-picture-card')).toBeNull();
+    expect(root(c).querySelector('.cam .placeholder')).not.toBeNull();
+    expect(createCardElement).toHaveBeenCalledTimes(1);
+    c.hass = hass(states('streaming'));
+    await settle(c);
+    expect(createCardElement).toHaveBeenCalledTimes(2);
+    expect(root(c).querySelector('fake-picture-card')).toBe(created[1]);
+  });
+
+  it('a camera that goes offline while the stream card loads gets none', async () => {
+    let resolve: (v: unknown) => void = () => undefined;
+    (window as HelperWindow).loadCardHelpers = () =>
+      new Promise((r) => {
+        resolve = r;
+      });
+    const c = await mountCard<BoberCameraCard>(
+      'bober-terminal-camera',
+      { entity: CAM },
+      hass(states('streaming')),
+    );
+    c.hass = hass(states('unavailable'));
+    await c.updateComplete;
+    resolve({ createCardElement });
+    await settle(c);
+    expect(root(c).querySelector('fake-picture-card')).toBeNull();
   });
 
   it('renders a black placeholder without loadCardHelpers and does not throw', async () => {
