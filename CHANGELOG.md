@@ -4,6 +4,12 @@
 
 ### Cards
 
+- Strategy: an area named "Other" no longer shares the path of the Other view (it gets `area-other`) and keeps its on-count; `1 entity` is singular; climate cards get the instance's temperature unit and the thermostat's `min_temp`/`max_temp` scale.
+- `bober-setpoint`: a `heat_cool` thermostat (no single `temperature`) uses the midpoint of `target_temp_low`/`target_temp_high` as the target and shows `low–high`.
+- `bober-camera`: `idle` counts as live; only `unavailable`, `unknown` and `off` show OFFLINE.
+- `bober-control`: the name keeps at least five characters, the state is cut with an ellipsis, and the full state is a tooltip.
+- `bober-covers`: a row without `label` uses the cover's friendly name, then its entity id.
+- `bober-docker-table`: removed the unused `entity` option.
 - Documentation: `docs/cards/<type>.md` for every card, and a rewritten README; the card's `documentationURL` points to its page.
 
 - `bober-tile`: status tile with label, level tag (`OK`/`WARN`/`FAIL`/`N/A`), value,

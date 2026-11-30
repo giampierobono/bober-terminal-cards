@@ -61,8 +61,8 @@ The quick start: let the strategy build a dashboard from your areas and devices.
 
 It generates:
 
-- a **Home** view with one panel per area; each shows how many lights, switches and fans are on
-  and opens that area's view;
+- a **Home** view with one panel per area, plus one for Other when it has entities; each area
+  panel shows how many lights, switches and fans are on, and every panel opens its view;
 - one view per area, with the area's entities grouped under headings (`CONTROLS`, `CLIMATE`,
   `FANS / VACUUMS`, `COVERS`, `SENSORS`, `CAMERAS`) and a `bober-header` on top;
 - an **Other** view for supported entities that belong to no area. It appears only when it has
@@ -75,6 +75,9 @@ What is skipped: entities of domains the strategy does not map (see the table be
 entities that have a registry entry, hidden entities and entities in the `config` or
 `diagnostic` category. That last rule applies only to entities with a registry entry; an entity
 without one (for example a YAML-defined helper) is kept.
+
+An entity goes to its own area. Without one it takes its device's area. An entity whose own
+`area_id` names an area that does not exist goes to Other, without looking at its device.
 
 | Entity                                | Card                                      |
 | ------------------------------------- | ----------------------------------------- |
@@ -92,7 +95,9 @@ without one (for example a YAML-defined helper) is kept.
 | `image`                               | one `bober-gallery`                       |
 
 Sensors are classified by their attributes, not their current state, so an unavailable sensor
-still gets the right card. Binary sensors of a problem-type device class (`battery`, `gas`,
+still gets the right card. Climate cards use the temperature unit of your instance and the
+thermostat's own `min_temp`/`max_temp` as the scale. A thermostat in `heat_cool` mode shows the
+middle of its low/high range as the target. Binary sensors of a problem-type device class (`battery`, `gas`,
 `moisture`, `problem`, `smoke` and similar) are red while `on`.
 
 ### Options

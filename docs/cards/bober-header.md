@@ -6,19 +6,19 @@ Shell-prompt banner with a global verdict (`[ OK ]` or an anomaly list); it also
 
 ## Options
 
-| Option            | Type    | Default          | Description                                                                                                                       |
-| ----------------- | ------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `entity`          | entity  | —                | Optional. Re-renders the card on its changes.                                                                                     |
-| `prompt`          | string  | `bober@home:~$`  | Prompt text.                                                                                                                      |
-| `command`         | string  | `./status`       | Command typed after the prompt.                                                                                                   |
-| `tagline`         | string  | `BOBER TERMINAL` | Text at the top left.                                                                                                             |
-| `meta`            | string  | —                | Text or Home Assistant template at the top right.                                                                                 |
-| `health_entity`   | entity  | none             | Healthy while `on`. Any other state makes the verdict an anomaly and the border red. Without this option the border stays normal. |
-| `checks`          | list    | none             | Entity checks; see below.                                                                                                         |
-| `limits`          | list    | none             | Numeric bounds; see below.                                                                                                        |
-| `problems_entity` | entity  | none             | Its state is a fault, shown as `FAULT: <STATE>`, unless it is `none`, `unknown`, `unavailable` or empty.                          |
-| `uptime_entity`   | entity  | none             | Its state is shown as `UPTIME` beside the timestamp.                                                                              |
-| `sweep`           | boolean | `true`           | `false` stops this header from drawing the sweep band. One band per view, however many headers.                                   |
+| Option            | Type    | Default          | Description                                                                                                                                                                                                                                      |
+| ----------------- | ------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `entity`          | entity  | —                | Optional. Re-renders the card on its changes.                                                                                                                                                                                                    |
+| `prompt`          | string  | `bober@home:~$`  | Prompt text.                                                                                                                                                                                                                                     |
+| `command`         | string  | `./status`       | Command typed after the prompt.                                                                                                                                                                                                                  |
+| `tagline`         | string  | `BOBER TERMINAL` | Text at the top left.                                                                                                                                                                                                                            |
+| `meta`            | string  | —                | Text or Home Assistant template at the top right.                                                                                                                                                                                                |
+| `health_entity`   | entity  | none             | Healthy while `on`. Any other state makes the verdict an anomaly and the border red. Without this option the border stays normal. A `health_entity` that is set but missing from Home Assistant gives the anomaly verdict, with a normal border. |
+| `checks`          | list    | none             | Entity checks; see below.                                                                                                                                                                                                                        |
+| `limits`          | list    | none             | Numeric bounds; see below.                                                                                                                                                                                                                       |
+| `problems_entity` | entity  | none             | Its state is a fault, shown as `FAULT: <STATE>`, unless it is `none`, `unknown`, `unavailable` or empty.                                                                                                                                         |
+| `uptime_entity`   | entity  | none             | Its state is shown as `UPTIME` beside the timestamp.                                                                                                                                                                                             |
+| `sweep`           | boolean | `true`           | `false` stops this header from drawing the sweep band. One band per view, however many headers.                                                                                                                                                  |
 
 `checks` and `limits` must be lists. Issues are listed in this order: checks, limits, problems entity.
 

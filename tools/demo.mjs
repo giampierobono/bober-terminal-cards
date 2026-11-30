@@ -41,7 +41,9 @@ function portFree() {
   });
 }
 
+/** The image of the demo: `DEMO_IMAGE` if set (to test an older version), else the author's HA image. */
 function haImage() {
+  if (process.env.DEMO_IMAGE) return process.env.DEMO_IMAGE;
   const r = spawnSync('docker', ['inspect', 'homeassistant', '--format', '{{.Config.Image}}'], {
     encoding: 'utf8',
   });
