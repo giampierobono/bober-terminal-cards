@@ -13,6 +13,7 @@ import './cards/kv';
 import './cards/number';
 import './cards/select';
 import './cards/setpoint';
+import './cards/switchboard';
 import './cards/tile';
 import './cards/uplink';
 import './cards/vacuum';

@@ -8,6 +8,7 @@ import { BoberControlCard } from '../src/cards/control';
 import { BoberFanCard } from '../src/cards/fan';
 import { BoberKvCard } from '../src/cards/kv';
 import { BoberSelectCard } from '../src/cards/select';
+import { BoberSwitchboardCard } from '../src/cards/switchboard';
 import { BoberTileCard } from '../src/cards/tile';
 import type { HomeAssistant } from '../src/shared/types';
 import { ent, hass } from './helpers';
@@ -56,6 +57,7 @@ const cases: [string, string, Cls, string[]][] = [
   ['fan', 'bober-fan', BoberFanCard, ['entity', 'title', 'source', 'speeds']],
   ['kv', 'bober-kv', BoberKvCard, ['title', 'source']],
   ['select', 'bober-select', BoberSelectCard, ['entity', 'name', 'min']],
+  ['switchboard', 'bober-switchboard', BoberSwitchboardCard, ['title', 'source', 'min']],
 ];
 
 const full = hass({
