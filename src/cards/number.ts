@@ -1,10 +1,11 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 
+import { fireMoreInfo } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import {
   computeLabel,
   entityField,
-  firstEntity,
+  firstEntityOf,
   type HaConfigForm,
   numberField,
   textField,
@@ -51,7 +52,7 @@ export class BoberNumberCard extends BoberBaseCard<BoberNumberConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntity(hass, ['number', 'input_number']);
+    const entity = firstEntityOf(hass, ['number', 'input_number']);
     return { type: 'custom:bober-number', entity: entity ?? 'number.example' };
   }
 
@@ -104,12 +105,6 @@ export class BoberNumberCard extends BoberBaseCard<BoberNumberConfig> {
     return { columns: 12, rows: 'auto' };
   }
 
-  private openInfo(entityId: string): void {
-    this.dispatchEvent(
-      new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId } }),
-    );
-  }
-
   private set(entityId: string, value: number): void {
     callService(this.hass, entityId.split('.')[0], 'set_value', {
       entity_id: entityId,
@@ -146,7 +141,7 @@ export class BoberNumberCard extends BoberBaseCard<BoberNumberConfig> {
         <button class="btn" ?disabled=${dead || v <= lo} ${press({ tap: () => go(-step) })}>
           −
         </button>
-        <div class="step-val ${dead ? 'd' : 'c'}" ${press({ tap: () => this.openInfo(id) })}>
+        <div class="step-val ${dead ? 'd' : 'c'}" ${press({ tap: () => fireMoreInfo(this, id) })}>
           ${dead ? '--' : formatNumber(this.hass, v, dec)}${
             unit ? html`<span class="d unit">&nbsp;${unit}</span>` : nothing
           }

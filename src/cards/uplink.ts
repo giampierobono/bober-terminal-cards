@@ -1,7 +1,7 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { BoberBaseCard } from '../shared/base-card';
-import { computeLabel, firstEntity, type HaConfigForm, textField } from '../shared/editor';
+import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
 import { renderTitle } from '../shared/panel';
 import { registerCard } from '../shared/register';
 import type { ColorClass, HomeAssistant } from '../shared/types';
@@ -83,13 +83,13 @@ export class BoberUplinkCard extends BoberBaseCard<BoberUplinkConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const ok = firstEntity(hass, ['binary_sensor']);
+    const ok = firstEntityOf(hass, ['binary_sensor']);
     return {
       type: 'custom:bober-uplink',
       title: 'UPLINK.TRACE',
       routes: [
         {
-          ok_entity: ok?.startsWith('binary_sensor.') ? ok : 'binary_sensor.internet_ok',
+          ok_entity: ok ?? 'binary_sensor.internet_ok',
           label: 'CLEARNET',
           from: { title: 'NODE', text: 'home' },
           to: { title: 'WAN', text: 'internet' },

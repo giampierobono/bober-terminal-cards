@@ -5,7 +5,7 @@ import {
   actionField,
   computeLabel,
   entityField,
-  firstEntity,
+  firstEntityOf,
   type HaConfigForm,
   iconField,
   selectField,
@@ -42,7 +42,7 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntity(hass, ['light', 'switch', 'input_boolean']);
+    const entity = firstEntityOf(hass, ['light', 'switch', 'input_boolean']);
     return { type: 'custom:bober-button', name: 'Button', ...(entity ? { entity } : {}) };
   }
 

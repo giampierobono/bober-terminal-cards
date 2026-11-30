@@ -1,11 +1,12 @@
 import { css, html, nothing, svg, type TemplateResult } from 'lit';
 
+import { fireMoreInfo } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import {
   boolField,
   computeLabel,
   entityField,
-  firstEntity,
+  firstEntityOf,
   type HaConfigForm,
   textField,
 } from '../shared/editor';
@@ -82,7 +83,7 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntity(hass, ['fan']);
+    const entity = firstEntityOf(hass, ['fan']);
     return { type: 'custom:bober-fan', entity: entity ?? 'fan.example' };
   }
 
@@ -162,12 +163,6 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
 
   getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
     return { columns: 12, rows: 'auto' };
-  }
-
-  private openInfo(entityId: string): void {
-    this.dispatchEvent(
-      new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId } }),
-    );
   }
 
   private call(service: string, entityId: string, extra: Record<string, unknown> = {}): void {
@@ -254,7 +249,7 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
     });
     return html`${renderTitle(
         c.title ?? 'ROTOR',
-        html`<span class="link" ${press({ tap: () => this.openInfo(id) })}
+        html`<span class="link" ${press({ tap: () => fireMoreInfo(this, id) })}
           >${c.source || id} ⋯</span
         >`,
       )}

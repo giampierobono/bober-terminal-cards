@@ -1,8 +1,22 @@
 import { html, LitElement } from 'lit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ActionController, fireAction } from '../src/shared/actions';
+import { ActionController, fireAction, fireMoreInfo } from '../src/shared/actions';
 import { pointer } from './helpers';
+
+describe('fireMoreInfo', () => {
+  it('dispatches a bubbling, composed hass-more-info event for the entity', () => {
+    const node = document.createElement('div');
+    const handler = vi.fn();
+    node.addEventListener('hass-more-info', handler);
+    fireMoreInfo(node, 'light.a');
+    expect(handler).toHaveBeenCalledTimes(1);
+    const ev = handler.mock.calls[0][0] as CustomEvent;
+    expect(ev.bubbles).toBe(true);
+    expect(ev.composed).toBe(true);
+    expect(ev.detail).toEqual({ entityId: 'light.a' });
+  });
+});
 
 describe('fireAction', () => {
   it('dispatches a bubbling, composed hass-action event', () => {

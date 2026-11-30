@@ -1,8 +1,9 @@
 import { css, html, type TemplateResult } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 
+import { fireMoreInfo } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
-import { computeLabel, firstEntity, type HaConfigForm, textField } from '../shared/editor';
+import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
 import { LEVEL_COLOR, renderTitle } from '../shared/panel';
 import { press } from '../shared/press';
 import { registerCard } from '../shared/register';
@@ -80,7 +81,7 @@ export class BoberCoversCard extends BoberBaseCard<BoberCoversConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntity(hass, ['cover']) ?? 'cover.example';
+    const entity = firstEntityOf(hass, ['cover']) ?? 'cover.example';
     return { type: 'custom:bober-covers', rows: [{ label: 'COVER', entity }] };
   }
 
@@ -141,8 +142,7 @@ export class BoberCoversCard extends BoberBaseCard<BoberCoversConfig> {
   }
 
   private renderRow(r: CoverRow): TemplateResult {
-    // stateObj() defaults to the card's entity: only call it with a set id.
-    const on = (id?: string | null): boolean => (id ? this.stateObj(id)?.state === 'on' : false);
+    const on = (id?: string | null): boolean => this.stateObj(id)?.state === 'on';
     const locked = on(r.lock_entity);
     const m = coverModel(this.stateObj(r.entity), locked);
     const cover = (txt: string, svc: string, off: boolean): TemplateResult =>
@@ -170,19 +170,7 @@ export class BoberCoversCard extends BoberBaseCard<BoberCoversConfig> {
         </button>`
       : undefined;
     return html`<div class="cv-row">
-      <div
-        class="cv-head"
-        ${press({
-          tap: () =>
-            this.dispatchEvent(
-              new CustomEvent('hass-more-info', {
-                bubbles: true,
-                composed: true,
-                detail: { entityId: r.entity },
-              }),
-            ),
-        })}
-      >
+      <div class="cv-head" ${press({ tap: () => fireMoreInfo(this, r.entity) })}>
         <span class="w ell">${r.label}</span>
         <span style=${styleMap({ color: m.color })}>${m.label}</span>
       </div>

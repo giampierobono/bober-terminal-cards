@@ -4,12 +4,23 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { BoberActionCard } from '../src/cards/action';
 import { BoberButtonCard } from '../src/cards/button';
+import { BoberCameraCard } from '../src/cards/camera';
 import { BoberControlCard } from '../src/cards/control';
+import { BoberCountdownCard } from '../src/cards/countdown';
+import { BoberCoversCard } from '../src/cards/covers';
 import { BoberFanCard } from '../src/cards/fan';
+import { BoberGalleryCard } from '../src/cards/gallery';
+import { BoberGaugesCard } from '../src/cards/gauges';
+import { BoberHeaderCard } from '../src/cards/header';
 import { BoberKvCard } from '../src/cards/kv';
+import { BoberNumberCard } from '../src/cards/number';
 import { BoberSelectCard } from '../src/cards/select';
+import { BoberSetpointCard } from '../src/cards/setpoint';
 import { BoberSwitchboardCard } from '../src/cards/switchboard';
 import { BoberTileCard } from '../src/cards/tile';
+import { BoberUplinkCard } from '../src/cards/uplink';
+import { BoberVacuumCard } from '../src/cards/vacuum';
+import { firstEntityOf } from '../src/shared/editor';
 import type { HomeAssistant } from '../src/shared/types';
 import { ent, hass } from './helpers';
 
@@ -122,6 +133,73 @@ describe('stub choices', () => {
     });
     expect(BoberKvCard.getStubConfig(e).rows).toEqual([]);
     expect(BoberSelectCard.getStubConfig(e).entity).toBe('select.example');
+  });
+});
+
+describe('firstEntityOf', () => {
+  it('returns the first entity of the domains, else undefined', () => {
+    expect(firstEntityOf(full, ['light', 'sensor'])).toBe('sensor.t');
+    expect(firstEntityOf(full, ['fan'])).toBeUndefined();
+    expect(firstEntityOf(undefined, ['fan'])).toBeUndefined();
+  });
+});
+
+describe('stubs never pick an entity of another domain', () => {
+  // Only entities that no card of these domains could use.
+  const other = hass({
+    'zone.home': ent('0', {}, 'zone.home'),
+    'person.p': ent('home', {}, 'person.p'),
+  });
+  type Pick = (stub: Record<string, unknown>) => unknown;
+  const first =
+    (key: string): Pick =>
+    (stub) =>
+      (stub[key] as Record<string, unknown>[])[0];
+  const cases: [string, Cls, Pick, unknown][] = [
+    ['fan', BoberFanCard, (s) => s.entity, 'fan.example'],
+    ['vacuum', BoberVacuumCard, (s) => s.entity, 'vacuum.example'],
+    ['number', BoberNumberCard, (s) => s.entity, 'number.example'],
+    ['select', BoberSelectCard, (s) => s.entity, 'select.example'],
+    [
+      'covers',
+      BoberCoversCard,
+      (s) => (first('rows')(s) as { entity: string }).entity,
+      'cover.example',
+    ],
+    [
+      'gallery',
+      BoberGalleryCard,
+      (s) => (first('images')(s) as { entity: string }).entity,
+      'image.example',
+    ],
+    [
+      'switchboard',
+      BoberSwitchboardCard,
+      (s) => (first('rows')(s) as { buttons: { entity: string }[] }).buttons[0].entity,
+      'light.example',
+    ],
+    ['camera', BoberCameraCard, (s) => s.entity, 'camera.example'],
+    ['header', BoberHeaderCard, (s) => s.health_entity, 'binary_sensor.healthy'],
+    [
+      'uplink',
+      BoberUplinkCard,
+      (s) => (first('routes')(s) as { ok_entity: string }).ok_entity,
+      'binary_sensor.internet_ok',
+    ],
+    ['countdown remaining', BoberCountdownCard, (s) => s.remaining_entity, 'sensor.example'],
+    ['countdown status', BoberCountdownCard, (s) => s.status_entity, 'sensor.example'],
+    ['setpoint', BoberSetpointCard, (s) => s.entity, 'sensor.example'],
+    [
+      'gauges',
+      BoberGaugesCard,
+      (s) => (first('items')(s) as { entity: string }).entity,
+      'sensor.example',
+    ],
+    ['control', BoberControlCard, (s) => s.entity, 'light.example'],
+    ['button', BoberButtonCard, (s) => s.entity, undefined],
+  ];
+  it.each(cases)('%s', (_n, cls, pick, expected) => {
+    expect(pick(cls.getStubConfig(other))).toBe(expected);
   });
 });
 

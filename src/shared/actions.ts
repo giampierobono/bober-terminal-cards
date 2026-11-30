@@ -23,6 +23,13 @@ export const MOVE_TOLERANCE_PX = 10;
 /** Attribute marking inner elements that handle their own actions. */
 export const OWN_ACTION_ATTR = 'data-bober-own-action';
 
+/** Opens Home Assistant's more-info dialog for `entityId` (the `hass-more-info` event). */
+export function fireMoreInfo(node: HTMLElement, entityId: string): void {
+  node.dispatchEvent(
+    new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId } }),
+  );
+}
+
 /** Dispatches the standard Home Assistant `hass-action` event, unless the action is missing or `none`. */
 export function fireAction(node: HTMLElement, config: ActionsConfig, action: ActionKind): void {
   const chosen = action === 'tap' ? config.tap_action : config.hold_action;

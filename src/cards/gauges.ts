@@ -1,7 +1,7 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { BoberBaseCard } from '../shared/base-card';
-import { computeLabel, firstEntity, type HaConfigForm, textField } from '../shared/editor';
+import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
 import { formatNumber, formatRate } from '../shared/format';
 import { LEVEL_COLOR, renderRing, renderTitle } from '../shared/panel';
 import { registerCard } from '../shared/register';
@@ -69,7 +69,7 @@ export class BoberGaugesCard extends BoberBaseCard<BoberGaugesConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntity(hass, ['sensor']);
+    const entity = firstEntityOf(hass, ['sensor']);
     return {
       type: 'custom:bober-gauges',
       title: 'GAUGES',

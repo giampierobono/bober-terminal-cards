@@ -72,6 +72,22 @@ describe('BoberBaseCard', () => {
     expect((card as unknown as { config: TestConfig }).config.entity).toBe('light.a');
   });
 
+  it('stateObj() reads the card entity, an explicit id never falls back to it', async () => {
+    const card = await mount(
+      { type: 'custom:test', entity: 'light.a' },
+      hass({ 'light.a': on, 'sensor.x': v1 }),
+    );
+    const read = card as unknown as {
+      stateObj(...args: [] | [string | null | undefined]): unknown;
+    };
+    expect(read.stateObj()).toBe(on);
+    expect(read.stateObj('sensor.x')).toBe(v1);
+    expect(read.stateObj(undefined)).toBeUndefined();
+    expect(read.stateObj(null)).toBeUndefined();
+    expect(read.stateObj('')).toBeUndefined();
+    expect(read.stateObj('sensor.missing')).toBeUndefined();
+  });
+
   it('has default size and grid options', () => {
     const card = new TestCard();
     expect(card.getCardSize()).toBe(2);

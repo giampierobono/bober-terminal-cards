@@ -1,10 +1,11 @@
 import { css, html, type TemplateResult } from 'lit';
 
+import { fireMoreInfo } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import {
   computeLabel,
   entityField,
-  firstEntity,
+  firstEntityOf,
   type HaConfigForm,
   textField,
 } from '../shared/editor';
@@ -35,7 +36,7 @@ export class BoberSelectCard extends BoberBaseCard<BoberSelectConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntity(hass, ['select', 'input_select']);
+    const entity = firstEntityOf(hass, ['select', 'input_select']);
     return { type: 'custom:bober-select', entity: entity ?? 'select.example' };
   }
 
@@ -79,12 +80,6 @@ export class BoberSelectCard extends BoberBaseCard<BoberSelectConfig> {
     return { columns: 12, rows: 'auto' };
   }
 
-  private openInfo(entityId: string): void {
-    this.dispatchEvent(
-      new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId } }),
-    );
-  }
-
   private choose(entityId: string, option: string): void {
     callService(this.hass, entityId.split('.')[0], 'select_option', {
       entity_id: entityId,
@@ -103,7 +98,7 @@ export class BoberSelectCard extends BoberBaseCard<BoberSelectConfig> {
     const name = c.name || (s.attributes.friendly_name as string | undefined) || id;
     const dead = isUnavailable(s.state);
     return html`<div class="head">
-        <span class="name w ell" ${press({ tap: () => this.openInfo(id) })}>${name}</span>
+        <span class="name w ell" ${press({ tap: () => fireMoreInfo(this, id) })}>${name}</span>
         <span class=${dead ? 'r' : 'c'}>[ ${s.state.replace(/_/g, ' ').toUpperCase()} ]</span>
       </div>
       <div class="seg" style="--bober-seg-min: ${c.min ?? '52px'}">

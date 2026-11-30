@@ -1,8 +1,10 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 
+import { fireMoreInfo } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
-import { computeLabel, firstEntity, type HaConfigForm, textField } from '../shared/editor';
+import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
+import { isUnavailable } from '../shared/format';
 import { renderTitle } from '../shared/panel';
 import { press } from '../shared/press';
 import { registerCard } from '../shared/register';
@@ -55,9 +57,6 @@ export function lightExtra(s: HassEntity | undefined): { brightness: string; rgb
   };
 }
 
-const isDead = (state: string | undefined): boolean =>
-  state === undefined || state === 'unavailable' || state === 'unknown';
-
 /** Rows of toggle buttons: tap toggles, hold opens more-info; sensors are read-only indicators. */
 export class BoberSwitchboardCard extends BoberBaseCard<BoberSwitchboardConfig> {
   static getConfigForm(): HaConfigForm {
@@ -70,7 +69,7 @@ export class BoberSwitchboardCard extends BoberBaseCard<BoberSwitchboardConfig> 
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntity(hass, ['light', 'switch']) ?? 'light.example';
+    const entity = firstEntityOf(hass, ['light', 'switch']) ?? 'light.example';
     return {
       type: 'custom:bober-switchboard',
       rows: [{ label: 'LIGHTS', buttons: [{ label: 'MAIN', entity }] }],
@@ -148,18 +147,12 @@ export class BoberSwitchboardCard extends BoberBaseCard<BoberSwitchboardConfig> 
     return { columns: 12, rows: 'auto' };
   }
 
-  private openInfo(entityId: string): void {
-    this.dispatchEvent(
-      new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId } }),
-    );
-  }
-
   private renderButton(b: SwitchboardButton): TemplateResult {
     const s = this.hass?.states[b.entity];
-    const dead = isDead(s?.state);
+    const dead = isUnavailable(s?.state);
     const service = toggleService(b.entity);
     const { brightness, rgb } = lightExtra(s);
-    const info = (): void => this.openInfo(b.hold_entity || b.entity);
+    const info = (): void => fireMoreInfo(this, b.hold_entity || b.entity);
     return html`<button
       class="btn ${s?.state === 'on' ? 'on' : ''} ${dead ? 'dead' : ''} ${service ? '' : 'ro'}"
       ?disabled=${dead}
@@ -189,7 +182,7 @@ export class BoberSwitchboardCard extends BoberBaseCard<BoberSwitchboardConfig> 
       ? nothing
       : html`<span class="sw-tag"
           >${
-            isDead(rs)
+            isUnavailable(rs)
               ? html`<span class="r">● OFFLINE</span>`
               : html`<span class="g">● ${String(rs).toUpperCase()}</span>`
           }</span

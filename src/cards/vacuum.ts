@@ -1,11 +1,12 @@
 import { css, html, nothing, svg, type TemplateResult } from 'lit';
 
+import { fireMoreInfo } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import {
   boolField,
   computeLabel,
   entityField,
-  firstEntity,
+  firstEntityOf,
   type HaConfigForm,
   textField,
 } from '../shared/editor';
@@ -112,7 +113,7 @@ export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntity(hass, ['vacuum']);
+    const entity = firstEntityOf(hass, ['vacuum']);
     return { type: 'custom:bober-vacuum', entity: entity ?? 'vacuum.example' };
   }
 
@@ -170,12 +171,6 @@ export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
   protected watchedEntities(): string[] {
     const c = this.config;
     return [c.entity, c.battery_entity, c.charging_entity].filter((id): id is string => !!id);
-  }
-
-  private openInfo(entityId: string): void {
-    this.dispatchEvent(
-      new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId } }),
-    );
   }
 
   private renderRadar(m: VacuumModel): TemplateResult {
@@ -267,7 +262,7 @@ export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
       typeof raw === 'string' || typeof raw === 'number' ? parseFloat(String(raw)) : NaN;
     const bat = Number.isNaN(parsed) ? null : parsed;
     const m = vacuumModel(s.state, bat);
-    const chg = c.charging_entity ? (this.stateObj(c.charging_entity)?.state ?? '') : '';
+    const chg = this.stateObj(c.charging_entity)?.state ?? '';
     const label = m.dead ? 'OFFLINE' : s.state.replace(/_/g, ' ').toUpperCase();
     const lit = bat === null ? 0 : Math.round(bat / 10);
     const run = (service: string, off: boolean): { tap: () => void } => ({
@@ -282,7 +277,7 @@ export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
     const d = m.disabled;
     return html`${renderTitle(
         c.title ?? 'RADAR',
-        html`<span class="link" ${press({ tap: () => this.openInfo(id) })}
+        html`<span class="link" ${press({ tap: () => fireMoreInfo(this, id) })}
           >${c.source || id} ⋯</span
         >`,
       )}

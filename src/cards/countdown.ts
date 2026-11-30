@@ -1,10 +1,11 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 
+import { fireMoreInfo } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import {
   computeLabel,
   entityField,
-  firstEntity,
+  firstEntityOf,
   type HaConfigForm,
   textField,
 } from '../shared/editor';
@@ -106,7 +107,7 @@ export class BoberCountdownCard extends BoberBaseCard<BoberCountdownConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntity(hass, ['sensor']);
+    const entity = firstEntityOf(hass, ['sensor']);
     return {
       type: 'custom:bober-countdown',
       remaining_entity: entity ?? 'sensor.example',
@@ -171,26 +172,15 @@ export class BoberCountdownCard extends BoberBaseCard<BoberCountdownConfig> {
     return { columns: 12, rows: 'auto' };
   }
 
-  /** State of an optional entity id; never falls back to the card's own entity. */
-  private stateOf(id?: string): HassEntity | undefined {
-    return id ? this.hass?.states[id] : undefined;
-  }
-
-  private openInfo(entityId: string): void {
-    this.dispatchEvent(
-      new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId } }),
-    );
-  }
-
   private renderRow(r: CountdownRow): TemplateResult {
-    const e = this.stateOf(r.entity);
+    const e = this.stateObj(r.entity);
     const raw = e?.state ?? 'unavailable';
     const bad = raw === 'unavailable' || raw === 'unknown';
     const unit = r.unit ?? (e?.attributes.unit_of_measurement as string | undefined) ?? '';
     return html`<div
       class="row kv-row"
       data-bober-own-action
-      ${press({ tap: () => this.openInfo(r.entity) })}
+      ${press({ tap: () => fireMoreInfo(this, r.entity) })}
     >
       <span class="lbl d ell">${r.label ?? ''}</span>
       <span class="val ${bad ? 'd' : 'w'} ell"
@@ -203,11 +193,11 @@ export class BoberCountdownCard extends BoberBaseCard<BoberCountdownConfig> {
 
   protected renderBody(): TemplateResult {
     const c = this.config;
-    const status = this.stateOf(c.status_entity)?.state ?? 'unknown';
+    const status = this.stateObj(c.status_entity)?.state ?? 'unknown';
     const model = countdownModel(
       status,
-      reading(this.stateOf(c.remaining_entity)),
-      reading(this.stateOf(c.total_entity)),
+      reading(this.stateObj(c.remaining_entity)),
+      reading(this.stateObj(c.total_entity)),
       c.idle ?? DEFAULT_IDLE,
     );
     const sub = model.sub.length > 16 ? `${model.sub.slice(0, 15)}…` : model.sub;

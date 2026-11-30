@@ -1,8 +1,9 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 
+import { fireMoreInfo } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import { CLOCK_MS } from '../shared/clock';
-import { computeLabel, firstEntity, type HaConfigForm, textField } from '../shared/editor';
+import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
 import { formatAgoShort } from '../shared/format';
 import { renderTitle } from '../shared/panel';
 import { press } from '../shared/press';
@@ -33,7 +34,7 @@ export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntity(hass, ['image']) ?? 'image.example';
+    const entity = firstEntityOf(hass, ['image']) ?? 'image.example';
     return {
       type: 'custom:bober-gallery',
       title: 'SNAPSHOTS',
@@ -116,17 +117,11 @@ export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
     return { columns: 12, rows: 'auto' };
   }
 
-  private openInfo(entityId: string): void {
-    this.dispatchEvent(
-      new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId } }),
-    );
-  }
-
   private renderShot(im: GalleryImage, now: number): TemplateResult {
     const s = this.hass?.states[im.entity];
     const pic = s?.attributes.entity_picture;
     const src = typeof pic === 'string' && pic && !this.failed.has(pic) ? pic : undefined;
-    return html`<div class="shot" ${press({ tap: () => this.openInfo(im.entity) })}>
+    return html`<div class="shot" ${press({ tap: () => fireMoreInfo(this, im.entity) })}>
       <div class="shot-img">
         ${
           src

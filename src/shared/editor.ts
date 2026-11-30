@@ -52,7 +52,10 @@ export function computeLabel(s: { name: string }): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-/** First entity id in `hass.states` whose domain is in `domains`, else any entity. */
+/**
+ * First entity id in `hass.states` whose domain is in `domains`, else any
+ * entity. For cards that show any entity (tile, kv, action).
+ */
 export function firstEntity(
   hass: HomeAssistant | undefined,
   domains?: string[],
@@ -63,4 +66,16 @@ export function firstEntity(
     if (hit) return hit;
   }
   return ids[0];
+}
+
+/**
+ * First entity id in `hass.states` whose domain is in `domains`, else
+ * `undefined`. For cards that only work with those domains: the stub then
+ * falls back to an example id.
+ */
+export function firstEntityOf(
+  hass: HomeAssistant | undefined,
+  domains: string[],
+): string | undefined {
+  return Object.keys(hass?.states ?? {}).find((id) => domains.includes(id.split('.')[0]));
 }

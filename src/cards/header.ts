@@ -5,7 +5,7 @@ import {
   boolField,
   computeLabel,
   entityField,
-  firstEntity,
+  firstEntityOf,
   type HaConfigForm,
   textField,
 } from '../shared/editor';
@@ -144,10 +144,10 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const health = firstEntity(hass, ['binary_sensor']);
+    const health = firstEntityOf(hass, ['binary_sensor']);
     return {
       type: 'custom:bober-header',
-      health_entity: health?.startsWith('binary_sensor.') ? health : 'binary_sensor.healthy',
+      health_entity: health ?? 'binary_sensor.healthy',
     };
   }
 

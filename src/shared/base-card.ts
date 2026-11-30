@@ -153,7 +153,14 @@ export abstract class BoberBaseCard<
     this.toggleAttribute('data-bober-fill', this.fillsCell());
   }
 
-  protected stateObj(id = this.config.entity): HassEntity | undefined {
+  /**
+   * The state of `id`, or of the card's `entity` when called with no argument.
+   * An explicit argument never falls back to `entity`: `stateObj(undefined)`,
+   * `stateObj(null)` and `stateObj('')` are `undefined`, so an unset optional
+   * id (a row's `lock_entity`, ...) reads as missing.
+   */
+  protected stateObj(...args: [] | [string | null | undefined]): HassEntity | undefined {
+    const id = args.length === 0 ? this.config.entity : args[0];
     return id ? this.hass?.states[id] : undefined;
   }
 

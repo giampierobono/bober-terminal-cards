@@ -4,7 +4,7 @@ import { BoberBaseCard } from '../shared/base-card';
 import {
   computeLabel,
   entityField,
-  firstEntity,
+  firstEntityOf,
   type HaConfigForm,
   numberField,
   selectField,
@@ -100,7 +100,7 @@ export class BoberSetpointCard extends BoberBaseCard<BoberSetpointConfig> {
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
     return {
       type: 'custom:bober-setpoint',
-      entity: firstEntity(hass, ['sensor']) ?? 'sensor.example',
+      entity: firstEntityOf(hass, ['sensor']) ?? 'sensor.example',
       target: 50,
     };
   }
@@ -171,10 +171,7 @@ export class BoberSetpointCard extends BoberBaseCard<BoberSetpointConfig> {
     const t =
       fixed !== null && !Number.isNaN(fixed)
         ? fixed
-        : reading(
-            c.target_entity ? this.stateObj(c.target_entity) : undefined,
-            c.target_attribute || undefined,
-          );
+        : reading(this.stateObj(c.target_entity), c.target_attribute || undefined);
     const lo = num(c.min, 0);
     const hi = num(c.max, 100);
     const tol = num(c.tolerance, 5);

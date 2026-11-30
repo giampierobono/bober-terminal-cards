@@ -4,7 +4,7 @@ import { BoberBaseCard } from '../shared/base-card';
 import {
   computeLabel,
   entityField,
-  firstEntity,
+  firstEntityOf,
   type HaConfigForm,
   textField,
 } from '../shared/editor';
@@ -85,10 +85,10 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
   }
 
   static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntity(hass, ['camera']);
+    const entity = firstEntityOf(hass, ['camera']);
     return {
       type: 'custom:bober-camera',
-      entity: entity?.startsWith('camera.') ? entity : 'camera.example',
+      entity: entity ?? 'camera.example',
       label: 'CAM',
     };
   }
