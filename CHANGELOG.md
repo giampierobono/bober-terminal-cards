@@ -33,6 +33,10 @@
   (`direction` below/above/both). Within `tolerance` is on target, under twice it warns,
   beyond that it alarms; the target is `target`, or `target_entity` (+ `target_attribute`).
   Read-only; `max <= min` draws an empty scale. 12 columns, auto height.
+- `bober-countdown`: countdown ring (remaining against total minutes, `H:MM` from an hour)
+  with the device status beside it and tappable detail `rows` (more-info). `idle` lists the
+  states that mean nothing is running (default `off`, `idle`, `standby`); an unavailable
+  status shows `OFF` / `NO SIGNAL` / `OFFLINE`. 12 columns, auto height.
 - `bober-gauges`: row of ring gauges (up to 4 columns, 2 on narrow screens) with
   `warn`/`bad` thresholds (`invert` for low-is-bad), `max` and `unit`, plus a footer of
   values (`text`, `rate` or fixed `decimals`, several entities per entry). 12 columns, auto height.

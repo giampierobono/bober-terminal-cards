@@ -157,3 +157,40 @@ describe('panelStyles', () => {
     expect(css).not.toContain('hk-');
   });
 });
+
+describe('renderRing layout options', () => {
+  const strip = (el: HTMLElement) => el.innerHTML.replace(/<!--.*?-->/g, '');
+  const GAUGE_RING =
+    '<svg class="ring" viewBox="0 0 100 100" style="width: 100%; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--bober-amber, #ffb000) 53%, transparent))">' +
+    '\n    <circle cx="50" cy="50" r="40" fill="none" stroke-width="7" stroke-dasharray="3 2.2" style="stroke: rgba(0, 255, 156, 0.1)"></circle>' +
+    '\n    <circle cx="50" cy="50" r="40" fill="none" stroke-width="7" transform="rotate(-90 50 50)" stroke-dasharray="125.7 251.3" style="stroke: var(--bober-amber, #ffb000)"></circle>' +
+    '\n    <circle cx="50" cy="50" r="31" fill="none" stroke-width="0.6" style="stroke: rgba(0, 255, 156, 0.18)"></circle>' +
+    '\n    <text x="50" y="52" text-anchor="middle" style="fill: var(--bober-amber, #ffb000); font-size: 19px; font-weight: 700; font-family: inherit">42</text>' +
+    '\n    <text x="50" y="65" text-anchor="middle" style="fill: var(--bober-dim, #4f7a66); font-size: 8px; font-family: inherit">%</text>' +
+    '\n  </svg>';
+
+  it('the defaults render byte-identically to the gauges ring', () => {
+    const el = mount(renderRing({ pct: 0.5, color: LEVEL_COLOR.warn, big: '42', sub: '%' }));
+    expect(strip(el)).toBe(GAUGE_RING);
+  });
+
+  it('bigY, subY, subSize and glowPx override the layout', () => {
+    const el = mount(
+      renderRing({
+        pct: 0.5,
+        color: LEVEL_COLOR.warn,
+        big: '42',
+        sub: '%',
+        bigY: 54,
+        subY: 67,
+        subSize: 6.5,
+        glowPx: 6,
+      }),
+    );
+    const [big, sub] = el.querySelectorAll('text');
+    expect(big.getAttribute('y')).toBe('54');
+    expect(sub.getAttribute('y')).toBe('67');
+    expect(sub.getAttribute('style')).toContain('font-size: 6.5px');
+    expect(el.querySelector('svg')!.getAttribute('style')).toContain('drop-shadow(0 0 6px');
+  });
+});

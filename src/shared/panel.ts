@@ -36,26 +36,45 @@ export interface RingOptions {
   sub: string;
   /** Font size of `big` in viewBox units. Default 19. */
   bigSize?: number;
+  /** Baseline of `big` in viewBox units. Default 52. */
+  bigY?: number;
+  /** Baseline of `sub` in viewBox units. Default 65. */
+  subY?: number;
+  /** Font size of `sub` in viewBox units. Default 8. */
+  subSize?: number;
+  /** Blur radius of the glow in px. Default 5. */
+  glowPx?: number;
 }
 
 /** Ring radius and circumference in viewBox units. */
 const RING_R = 40;
 const RING_C = 2 * Math.PI * RING_R;
-const SUB_STYLE = 'fill: var(--bober-dim, #4f7a66); font-size: 8px; font-family: inherit';
+const ANCHOR = 'middle';
 
 /**
  * The 100×100 ring SVG of gauges and countdown: a dashed track, an arc of
  * `pct` starting at 12 o'clock, a thin inner circle, `big` and `sub` in the
  * middle, and a drop-shadow glow in `color`. It fills its container's width.
  */
-export function renderRing({ pct, color, big, sub, bigSize = 19 }: RingOptions): TemplateResult {
+export function renderRing({
+  pct,
+  color,
+  big,
+  sub,
+  bigSize = 19,
+  bigY = 52,
+  subY = 65,
+  subSize = 8,
+  glowPx = 5,
+}: RingOptions): TemplateResult {
   const fraction = Number.isNaN(pct) ? 0 : Math.min(1, Math.max(0, pct));
   const dash = `${(fraction * RING_C).toFixed(1)} ${RING_C.toFixed(1)}`;
   const bigStyle = `fill: ${color}; font-size: ${bigSize}px; font-weight: 700; font-family: inherit`;
+  const subStyle = `fill: var(--bober-dim, #4f7a66); font-size: ${subSize}px; font-family: inherit`;
   return html`<svg
     class="ring"
     viewBox="0 0 100 100"
-    style="width: 100%; filter: drop-shadow(0 0 5px color-mix(in srgb, ${color} 53%, transparent))"
+    style="width: 100%; filter: drop-shadow(0 0 ${glowPx}px color-mix(in srgb, ${color} 53%, transparent))"
   >
     <circle
       cx="50"
@@ -84,7 +103,7 @@ export function renderRing({ pct, color, big, sub, bigSize = 19 }: RingOptions):
       stroke-width="0.6"
       style="stroke: rgba(0, 255, 156, 0.18)"
     />
-    <text x="50" y="52" text-anchor="middle" style=${bigStyle}>${big}</text>
-    <text x="50" y="65" text-anchor="middle" style=${SUB_STYLE}>${sub}</text>
+    <text x="50" y=${bigY} text-anchor=${ANCHOR} style=${bigStyle}>${big}</text>
+    <text x="50" y=${subY} text-anchor=${ANCHOR} style=${subStyle}>${sub}</text>
   </svg>`;
 }
