@@ -34,19 +34,39 @@ const PEERS = [
 
 describe('formatBytesShort', () => {
   it('uses B K M G T, no decimals for bytes and one above', () => {
-    expect(formatBytesShort(0)).toBe('0B');
-    expect(formatBytesShort(1023)).toBe('1023B');
-    expect(formatBytesShort(1536)).toBe('1.5K');
-    expect(formatBytesShort(1024 ** 2)).toBe('1.0M');
-    expect(formatBytesShort(5 * 1024 ** 3)).toBe('5.0G');
-    expect(formatBytesShort(2 * 1024 ** 4)).toBe('2.0T');
-    expect(formatBytesShort(1024 ** 6)).toBe('1048576.0T');
+    expect(formatBytesShort(undefined, 0)).toBe('0B');
+    expect(formatBytesShort(undefined, 1023)).toBe('1,023B');
+    expect(formatBytesShort(undefined, 1536)).toBe('1.5K');
+    expect(formatBytesShort(undefined, 1024 ** 2)).toBe('1.0M');
+    expect(formatBytesShort(undefined, 5 * 1024 ** 3)).toBe('5.0G');
+    expect(formatBytesShort(undefined, 2 * 1024 ** 4)).toBe('2.0T');
+    expect(formatBytesShort(undefined, 1024 ** 6)).toBe('1,048,576.0T');
   });
   it('treats anything non-numeric as 0', () => {
-    expect(formatBytesShort(undefined)).toBe('0B');
-    expect(formatBytesShort('x')).toBe('0B');
-    expect(formatBytesShort(null)).toBe('0B');
-    expect(formatBytesShort({})).toBe('0B');
+    expect(formatBytesShort(undefined, undefined)).toBe('0B');
+    expect(formatBytesShort(undefined, 'x')).toBe('0B');
+    expect(formatBytesShort(undefined, null)).toBe('0B');
+    expect(formatBytesShort(undefined, {})).toBe('0B');
+  });
+});
+
+describe('formatBytesShort follows the number format of the profile', () => {
+  const it_ = hass({}, { locale: { language: 'it' } });
+  it('uses the decimal separator and grouping of the profile', () => {
+    expect(formatBytesShort(it_, 1536)).toBe('1,5K');
+    expect(formatBytesShort(it_, 1024 ** 6)).toBe('1.048.576,0T');
+    expect(formatBytesShort(it_, 1023)).toBe('1.023B');
+  });
+  it('honours none and comma_decimal', () => {
+    const none = hass({}, { locale: { language: 'it', number_format: 'none' } });
+    const comma = hass({}, { locale: { language: 'it', number_format: 'comma_decimal' } });
+    expect(formatBytesShort(none, 1024 ** 6)).toBe('1048576.0T');
+    expect(formatBytesShort(comma, 1536)).toBe('1.5K');
+  });
+  it('en', () => {
+    expect(formatBytesShort(hass({}, { locale: { language: 'en' } }), 1024 ** 6)).toBe(
+      '1,048,576.0T',
+    );
   });
 });
 

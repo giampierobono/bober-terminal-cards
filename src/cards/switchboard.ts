@@ -4,7 +4,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { fireMoreInfo } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
-import { isUnavailable } from '../shared/format';
+import { formatNumber, isUnavailable } from '../shared/format';
 import { renderTitle } from '../shared/panel';
 import { press } from '../shared/press';
 import { registerCard } from '../shared/register';
@@ -62,13 +62,17 @@ export function toggleService(entityId: string): [domain: string, service: strin
 }
 
 /** Brightness (` 50%`) and colour (`rgb(r,g,b)`) of a light that is on; empty strings otherwise. */
-export function lightExtra(s: HassEntity | undefined): { brightness: string; rgb: string } {
+export function lightExtra(
+  s: HassEntity | undefined,
+  hass?: HomeAssistant,
+): { brightness: string; rgb: string } {
   const none = { brightness: '', rgb: '' };
   if (!s || domainOf(s.entity_id) !== 'light' || s.state !== 'on') return none;
   const bri = s.attributes.brightness;
   const rgb = s.attributes.rgb_color;
   return {
-    brightness: typeof bri === 'number' && bri ? ` ${Math.round(bri / 2.55)}%` : '',
+    brightness:
+      typeof bri === 'number' && bri ? ` ${formatNumber(hass, Math.round(bri / 2.55), 0)}%` : '',
     rgb:
       Array.isArray(rgb) && rgb.every((n) => typeof n === 'number') ? `rgb(${rgb.join(',')})` : '',
   };
@@ -168,7 +172,7 @@ export class BoberSwitchboardCard extends BoberBaseCard<BoberSwitchboardConfig> 
     const s = this.hass?.states[b.entity];
     const dead = isUnavailable(s?.state);
     const service = toggleService(b.entity);
-    const { brightness, rgb } = lightExtra(s);
+    const { brightness, rgb } = lightExtra(s, this.hass);
     const info = (): void => fireMoreInfo(this, b.hold_entity || b.entity);
     return html`<button
       class="btn ${s?.state === 'on' ? 'on' : ''} ${dead ? 'dead' : ''} ${service ? '' : 'ro'}"

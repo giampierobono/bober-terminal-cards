@@ -38,6 +38,11 @@ describe('fanModel', () => {
     expect(spin(50)).toBe('1.50');
   });
 
+  it('mode text writes the percentage in the digits of the profile', () => {
+    const fa = hass({}, { locale: { language: 'fa' } });
+    expect(fanModel(fan('on')[ID], fa).mode).toBe('MANUAL ۶۶%');
+  });
+
   it('mode text', () => {
     expect(fanModel(fan('off')[ID]).mode).toBe('--');
     expect(fanModel(fan('on', { preset_mode: 'auto_mode' })[ID]).mode).toBe('AUTO MODE');

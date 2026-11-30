@@ -8,6 +8,7 @@ import {
   type HaConfigForm,
   textField,
 } from '../shared/editor';
+import { formatNumber } from '../shared/format';
 import { attributeOf, isItem, type Item } from '../shared/lists';
 import { registerCard } from '../shared/register';
 import type { HomeAssistant } from '../shared/types';
@@ -44,8 +45,8 @@ export function wgPeers(interfaces: unknown): WgPeer[] {
   );
 }
 
-/** Bytes as `B K M G T`: no decimals for bytes, one above. Non-numeric counts as 0. */
-export function formatBytesShort(b: unknown): string {
+/** Bytes as `B K M G T`: no decimals for bytes, one above, in the user's number format. Non-numeric counts as 0. */
+export function formatBytesShort(hass: HomeAssistant | undefined, b: unknown): string {
   let n = Number(b);
   if (!Number.isFinite(n)) n = 0;
   const units = ['B', 'K', 'M', 'G', 'T'];
@@ -54,7 +55,7 @@ export function formatBytesShort(b: unknown): string {
     n /= 1024;
     i++;
   }
-  return `${n.toFixed(i ? 1 : 0)}${units[i]}`;
+  return `${formatNumber(hass, n, i ? 1 : 0)}${units[i]}`;
 }
 
 /** Age of the last handshake: `never` for a non-number, else `Ns`, `Nm`, `Nh` or `Nd`. */
@@ -139,8 +140,8 @@ export class BoberWgPeersCard extends BoberBaseCard<BoberWgPeersConfig> {
     const ep = p.endpoint !== '(none)' ? textOrDash(p.endpoint) : '—';
     const ips = textOrDash(p.allowed_ips);
     const hs = formatHandshake(p.latest_handshake_age_seconds);
-    const rxtx = html`<span class="c">↓${formatBytesShort(p.transfer_rx)}</span>
-      <span class="a">↑${formatBytesShort(p.transfer_tx)}</span>`;
+    const rxtx = html`<span class="c">↓${formatBytesShort(this.hass, p.transfer_rx)}</span>
+      <span class="a">↑${formatBytesShort(this.hass, p.transfer_tx)}</span>`;
     return html`<div class="row">
       <span class="${on ? 'w' : 'd'} ell">${name.replace(/^peer_/, '')}</span>
       <span class="${on ? 'g' : 'd'}">${on ? '● LIVE' : '○ idle'}</span>

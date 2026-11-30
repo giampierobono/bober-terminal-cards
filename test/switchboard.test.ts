@@ -49,6 +49,10 @@ describe('toggleService', () => {
 });
 
 describe('lightExtra', () => {
+  it('writes the brightness in the digits of the profile', () => {
+    const fa = hass({}, { locale: { language: 'fa' } });
+    expect(lightExtra(ent('on', { brightness: 128 }, LIGHT), fa).brightness).toBe(' ۵۰%');
+  });
   it('brightness and colour of a light that is on', () => {
     expect(lightExtra(ent('on', { brightness: 128 }, LIGHT))).toEqual({
       brightness: ' 50%',

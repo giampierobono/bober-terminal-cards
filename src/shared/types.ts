@@ -64,9 +64,17 @@ export interface HomeAssistant {
   callService(domain: string, service: string, data?: Record<string, unknown>): Promise<unknown>;
   /**
    * The user's locale settings. `number_format` is `language` (default), `system`,
-   * `none`, `comma_decimal`, `decimal_comma`, `space_comma` or `quote_decimal`.
+   * `none`, `comma_decimal`, `decimal_comma`, `space_comma` or `quote_decimal`;
+   * `date_format` is `language`, `system`, `DMY`, `MDY` or `YMD`; `time_format` is
+   * `language`, `system`, `12` or `24`.
    */
-  locale?: { language: string; number_format?: string; [key: string]: unknown };
+  locale?: {
+    language: string;
+    number_format?: string;
+    date_format?: string;
+    time_format?: string;
+    [key: string]: unknown;
+  };
   /** Entity registry display entries (`display_precision` set in the entity settings). */
   entities?: Record<string, HassEntityRegistryDisplay>;
   /** Area, device and floor registries; any of them may be missing or empty. */

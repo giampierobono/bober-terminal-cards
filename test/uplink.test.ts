@@ -38,6 +38,40 @@ describe('nodeText / nodeSub', () => {
   });
 });
 
+describe('nodeText / nodeSub numbers', () => {
+  const nums = hass({
+    'sensor.ping': ent('12.5', { loss: 3.4, big: 1234 }, 'sensor.ping'),
+  });
+  const withLocale = (locale: Record<string, unknown>) => ({
+    ...nums,
+    locale: { language: 'it', ...locale },
+  });
+  it('formats numeric states and attributes with the profile', () => {
+    expect(nodeText(withLocale({}), { entity: 'sensor.ping' })).toBe('12,5');
+    expect(nodeText(withLocale({}), { entity: 'sensor.ping', attribute: 'big' })).toBe('1.234');
+    expect(
+      nodeSub(withLocale({}), {
+        sub_entity: 'sensor.ping',
+        entity: 'sensor.ping',
+        sub_attributes: ['loss'],
+      }),
+    ).toBe('12,5 · 3,4');
+    expect(
+      nodeText(withLocale({ language: 'en' }), { entity: 'sensor.ping', attribute: 'big' }),
+    ).toBe('1,234');
+    expect(
+      nodeText(withLocale({ number_format: 'none' }), { entity: 'sensor.ping', attribute: 'big' }),
+    ).toBe('1234');
+    expect(
+      nodeText(withLocale({ number_format: 'comma_decimal' }), { entity: 'sensor.ping' }),
+    ).toBe('12.5');
+  });
+  it('leaves addresses and words alone', () => {
+    expect(nodeText(withLocale({}), { entity: 'sensor.none' })).toBe('--');
+    expect(nodeText({ ...h, locale: { language: 'it' } }, { entity: 'sensor.ip' })).toBe('1.2.3.4');
+  });
+});
+
 describe('bober-terminal-uplink', () => {
   const route = (extra: Record<string, unknown> = {}) => ({
     ok_entity: 'binary_sensor.up',

@@ -10,6 +10,7 @@ import {
   type HaConfigForm,
   textField,
 } from '../shared/editor';
+import { formatNumber } from '../shared/format';
 import { LEVEL_COLOR, renderTitle } from '../shared/panel';
 import { press } from '../shared/press';
 import { registerCard } from '../shared/register';
@@ -61,7 +62,7 @@ export interface FanModel {
 const stepOf = (s: HassEntity): number => Number(s.attributes.percentage_step) || 0;
 
 /** Everything the card derives from a fan's state. */
-export function fanModel(s: HassEntity): FanModel {
+export function fanModel(s: HassEntity, hass?: HomeAssistant): FanModel {
   const a = s.attributes;
   const on = s.state === 'on';
   const dead = s.state === 'unavailable' || s.state === 'unknown';
@@ -76,7 +77,7 @@ export function fanModel(s: HassEntity): FanModel {
     : preset
       ? preset.replace(/_/g, ' ').toUpperCase()
       : pct
-        ? `MANUAL ${pct}%`
+        ? `MANUAL ${formatNumber(hass, pct, 0)}%`
         : 'ON';
   return { on, dead, pct, n, lvl, preset, spinS, mode };
 }
@@ -248,7 +249,7 @@ export class BoberFanCard extends BoberBaseCard<BoberFanConfig> {
     const s = this.stateObj();
     if (!c.entity || !s) return html`<span class="r">NO ENTITY</span>`;
     const id = c.entity;
-    const m = fanModel(s);
+    const m = fanModel(s, this.hass);
     const { on, dead, n, lvl, preset } = m;
     const step = stepOf(s);
     const attr: unknown = s.attributes.preset_modes;

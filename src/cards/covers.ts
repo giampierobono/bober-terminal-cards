@@ -4,6 +4,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { fireMoreInfo } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
+import { formatNumber } from '../shared/format';
 import { LEVEL_COLOR, renderTitle } from '../shared/panel';
 import { press } from '../shared/press';
 import { registerCard } from '../shared/register';
@@ -54,7 +55,11 @@ export interface CoverModel {
 }
 
 /** Everything a cover row shows, from the cover entity and whether its lock is on. */
-export function coverModel(stateObj: HassEntity | undefined, locked: boolean): CoverModel {
+export function coverModel(
+  stateObj: HassEntity | undefined,
+  locked: boolean,
+  hass?: HomeAssistant,
+): CoverModel {
   const st = stateObj?.state ?? 'unavailable';
   const dead = st === 'unavailable' || st === 'unknown';
   const raw = stateObj?.attributes.current_position;
@@ -76,7 +81,7 @@ export function coverModel(stateObj: HassEntity | undefined, locked: boolean): C
     dead,
     moving,
     color,
-    label: `${dead ? 'OFFLINE' : st.toUpperCase()}${pos === null ? '' : ` · ${Math.round(pos)}%`}`,
+    label: `${dead ? 'OFFLINE' : st.toUpperCase()}${pos === null ? '' : ` · ${formatNumber(hass, Math.round(pos), 0)}%`}`,
     disabled: {
       open: off || (pos !== null && pos >= 100),
       stop: off,
@@ -167,7 +172,7 @@ export class BoberCoversCard extends BoberBaseCard<BoberCoversConfig> {
   private renderRow(r: CoverRow): TemplateResult {
     const on = (id?: string | null): boolean => this.stateObj(id)?.state === 'on';
     const locked = on(r.lock_entity);
-    const m = coverModel(this.stateObj(r.entity), locked);
+    const m = coverModel(this.stateObj(r.entity), locked, this.hass);
     const cover = (txt: string, svc: string, off: boolean): TemplateResult =>
       html`<button
         class="btn"

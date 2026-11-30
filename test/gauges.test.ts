@@ -109,6 +109,46 @@ describe('bober-terminal-gauges', () => {
     ]);
   });
 
+  it('numbers follow the profile in the ring and the footer', async () => {
+    const states = {
+      'sensor.a': ent('1234.4', {}, 'sensor.a'),
+      'sensor.r': ent('1536', {}, 'sensor.r'),
+      'sensor.l': ent('0.456', {}, 'sensor.l'),
+      'sensor.raw': ent('12.5', {}, 'sensor.raw'),
+    };
+    const cfg = {
+      items: [item()],
+      footer: [
+        { label: 'NET', entity: 'sensor.r', format: 'rate' },
+        { label: 'LOAD', entity: 'sensor.l', decimals: 2 },
+        { label: 'RAW', entity: 'sensor.raw' },
+      ],
+    };
+    const run = async (locale: Record<string, unknown>) => {
+      const c = await mountCard(
+        'bober-terminal-gauges',
+        cfg,
+        hass(states, { locale: { language: 'it', ...locale } }),
+      );
+      return [
+        root(c).querySelector('.ring text')!.textContent,
+        [...root(c).querySelectorAll('.footer > span')]
+          .map((s) => s.textContent.replace(/\s+/g, ' ').trim())
+          .join(' '),
+      ];
+    };
+    expect(await run({})).toEqual(['1.234', 'NET 1,5 KB/s LOAD 0,46 RAW 12,5']);
+    expect(await run({ language: 'en' })).toEqual(['1,234', 'NET 1.5 KB/s LOAD 0.46 RAW 12.5']);
+    expect(await run({ number_format: 'none' })).toEqual([
+      '1234',
+      'NET 1.5 KB/s LOAD 0.46 RAW 12.5',
+    ]);
+    expect(await run({ number_format: 'comma_decimal' })).toEqual([
+      '1,234',
+      'NET 1.5 KB/s LOAD 0.46 RAW 12.5',
+    ]);
+  });
+
   it('watches item and footer entities only', async () => {
     const a = ent('10', {}, 'sensor.a');
     const f = ent('1', {}, 'sensor.f');

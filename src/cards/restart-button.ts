@@ -10,6 +10,7 @@ import {
   iconField,
   textField,
 } from '../shared/editor';
+import { formatNumber } from '../shared/format';
 import { renderIcon } from '../shared/icon';
 import { attributeOf, isItem, namedItems } from '../shared/lists';
 import { registerCard } from '../shared/register';
@@ -77,6 +78,7 @@ export function containerDetails(
   name: string,
   containers: unknown,
   stats: unknown,
+  hass?: HomeAssistant,
 ): ContainerDetails {
   const stat = namedItems(stats).find((c) => c.name === name) ?? {};
   const info = namedItems(containers).find((c) => c.name === name) ?? {};
@@ -84,8 +86,8 @@ export function containerDetails(
   const health = (str(info.health) ?? '').toLowerCase();
   const bad = state === 'restarting' || health === 'unhealthy';
   const cls = bad ? 'r alarm' : state === 'running' ? 'g' : 'd';
-  const cpu = numeric(stat.cpu_percent, (n) => `${n.toFixed(1)}%`);
-  const mem = numeric(stat.memory_usage_mib, (n) => `${Math.round(n)}M`);
+  const cpu = numeric(stat.cpu_percent, (n) => `${formatNumber(hass, n, 1)}%`);
+  const mem = numeric(stat.memory_usage_mib, (n) => `${formatNumber(hass, Math.round(n), 0)}M`);
   const up = (str(info.status) ?? '').replace(/^Up /, '');
   const healthText = health && health !== 'none' ? ` / ${health.toUpperCase()}` : '';
   return {
@@ -235,6 +237,7 @@ export class BoberRestartButtonCard extends BoberBaseCard<BoberRestartButtonConf
       this.containerName(),
       attributeOf(this.hass, c.containers_entity, 'containers'),
       attributeOf(this.hass, c.stats_entity, 'containers'),
+      this.hass,
     );
     const style: Record<string, string> = c.icon_color ? { color: c.icon_color } : {};
     return html`${renderIcon(c.icon || 'mdi:restart', 18, { placeholder: true, style })}

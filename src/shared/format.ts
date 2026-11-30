@@ -69,12 +69,74 @@ export function formatAgoShort(t: string | undefined, now: number): string {
   return `${Math.round(m / 1440)}d ago`;
 }
 
-/** `YYYY-MM-DD HH:MM` in local time. All-digit input is epoch seconds. */
-export function formatDateTime(raw: string): string {
+/** An `Intl.DateTimeFormat` for `locales`, in English when the locale tag is invalid. */
+function dateFormatter(
+  locales: string | undefined,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  try {
+    return new Intl.DateTimeFormat(locales, options);
+  } catch {
+    return new Intl.DateTimeFormat('en', options);
+  }
+}
+
+/** Text where the narrow and no-break spaces newer ICU puts before `PM` become plain spaces. */
+const plainSpaces = (text: string): string => text.replace(/[\u202f\u00a0]/g, ' ');
+
+/**
+ * Date and time of a timestamp in the user's profile, in local time. Home Assistant's
+ * `date_format` and `time_format` apply like in its own frontend:
+ *
+ * - date `language` (default): the UI language's numeric date; `system`: the browser's;
+ *   `DMY` / `MDY` / `YMD`: that order with the language's separator.
+ * - time `language` (default): the UI language's clock; `system`: the browser's;
+ *   `12` / `24`: a 12 or 24 hour clock.
+ *
+ * Date and time are separated by a space, or by `, ` after a month-first date
+ * (`11/30/2026, 2:05 PM`). All-digit input is epoch seconds; unparseable input is
+ * returned upper-cased.
+ */
+export function formatDateTime(hass: HomeAssistant | undefined, raw: string): string {
   const ms = /^\d+(\.\d+)?$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw);
   const d = new Date(ms);
   if (Number.isNaN(d.getTime())) return raw.toUpperCase();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const language = hass?.locale?.language || 'en';
+  const dateFmt = hass?.locale?.date_format;
+  const timeFmt = hass?.locale?.time_format;
+  const dateLocale = dateFmt === 'system' ? undefined : language;
+  const timeLocale = timeFmt === 'system' ? undefined : language;
+
+  const dateParts = dateFormatter(dateLocale, {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(d);
+  const part = (type: string): string => dateParts.find((p) => p.type === type)?.value ?? '';
+  const sep = dateParts.find((p) => p.type === 'literal')?.value ?? '/';
+  const order =
+    dateFmt === 'DMY' || dateFmt === 'MDY' || dateFmt === 'YMD'
+      ? dateFmt
+      : dateParts
+          .filter((p) => p.type === 'day' || p.type === 'month' || p.type === 'year')
+          .map((p) => p.type[0].toUpperCase())
+          .join('');
+  const date =
+    order === 'DMY' || order === 'MDY' || order === 'YMD'
+      ? [0, 1, 2]
+          .map((i) => part(order[i] === 'D' ? 'day' : order[i] === 'M' ? 'month' : 'year'))
+          .join(sep)
+      : dateParts.map((p) => p.value).join('');
+
+  const clock: Intl.DateTimeFormatOptions =
+    timeFmt === '12' ? { hour12: true } : timeFmt === '24' ? { hourCycle: 'h23' } : {};
+  const time = dateFormatter(timeLocale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    ...clock,
+  }).format(d);
+
+  return plainSpaces(`${date}${order === 'MDY' ? ', ' : ' '}${time}`).toUpperCase();
 }
 
 /** Joins a value and its unit: no space before `%` or `°` units (`42%`, `72°C`), one otherwise (`3.2 kW`). */
@@ -215,17 +277,27 @@ export function formatEntityNumber(
   const state = stateObj.state;
   if (!isNumericState(state)) return state;
   const d = clampDecimals(decimals) ?? entityPrecision(hass, stateObj);
-  return d === undefined ? state : formatNumber(hass, Number(state), d);
+  return d === undefined ? localizeNumeric(hass, state) : formatNumber(hass, Number(state), d);
+}
+
+/**
+ * A plain decimal number in text (`"21.5"`, `"1234"`, `"-3.40"`) formatted for the
+ * user's locale with the digits it was written with. Any other text (`on`, `1e3`,
+ * `007`, an IP address) is returned unchanged.
+ */
+export function localizeNumeric(hass: HomeAssistant | undefined, text: string): string {
+  const m = /^-?(?:0|[1-9]\d*)(?:\.(\d+))?$/.exec(text);
+  return m ? formatNumber(hass, Number(text), (m[1] as string | undefined)?.length ?? 0) : text;
 }
 
 const RATE_UNITS = ['B/s', 'KB/s', 'MB/s', 'GB/s'] as const;
 
 /**
  * A transfer rate in bytes per second, scaled by 1024 up to GB/s: `0 B/s`,
- * `1.5 KB/s`, `1.0 MB/s` (one decimal from KB/s up). `null` (or a non-finite
+ * `1.5 KB/s`, `1.0 MB/s` (one decimal from KB/s up, in the user's number format). `null` (or a non-finite
  * value) is `--`.
  */
-export function formatRate(bytesPerSecond: number | null): string {
+export function formatRate(hass: HomeAssistant | undefined, bytesPerSecond: number | null): string {
   if (bytesPerSecond === null || !Number.isFinite(bytesPerSecond)) return '--';
   let value = bytesPerSecond;
   let unit = 0;
@@ -233,7 +305,7 @@ export function formatRate(bytesPerSecond: number | null): string {
     value /= 1024;
     unit++;
   }
-  return `${value.toFixed(unit ? 1 : 0)} ${RATE_UNITS[unit]}`;
+  return `${formatNumber(hass, value, unit ? 1 : 0)} ${RATE_UNITS[unit]}`;
 }
 
 /**

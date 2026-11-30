@@ -10,6 +10,7 @@ import {
   type HaConfigForm,
   textField,
 } from '../shared/editor';
+import { formatNumber } from '../shared/format';
 import { LEVEL_COLOR, renderTitle } from '../shared/panel';
 import { press } from '../shared/press';
 import { registerCard } from '../shared/register';
@@ -313,7 +314,7 @@ export class BoberVacuumCard extends BoberBaseCard<BoberVacuumConfig> {
           <div class="d label" style="margin-top: 10px">
             BATTERY
             <span style="color: ${m.batteryColor}"
-              >${bat === null ? '--' : `${Math.round(bat)}%`}</span
+              >${bat === null ? '--' : `${formatNumber(this.hass, Math.round(bat), 0)}%`}</span
             >
           </div>
           <div class="bars">

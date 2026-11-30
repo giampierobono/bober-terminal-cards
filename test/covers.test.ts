@@ -69,6 +69,13 @@ describe('coverModel', () => {
     expect(coverModel(undefined, false).disabled).toEqual(all);
   });
 
+  it('writes the position in the digits of the profile', () => {
+    const fa = hass({}, { locale: { language: 'fa' } });
+    expect(coverModel(ent('open', { current_position: 40 }, COV), false, fa).label).toBe(
+      'OPEN · ۴۰%',
+    );
+  });
+
   it('colour and label', () => {
     expect(m('opening', { current_position: 10 })).toMatchObject({
       moving: true,

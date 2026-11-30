@@ -97,6 +97,51 @@ describe('dockerSummary', () => {
   });
 });
 
+describe('numbers follow the profile', () => {
+  const stats = [
+    { name: 'a', cpu_percent: 3.44, memory_usage_mib: 1234.4 },
+    { name: 'b', cpu_percent: 1, memory_usage_mib: 512 },
+  ];
+  const cont = [
+    { name: 'a', state: 'running' },
+    { name: 'b', state: 'running' },
+  ];
+  const text = async (locale: Record<string, unknown>, sel: string) => {
+    const h = hass(
+      {
+        [C]: ent('ok', { containers: cont }, C),
+        [S]: ent('ok', { containers: stats }, S),
+      },
+      { locale: { language: 'en', ...locale } },
+    );
+    const card = await mount({ containers_entity: C, stats_entity: S }, h);
+    return q(card, sel).map((e) => e.textContent.replace(/\s+/g, ' ').trim());
+  };
+  it('it', async () => {
+    const rows = await text({ language: 'it' }, '.procs .row:not(.head)');
+    expect(rows[0]).toContain('3,4%');
+    expect(rows[0]).toContain('1.234M');
+    const title = await text({ language: 'it' }, '.title');
+    expect(title[0]).toContain('cpu Σ 4,4%');
+    expect(title[0]).toContain('mem Σ 1,71G');
+  });
+  it('en', async () => {
+    const rows = await text({ language: 'en' }, '.procs .row:not(.head)');
+    expect(rows[0]).toContain('3.4%');
+    expect(rows[0]).toContain('1,234M');
+  });
+  it('none and comma_decimal', async () => {
+    const none = await text({ language: 'it', number_format: 'none' }, '.procs .row:not(.head)');
+    expect(none[0]).toContain('3.4%');
+    expect(none[0]).toContain('1234M');
+    const comma = await text(
+      { language: 'it', number_format: 'comma_decimal' },
+      '.procs .row:not(.head)',
+    );
+    expect(comma[0]).toContain('1,234M');
+  });
+});
+
 describe('malformed data', () => {
   const EMPTY = 'no container data';
   it.each([
@@ -203,7 +248,7 @@ describe('render', () => {
     );
     const web = q(card, '.procs .row:not(.head):not(.bad)')[0];
     expect(web.querySelector('.sm-only')!.textContent.replace(/\s+/g, ' ')).toBe(
-      'cpu 12.5% · mem 1536M · healthy · Up 2h',
+      'cpu 12.5% · mem 1,536M · healthy · Up 2h',
     );
   });
 

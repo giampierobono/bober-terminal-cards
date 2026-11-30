@@ -2,7 +2,7 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { BoberBaseCard } from '../shared/base-card';
 import { computeLabel, firstEntityOf, type HaConfigForm, textField } from '../shared/editor';
-import { formatNumber, formatRate } from '../shared/format';
+import { formatNumber, formatRate, localizeNumeric } from '../shared/format';
 import { LEVEL_COLOR, renderRing, renderTitle } from '../shared/panel';
 import { registerCard } from '../shared/register';
 import type { ColorClass, HomeAssistant, Level } from '../shared/types';
@@ -171,7 +171,7 @@ export class BoberGaugesCard extends BoberBaseCard<BoberGaugesConfig> {
         ${renderRing({
           pct: gaugePct(val, it.max),
           color,
-          big: val === null ? '--' : String(Math.round(val)),
+          big: val === null ? '--' : formatNumber(this.hass, Math.round(val), 0),
           sub: it.unit ?? '%',
         })}
       </div>
@@ -181,9 +181,9 @@ export class BoberGaugesCard extends BoberBaseCard<BoberGaugesConfig> {
 
   private footerValue(f: GaugeFooter, id: string): string {
     const n = this.num(id);
-    if (f.format === 'rate') return formatRate(n);
+    if (f.format === 'rate') return formatRate(this.hass, n);
     if (f.decimals !== undefined && n !== null) return formatNumber(this.hass, n, f.decimals);
-    return this.hass?.states[id]?.state ?? '--';
+    return localizeNumeric(this.hass, this.hass?.states[id]?.state ?? '--');
   }
 
   private renderFooter(f: GaugeFooter): TemplateResult {

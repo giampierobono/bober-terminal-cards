@@ -117,6 +117,11 @@ describe('bober-terminal-vacuum', () => {
     expect(root(rounded).querySelectorAll('.bars i.on')).toHaveLength(5);
   });
 
+  it('writes the battery level in the digits of the profile', async () => {
+    const h = hass(vac('docked', { battery_level: 40 }), { locale: { language: 'fa' } });
+    expect(root(await mount({}, h)).textContent).toContain('۴۰%');
+  });
+
   it('unset battery_entity / charging_entity do not borrow the card entity', async () => {
     const h = hass(vac('docked', { battery_level: 55 }));
     const c = await mount({ battery_entity: null, charging_entity: null }, h);

@@ -41,6 +41,16 @@ describe('containerDetails', () => {
     });
   });
 
+  it('cpu and memory follow the number format of the profile', () => {
+    const big = [{ name: 'web', cpu_percent: 3.44, memory_usage_mib: 1234.4 }];
+    const sub = (locale: Record<string, unknown>) =>
+      containerDetails('web', info, big, hass({}, { locale: { language: 'it', ...locale } })).sub;
+    expect(sub({})).toBe(' · cpu 3,4% · 1.234M · 3 days');
+    expect(sub({ language: 'en' })).toBe(' · cpu 3.4% · 1,234M · 3 days');
+    expect(sub({ number_format: 'none' })).toBe(' · cpu 3.4% · 1234M · 3 days');
+    expect(sub({ number_format: 'comma_decimal' })).toBe(' · cpu 3.4% · 1,234M · 3 days');
+  });
+
   it('restarting or unhealthy is red and alarmed', () => {
     const r = containerDetails('a', [{ name: 'a', state: 'restarting' }], []);
     expect(r.cls).toBe('r alarm');

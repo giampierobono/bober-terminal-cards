@@ -4,7 +4,14 @@ import { fireAction } from '../shared/actions';
 import { BoberBaseCard } from '../shared/base-card';
 import { CLOCK_MS } from '../shared/clock';
 import { computeLabel, firstEntity, type HaConfigForm, textField } from '../shared/editor';
-import { formatAgo, formatDateTime, formatNumber, toStateList, valueText } from '../shared/format';
+import {
+  formatAgo,
+  formatDateTime,
+  formatNumber,
+  localizeNumeric,
+  toStateList,
+  valueText,
+} from '../shared/format';
 import { renderTitle } from '../shared/panel';
 import { registerCard } from '../shared/register';
 import type { ColorClass, HassEntity, HomeAssistant } from '../shared/types';
@@ -46,7 +53,8 @@ export type ConfigKeysComplete<
 
 /**
  * Formats one key/value row: display text, unit and colour class. Numbers on the
- * scale/decimals path use the locale of `hass` (see `formatNumber`).
+ * scale/decimals path and plain numeric states use the locale of `hass` (see `formatNumber`),
+ * and `date` rows its date and time format (see `formatDateTime`).
  */
 export function formatKvRow(
   row: KvRow,
@@ -61,11 +69,12 @@ export function formatKvRow(
   let text: string;
   if (missing) text = '--';
   else if (row.format === 'ago') text = formatAgo(value, now);
-  else if (row.format === 'date') text = formatDateTime(raw);
+  else if (row.format === 'date') text = formatDateTime(hass, raw);
   else if (row.scale !== undefined || row.decimals !== undefined) {
     const n = parseFloat(raw);
     text = Number.isNaN(n) ? raw : formatNumber(hass, n * (row.scale ?? 1), row.decimals ?? 0);
-  } else if (row.format !== 'raw') text = raw.replace(/_/g, ' ').toUpperCase();
+  } else if (row.format !== 'raw')
+    text = localizeNumeric(hass, raw).replace(/_/g, ' ').toUpperCase();
   else text = raw;
   const cls: ColorClass = toStateList(row.good).includes(raw)
     ? 'g'
