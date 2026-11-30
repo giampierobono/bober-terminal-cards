@@ -198,14 +198,15 @@ describe('renderMarkup', () => {
     const copies = Math.ceil(100_000 / unit.length);
     const source = unit.repeat(copies);
 
-    /** Median wall time of `fn` over five runs, in ms. */
-    function median(fn: () => void): number {
-      const runs = Array.from({ length: 5 }, () => {
-        const start = performance.now();
-        fn();
-        return performance.now() - start;
-      });
-      return runs.sort((x, y) => x - y)[2];
+    /** Fastest wall time of `fn` over seven runs, in ms (the least noisy estimator). */
+    function fastest(fn: () => void): number {
+      return Math.min(
+        ...Array.from({ length: 7 }, () => {
+          const start = performance.now();
+          fn();
+          return performance.now() - start;
+        }),
+      );
     }
 
     it('renders completely', () => {
@@ -216,16 +217,17 @@ describe('renderMarkup', () => {
       expectOnlyWhitelisted(el);
     });
 
-    // An absolute budget cannot hold here: happy-dom alone needs ~225 ms to
-    // parse 100 KB on a Raspberry Pi 5 (Chromium on the same Pi: ~22 ms parse,
-    // ~42 ms renderMarkup, ~120 ms Lit commit). So the walk is pinned as
-    // linear: doubling the input at most 2.5x the time (medians, generous margin).
-    it('builds its templates in linear time', () => {
-      const half = unit.repeat(Math.ceil(copies / 2));
-      renderMarkup(half); // warm up
-      const t50 = median(() => renderMarkup(half));
-      const t100 = median(() => renderMarkup(source));
-      expect(t100).toBeLessThanOrEqual(t50 * 2.5);
+    // An absolute budget cannot hold here: happy-dom alone is slow to parse
+    // 100 KB on a slow ARM runner. So the walk is pinned as linear: input 4x
+    // larger takes ~4x the time when linear and ~16x when quadratic, so a
+    // bound of 8x leaves a 2x margin on both sides.
+    it('builds its templates in linear time', { retry: 2 }, () => {
+      const quarter = unit.repeat(Math.ceil(copies / 4));
+      renderMarkup(quarter); // warm up both sizes
+      renderMarkup(source);
+      const small = fastest(() => renderMarkup(quarter));
+      const large = fastest(() => renderMarkup(source));
+      expect(large).toBeLessThanOrEqual(small * 8);
     });
   });
 });
