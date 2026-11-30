@@ -15,14 +15,8 @@ import { DOCS_URL } from '../shared/docs';
 import { LEVEL_COLOR, renderTitle } from '../shared/panel';
 import { boberStyles, panelStyles } from '../shared/styles';
 
-export {
-  type BoberCoversConfig,
-  CONFIG_KEYS,
-  type ConfigKeysComplete,
-  type CoverModel,
-  coverModel,
-  type CoverRow,
-} from 'bober-core/cards/covers';
+// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
+export { CONFIG_KEYS } from 'bober-core/cards/covers';
 
 const STATUS_COLOR: Record<CoverModel['status'], string> = {
   offline: LEVEL_COLOR.bad,

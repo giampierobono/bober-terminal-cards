@@ -1,6 +1,7 @@
+import { coverModel } from 'bober-core/cards/covers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberCoversCard, coverLook, coverModel } from '../src/cards/covers';
+import { BoberCoversCard, coverLook } from '../src/cards/covers';
 import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 const COV = 'cover.living';
