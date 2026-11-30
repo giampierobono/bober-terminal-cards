@@ -29,8 +29,11 @@ LF, 2-space indent, final newline, no trailing whitespace except in Markdown).
   on a rendered card is the natural way to write a query that must match.
 - `tools/*.mjs` and `*.js` configs: plain JavaScript rules with Node globals.
 - Everywhere: sorted imports and exports (`simple-import-sort`), one import per
-  module, no `innerHTML` assignment (`no-restricted-syntax`; markup strings go
-  through `renderMarkup`), and `eslint-config-prettier` last so no rule fights
+  module, no `innerHTML`/`outerHTML` assignment, `insertAdjacentHTML`,
+  `document.write`, `createContextualFragment`, `parseFromString` or
+  `setHTMLUnsafe` (`no-restricted-syntax`), and no `unsafeHTML`, `unsafeSVG`,
+  `unsafeMathML` or `unsafeStatic` import (`no-restricted-imports`); markup
+  strings go through `renderMarkup`, and `eslint-config-prettier` last so no rule fights
   the formatter.
 
 Fix a finding rather than silencing it. When a disable is the honest answer,
@@ -190,9 +193,11 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
   - tags `span`, `b`, `i`, `div`, `br`, `small`;
   - the `class` attribute only, filtered to `MARKUP_CLASSES`: the colours
     `g c a r d w`, the effects `alarm blink ell`, the sizes `t-xs` (0.8em),
-    `t-s` (0.9em), `t-m` (1.15em), `t-l` (1.5em), `t-xl` (2.2em), and the
+    `t-s` (0.9em), `t-m` (1.15em), `t-l` (1.5em), `t-xl` (2.2em), the
     layouts `t-row` (wrapping flex row, 1.2em column gap) and `t-line`
-    (block). The `t-` classes live in `boberStyles`;
+    (block), and the spacing `t-gap` (6px above) and `t-track` (wide letter
+    spacing). `MARKUP_CLASSES` is the authoritative list; the `t-` classes
+    live in `boberStyles`;
   - every other attribute, comments and processing instructions are dropped;
     `script`, `style`, `template` and `noscript` are dropped with their text
     (the DOMPurify convention), so `<script>alert(1)</script>x` shows `x`;
@@ -201,5 +206,6 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
     tokens split on ASCII whitespace only. Text is always rendered as text,
     so `5 < 6 & ok` shows as written.
 
-  Assigning `innerHTML` is an ESLint error (`no-restricted-syntax`); the
-  template parse in `markup.ts` is the one disabled line.
+  Assigning `innerHTML` (and the other string-to-DOM sinks and Lit's unsafe
+  directives) is an ESLint error; the template parse in `markup.ts` is the one
+  disabled line. `test/unsafe-sinks.test.ts` backs the lint rules up.

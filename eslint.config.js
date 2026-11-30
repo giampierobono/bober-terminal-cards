@@ -23,14 +23,37 @@ export default defineConfig(
       // a side-effect import registers a card whose class is only a type).
       'no-duplicate-imports': ['error', { allowSeparateTypeImports: true }],
       // Markup from strings goes through renderMarkup (src/shared/markup.ts),
-      // whose inert <template> parse is the one allowed innerHTML.
+      // whose inert <template> parse is the one allowed innerHTML. Every other
+      // way to turn a string into live DOM is banned as well.
       'no-restricted-syntax': [
         'error',
         {
           selector:
-            "AssignmentExpression > MemberExpression.left:matches([property.name='innerHTML'], [property.value='innerHTML'])",
+            'AssignmentExpression > MemberExpression.left:matches([property.name=/^(innerHTML|outerHTML)$/], [property.value=/^(innerHTML|outerHTML)$/])',
           message:
-            'Do not assign innerHTML: render with Lit, or use renderMarkup() for markup strings.',
+            'Do not assign innerHTML/outerHTML: render with Lit, or use renderMarkup() for markup strings.',
+        },
+        {
+          selector:
+            'CallExpression > MemberExpression.callee:matches([property.name=/^(insertAdjacentHTML|createContextualFragment|parseFromString|setHTMLUnsafe|parseHTMLUnsafe)$/], [property.value=/^(insertAdjacentHTML|createContextualFragment|parseFromString|setHTMLUnsafe|parseHTMLUnsafe)$/])',
+          message: 'Do not parse strings into DOM: render with Lit, or use renderMarkup().',
+        },
+        {
+          selector:
+            "CallExpression > MemberExpression.callee[object.name='document']:matches([property.name=/^(write|writeln)$/], [property.value=/^(write|writeln)$/])",
+          message: 'Do not use document.write: render with Lit.',
+        },
+      ],
+      // Lit's escape hatches for unescaped markup.
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^lit(-html)?/(directives/unsafe-(html|svg|mathml)|static-html)(\\.js)?$',
+              message: 'Unescaped markup is banned: render with Lit, or use renderMarkup().',
+            },
+          ],
         },
       ],
     },
