@@ -207,6 +207,16 @@ describe('render', () => {
     );
   });
 
+  it('keeps the title row to two flex items, the summary being one span', async () => {
+    const card = await mount(
+      { containers_entity: C },
+      states([{ name: 'a', state: 'restarting' }]),
+    );
+    const title = card.shadowRoot!.querySelector('.title')!;
+    expect(title.children).toHaveLength(2);
+    expect(title.children[1].querySelector('.r.alarm')).not.toBeNull();
+  });
+
   it('uses the title option, defaulting to PROC.TABLE', async () => {
     expect(
       (await mount({ containers_entity: C })).shadowRoot!.querySelector('.title b')!.textContent,
