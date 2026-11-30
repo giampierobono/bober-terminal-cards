@@ -2,6 +2,8 @@ import type { Group, Kind, StrategyEntity } from './collect';
 
 export interface StrategyOptions {
   prompt: string;
+  /** The temperature unit of the instance, passed to climate cards. */
+  unit?: string;
 }
 
 export interface LovelaceSection {
@@ -77,7 +79,7 @@ function textRow(e: StrategyEntity): Card {
 /** One entity of `kind` per card, keyed by the card type. */
 const simple = (type: string) => (e: StrategyEntity) => ({ type, entity: e.entity_id });
 
-function sectionsFor(entities: StrategyEntity[]): LovelaceSection[] {
+function sectionsFor(entities: StrategyEntity[], opts: StrategyOptions): LovelaceSection[] {
   const of = (...kinds: Kind[]): StrategyEntity[] => entities.filter((e) => kinds.includes(e.kind));
   const out: LovelaceSection[] = [];
   const add = (heading: string, cards: Card[]): void => {
@@ -99,6 +101,8 @@ function sectionsFor(entities: StrategyEntity[]): LovelaceSection[] {
       attribute: 'current_temperature',
       target_attribute: 'temperature',
       title: e.name.toUpperCase(),
+      ...(opts.unit ? { unit: opts.unit } : {}),
+      ...(e.min !== undefined && e.max !== undefined ? { min: e.min, max: e.max } : {}),
     })),
   );
   add('FANS / VACUUMS', [
@@ -142,25 +146,28 @@ function sectionsFor(entities: StrategyEntity[]): LovelaceSection[] {
   return out;
 }
 
+const pathOf = (group: Group): string => (group.other ? 'other' : `area-${group.id}`);
+
 /** The view of one area (or of the entities without an area). */
 export function viewForGroup(group: Group, opts: StrategyOptions): LovelaceView {
   const view: LovelaceView = {
     title: group.name,
-    path: group.id === 'other' ? 'other' : `area-${group.id}`,
+    path: pathOf(group),
     type: 'sections',
     max_columns: MAX_COLUMNS,
-    sections: [header(opts, `ls ${group.id}`), ...sectionsFor(group.entities)],
+    sections: [header(opts, `ls ${group.id}`), ...sectionsFor(group.entities, opts)],
   };
   if (group.icon) view.icon = group.icon;
   return view;
 }
 
 function groupPanel(group: Group): Card {
-  const count = `${group.entities.length} entities`;
-  const path = group.id === 'other' ? 'other' : `area-${group.id}`;
+  const n = group.entities.length;
+  const count = `${n} ${n === 1 ? 'entity' : 'entities'}`;
+  const path = pathOf(group);
   // Names and friendly names stay out of templates; only a safe area id is embedded.
   const body =
-    group.id !== 'other' && SAFE_ID.test(group.id)
+    !group.other && SAFE_ID.test(group.id)
       ? `{{ area_entities('${group.id}') | select('match', '(light|switch|fan)\\\\.') | select('is_state', 'on') | list | count }} on · ${count}`
       : count;
   return {

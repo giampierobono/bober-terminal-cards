@@ -83,6 +83,56 @@ describe('bober-setpoint', () => {
     expect(q(c, '.sp-tgt')!.textContent).toContain('30');
   });
 
+  describe('range-only thermostat (heat_cool)', () => {
+    const range = (attrs: Record<string, unknown>, cfg: Record<string, unknown> = {}) =>
+      mount(
+        { attribute: 'current_temperature', target_attribute: 'temperature', ...cfg },
+        hass({
+          [E]: ent('heat_cool', { current_temperature: 21, ...attrs }, E),
+          [T]: ent('heat_cool', { ...attrs }, T),
+        }),
+      );
+
+    it('uses the midpoint of low and high and shows the range', async () => {
+      const c = await range({ target_temp_low: 20, target_temp_high: 24 });
+      expect(q(c, '.sp-tgt')!.textContent).toContain('22');
+      expect(q(c, '.sp-range')!.textContent).toBe('20–24');
+      expect(q(c, '.sp-verdict')!.textContent).toContain('ON TARGET');
+    });
+
+    it('treats the whole range as on target, and beyond it as off', async () => {
+      const inside = await range({ target_temp_low: 20, target_temp_high: 24, temperature: null });
+      expect(q(inside, '.sp-verdict')!.textContent).toContain('ON TARGET');
+      const hot = await range({
+        target_temp_low: 20,
+        target_temp_high: 22,
+        current_temperature: 30,
+      });
+      expect(q(hot, '.sp-verdict')!.textContent).toContain('ABOVE TARGET');
+    });
+
+    it('keeps an explicit tolerance', async () => {
+      const c = await range({ target_temp_low: 20, target_temp_high: 24 }, { tolerance: 0 });
+      expect(q(c, '.sp-verdict')!.textContent).toContain('BELOW TARGET');
+    });
+
+    it('prefers the plain target when it exists', async () => {
+      const c = await range({ temperature: 19, target_temp_low: 20, target_temp_high: 24 });
+      expect(q(c, '.sp-tgt')!.textContent).toContain('19');
+      expect(q(c, '.sp-range')).toBeNull();
+    });
+
+    it('needs both limits, and only applies to the temperature attribute', async () => {
+      const half = await range({ target_temp_low: 20 });
+      expect(q(half, '.sp-verdict')!.textContent).toContain('NO TARGET');
+      const other = await range(
+        { target_temp_low: 20, target_temp_high: 24 },
+        { target_attribute: 'goal' },
+      );
+      expect(q(other, '.sp-verdict')!.textContent).toContain('NO TARGET');
+    });
+  });
+
   it('band and clamping per direction', async () => {
     const opts = { min: 20, max: 80, tolerance: 5 };
     const below = await mount({ ...opts, direction: 'below' });

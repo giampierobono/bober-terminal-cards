@@ -83,6 +83,21 @@ describe('bober-terminal dashboard strategy', () => {
     expect(out.views.map((v) => v.path)).toEqual(['home', 'area-alpha']);
   });
 
+  it('passes the temperature unit of the instance to climate cards', async () => {
+    const cls = await load();
+    const states = { 'climate.h': ent('heat', { min_temp: 5, max_temp: 30 }, 'climate.h') };
+    const withUnit = hass(states, {
+      config: { unit_system: { temperature: '°F' } },
+    });
+    const out = await cls.generate(CONFIG, withUnit);
+    const climate = (o: typeof out) => JSON.stringify(o.views[1]?.sections);
+    expect(climate(out)).toContain('"unit":"°F"');
+    expect(climate(out)).toContain('"min":5,"max":30');
+    expect(climate(await cls.generate(CONFIG, hass(states)))).not.toContain('"unit"');
+    const junk = hass(states, { config: { unit_system: { temperature: 5 } } });
+    expect(climate(await cls.generate(CONFIG, junk))).not.toContain('"unit"');
+  });
+
   it('uses a string prompt and falls back to the default otherwise', async () => {
     const cls = await load();
     const h = hass({});

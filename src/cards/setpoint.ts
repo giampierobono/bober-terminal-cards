@@ -172,6 +172,9 @@ export class BoberSetpointCard extends BoberBaseCard<BoberSetpointConfig> {
       .sp-tgt .d {
         font-size: 11px;
       }
+      .sp-range {
+        font-size: 10px;
+      }
       .sp-foot {
         display: flex;
         justify-content: space-between;
@@ -202,13 +205,26 @@ export class BoberSetpointCard extends BoberBaseCard<BoberSetpointConfig> {
     const ent = this.stateObj();
     const v = reading(ent, c.attribute || undefined);
     const fixed = c.target === null || c.target === undefined ? null : num(c.target, NaN);
-    const t =
+    const targetEnt = this.stateObj(c.target_entity);
+    let t =
       fixed !== null && !Number.isNaN(fixed)
         ? fixed
-        : reading(this.stateObj(c.target_entity), c.target_attribute || undefined);
+        : reading(targetEnt, c.target_attribute || undefined);
+    // A heat_cool thermostat has a low and a high setpoint but no single `temperature`.
+    let range: [number, number] | null = null;
+    if (t === null && c.target_attribute === 'temperature') {
+      const low = reading(targetEnt, 'target_temp_low');
+      const high = reading(targetEnt, 'target_temp_high');
+      if (low !== null && high !== null) {
+        range = [low, high];
+        t = (low + high) / 2;
+      }
+    }
     const lo = num(c.min, 0);
     const hi = num(c.max, 100);
-    const tol = toleranceOf(c.tolerance);
+    // Over a range the default tolerance is half its span, so the whole range is on target.
+    const tol =
+      range && c.tolerance == null ? Math.abs(range[1] - range[0]) / 2 : toleranceOf(c.tolerance);
     const dir = c.direction === 'below' || c.direction === 'above' ? c.direction : 'both';
     const unit = c.unit || ((ent?.attributes.unit_of_measurement as string | undefined) ?? '');
     const span = hi - lo;
@@ -231,6 +247,7 @@ export class BoberSetpointCard extends BoberBaseCard<BoberSetpointConfig> {
         <div class="sp-side">
           <div class="sp-label d">TARGET</div>
           <div class="sp-tgt c">${f(t)}<span class="d"> ${unit}</span></div>
+          ${range ? html`<div class="sp-range d">${f(range[0])}–${f(range[1])}</div>` : nothing}
         </div>
       </div>
       <div class="scale">

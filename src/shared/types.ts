@@ -73,6 +73,11 @@ export interface HomeAssistant {
   areas?: Record<string, HassArea>;
   devices?: Record<string, HassDevice>;
   floors?: Record<string, HassFloor>;
+  /** Instance settings; only the temperature unit is read. */
+  config?: {
+    unit_system?: { temperature?: unknown; [key: string]: unknown };
+    [key: string]: unknown;
+  };
   themes?: Record<string, unknown>;
   user?: { id: string; name: string; is_admin: boolean; [key: string]: unknown };
 }

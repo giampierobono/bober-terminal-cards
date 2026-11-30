@@ -15,10 +15,10 @@ import '../src/cards/vacuum';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Group, Kind, StrategyEntity } from '../src/strategy/collect';
-import { homeView, literal, viewForGroup } from '../src/strategy/view';
+import { homeView, literal, type StrategyOptions, viewForGroup } from '../src/strategy/view';
 import { ent, flush, hass, mountCard } from './helpers';
 
-const opts = { prompt: 'bober@home:~$' };
+const opts: StrategyOptions = { prompt: 'bober@home:~$' };
 const e = (kind: Kind, id: string, name = id, device_class?: string): StrategyEntity => ({
   entity_id: id,
   name,
@@ -28,6 +28,12 @@ const e = (kind: Kind, id: string, name = id, device_class?: string): StrategyEn
 const grp = (entities: StrategyEntity[], id = 'kitchen', name = 'Kitchen'): Group => ({
   id,
   name,
+  entities,
+});
+const other = (entities: StrategyEntity[] = []): Group => ({
+  id: 'other',
+  name: 'Other',
+  other: true,
   entities,
 });
 const cardsOf = (g: Group) => viewForGroup(g, opts).sections.slice(1);
@@ -57,7 +63,7 @@ describe('viewForGroup', () => {
   });
 
   it('keeps other as other and carries the icon', () => {
-    expect(viewForGroup(grp([], 'other', 'Other'), opts).path).toBe('other');
+    expect(viewForGroup(other(), opts).path).toBe('other');
     expect(viewForGroup({ ...grp([]), icon: 'mdi:sofa' }, opts).icon).toBe('mdi:sofa');
   });
 
@@ -95,6 +101,10 @@ describe('viewForGroup', () => {
       target_attribute: 'temperature',
       title: 'HALL',
     });
+    expect(
+      viewForGroup(grp([e('climate', 'climate.h', 'Hall')]), { ...opts, unit: '°C' }).sections[1]
+        ?.cards[1],
+    ).toMatchObject({ unit: '°C' });
     expect(secs[2]?.cards.slice(1).map((c) => c.type)).toEqual([
       'custom:bober-fan',
       'custom:bober-vacuum',
@@ -174,8 +184,8 @@ describe('viewForGroup', () => {
       e('image', 'image.i'),
     ]);
     const view = viewForGroup(all, opts);
-    const home = homeView([all], grp([e('fan', 'fan.o')], 'other', 'Other'), opts);
-    const empty = homeView([], grp([], 'other', 'Other'), opts);
+    const home = homeView([all], other([e('fan', 'fan.o')]), opts);
+    const empty = homeView([], other(), opts);
     const cards = [view, home, empty].flatMap((v) => v.sections.flatMap((s) => s.cards));
     const types = new Set(cards.map((c) => c.type as string));
     expect(types.size).toBe(13);
@@ -191,11 +201,46 @@ describe('viewForGroup', () => {
   });
 });
 
+describe('climate scale', () => {
+  const climate = (min?: number, max?: number): Group =>
+    grp([{ ...e('climate', 'climate.h', 'Hall'), ...(min === undefined ? {} : { min, max }) }]);
+  const setpoint = (g: Group, o = opts) => viewForGroup(g, o).sections[1]?.cards[1];
+
+  it('passes the unit and the entity scale', () => {
+    expect(setpoint(climate(7, 35), { ...opts, unit: '°F' })).toMatchObject({
+      unit: '°F',
+      min: 7,
+      max: 35,
+    });
+  });
+
+  it('leaves unit, min and max out when unknown', () => {
+    const card = setpoint(climate());
+    expect(card).not.toHaveProperty('unit');
+    expect(card).not.toHaveProperty('min');
+    expect(card).not.toHaveProperty('max');
+  });
+});
+
+describe('an area called other', () => {
+  const area = { id: 'other', name: 'Other', entities: [e('fan', 'fan.a')] };
+
+  it('gets its own path and the on-count body next to the real Other group', () => {
+    const real = other([e('fan', 'fan.o')]);
+    expect(viewForGroup(area, opts).path).toBe('area-other');
+    expect(viewForGroup(real, opts).path).toBe('other');
+    const panels = homeView([area], real, opts).sections[1]?.cards;
+    expect(panels[0]?.body).toContain("area_entities('other')");
+    expect(panels[0]?.tap_action).toEqual({ action: 'navigate', navigation_path: 'area-other' });
+    expect(panels[1]?.body).toBe('1 entity');
+  });
+});
+
 describe('homeView', () => {
   it('has a panel per area and per non-empty other', () => {
     const v = homeView(
       [grp([e('fan', 'fan.a'), e('control', 'light.a')])],
-      grp([e('fan', 'fan.o')], 'other', 'Other'),
+      other([e('fan', 'fan.o')]),
       opts,
     );
     expect(v).toMatchObject({ path: 'home', title: 'Home' });
@@ -211,19 +256,24 @@ describe('homeView', () => {
       {
         type: 'custom:bober-panel',
         title: 'Other',
-        body: '1 entities',
+        body: '1 entity',
         tap_action: { action: 'navigate', navigation_path: 'other' },
       },
     ]);
   });
 
+  it('counts entities in plural', () => {
+    const v = homeView([grp([])], other([e('fan', 'fan.a'), e('fan', 'fan.b')]), opts);
+    expect((v.sections[1]?.cards[1] as { body: string }).body).toBe('2 entities');
+  });
+
   it('skips an empty other', () => {
-    const v = homeView([grp([])], grp([], 'other', 'Other'), opts);
+    const v = homeView([grp([])], other(), opts);
     expect(v.sections[1]?.cards).toHaveLength(1);
   });
 
   it('explains an empty instance', () => {
-    const v = homeView([], grp([], 'other', 'Other'), opts);
+    const v = homeView([], other(), opts);
     expect(v.sections).toHaveLength(2);
     expect(v.sections[1]?.cards).toEqual([
       {
@@ -279,7 +329,7 @@ describe('unsafe text', () => {
       'ok',
       name,
     );
-    const views = [viewForGroup(bad, opts), homeView([bad], grp([], 'other', 'Other'), opts)];
+    const views = [viewForGroup(bad, opts), homeView([bad], other(), opts)];
     // Cards whose title/label/body are templates: any markup there must be a literal.
     const templated = new Set(['custom:bober-tile', 'custom:bober-panel']);
     let literals = 0;
@@ -329,9 +379,9 @@ describe('unsafe text', () => {
   });
 
   it.each(["a'b", 'Kitchen', 'a-b', "x') }}{{ 1", ''])('plain body for id %j', (id) => {
-    const v = homeView([grp([e('fan', 'fan.f')], id, evil)], grp([], 'other', 'Other'), opts);
+    const v = homeView([grp([e('fan', 'fan.f')], id, evil)], other(), opts);
     const panel = v.sections[1]?.cards[0];
-    expect(panel.body).toBe('1 entities');
+    expect(panel.body).toBe('1 entity');
     expect(JSON.stringify(panel)).not.toContain('area_entities');
   });
 });

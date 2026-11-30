@@ -22,10 +22,15 @@ export interface StrategyEntity {
   kind: Kind;
   /** The state's `device_class` attribute at generation time, when it is a string. */
   device_class?: string;
+  /** A climate entity's `min_temp`/`max_temp` at generation time, when both are numbers. */
+  min?: number;
+  max?: number;
 }
 
 export interface Group {
   id: string;
+  /** True only for the group of entities without an area (never for a real area). */
+  other?: boolean;
   name: string;
   icon?: string;
   entities: StrategyEntity[];
@@ -118,6 +123,10 @@ export function collectGroups(hass: HomeAssistant): { areas: Group[]; other: Gro
     const entry: StrategyEntity = { entity_id: entityId, name: nameOf(entityId, state), kind };
     const deviceClass = isItem(state.attributes) ? str(state.attributes.device_class) : undefined;
     if (deviceClass) entry.device_class = deviceClass;
+    if (kind === 'climate' && isItem(state.attributes)) {
+      const { min_temp: min, max_temp: max } = state.attributes;
+      if (typeof min === 'number' && typeof max === 'number') Object.assign(entry, { min, max });
+    }
     const area = areaId ? areaRegistry[areaId] : undefined;
     if (areaId && isItem(area)) {
       const list = buckets.get(areaId);
@@ -147,5 +156,8 @@ export function collectGroups(hass: HomeAssistant): { areas: Group[]; other: Gro
     areas.push(group);
   }
   areas.sort((a, b) => a.name.localeCompare(b.name));
-  return { areas, other: { id: 'other', name: 'Other', entities: sortEntities(other) } };
+  return {
+    areas,
+    other: { id: 'other', name: 'Other', other: true, entities: sortEntities(other) },
+  };
 }

@@ -20,7 +20,8 @@ export class BoberTerminalStrategy extends HTMLElement {
   ): Promise<{ title: string; views: LovelaceView[] }> {
     const prompt =
       typeof config.prompt === 'string' && config.prompt !== '' ? config.prompt : DEFAULT_PROMPT;
-    const opts = { prompt };
+    const unit = hass.config?.unit_system?.temperature;
+    const opts = { prompt, ...(typeof unit === 'string' && unit !== '' ? { unit } : {}) };
     const { areas, other } = collectGroups(hass);
     const views = [homeView(areas, other, opts), ...areas.map((g) => viewForGroup(g, opts))];
     if (other.entities.length > 0) views.push(viewForGroup(other, opts));

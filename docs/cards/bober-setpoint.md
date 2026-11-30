@@ -24,6 +24,8 @@ A value against its target on a scale, with a tolerance band and a verdict. Read
 
 The level is green within `tolerance` of the target, amber up to twice that, and red beyond. The verdict reads `ON TARGET`, `ABOVE TARGET` or `BELOW TARGET`.
 
+A thermostat in `heat_cool` mode has no single `temperature`, only `target_temp_low` and `target_temp_high`. When `target_attribute` is `temperature`, that attribute is missing and both of those attributes are numbers, the card uses their midpoint as the target. It shows the range as `low–high` under the target and, unless you set `tolerance`, uses half the span as the tolerance, so a reading inside the range is on target.
+
 The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
 
 ## Examples

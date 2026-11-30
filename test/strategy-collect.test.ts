@@ -179,4 +179,27 @@ describe('collectGroups', () => {
       collectGroups(h).other.entities.find((x) => x.entity_id === 'binary_sensor.b'),
     ).not.toHaveProperty('device_class');
   });
+
+  it('records the climate scale when both limits are numbers', () => {
+    const h = hass({
+      ...st('climate.a', { min_temp: 7, max_temp: 35 }),
+      ...st('climate.b', { min_temp: '7', max_temp: 35 }),
+      ...st('climate.c', { min_temp: 7 }),
+      ...st('fan.d', { min_temp: 7, max_temp: 35 }),
+    });
+    const byId = Object.fromEntries(collectGroups(h).other.entities.map((x) => [x.entity_id, x]));
+    expect(byId['climate.a']).toMatchObject({ min: 7, max: 35 });
+    for (const id of ['climate.b', 'climate.c', 'fan.d']) {
+      expect(byId[id]).not.toHaveProperty('min');
+      expect(byId[id]).not.toHaveProperty('max');
+    }
+  });
+
+  it('marks only the unassigned group as other', () => {
+    const { areas, other } = collectGroups(
+      hass({ ...st('fan.a') }, { areas: { other: { area_id: 'other', name: 'Other' } } }),
+    );
+    expect(other.other).toBe(true);
+    expect(areas).toEqual([]);
+  });
 });
