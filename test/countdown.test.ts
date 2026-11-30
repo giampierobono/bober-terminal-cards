@@ -84,6 +84,27 @@ describe('countdownModel', () => {
     expect(countdownModel('running', 30, null, IDLE).pct).toBe(0);
     expect(countdownModel('running', 90, 60, IDLE).pct).toBe(1);
   });
+  it('a total of 0 leaves the arc empty', () => {
+    expect(countdownModel('running', 30, 0, IDLE)).toMatchObject({ running: true, pct: 0 });
+  });
+  it('59.5 minutes rounds to 1:00 with the H:MM label', () => {
+    expect(countdownModel('running', 59.5, 120, IDLE)).toMatchObject({
+      big: '1:00',
+      sub: 'H:MM LEFT',
+    });
+    expect(countdownModel('running', 59.4, 120, IDLE)).toMatchObject({
+      big: '59',
+      sub: 'MIN LEFT',
+    });
+  });
+  it('negative remaining time is not running', () => {
+    expect(countdownModel('finished', -3, 60, IDLE)).toMatchObject({
+      running: false,
+      pct: 0,
+      big: 'DONE',
+      sub: 'FINISHED',
+    });
+  });
 });
 
 describe('bober-countdown', () => {

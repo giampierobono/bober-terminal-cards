@@ -105,6 +105,8 @@ describe('bober-uplink', () => {
     expect(r.querySelector('.node')!.className).toContain('g');
     expect(r.querySelector('.wire')!.getAttribute('style')).toContain('--bober-green');
     expect(r.querySelector('.note')!.textContent).toBe('a note');
+    // One line, clipped with an ellipsis, like the original.
+    expect(r.querySelector('.note')!.classList.contains('ell')).toBe(true);
     const none = await mountCard('bober-uplink', {}, h);
     expect(root(none).querySelector('.note')).toBeNull();
     expect(root(none).querySelector('.title .g')!.textContent).toBe('all links up');

@@ -52,6 +52,20 @@ describe('resolveLevel', () => {
     expect(resolveLevel(c, ent(state))).toBe(level);
   });
 
+  it('ignores a threshold set to null (an empty YAML value)', () => {
+    const c = {
+      type: 'bober-tile',
+      entity: 'sensor.x',
+      warn: null,
+      bad: 90,
+    } as unknown as BoberTileConfig;
+    expect(resolveLevel(c, ent('5'))).toBe('ok');
+    expect(resolveLevel(c, ent('95'))).toBe('bad');
+    const inv = { ...c, invert: true, warn: 20, bad: null } as unknown as BoberTileConfig;
+    expect(resolveLevel(inv, ent('5'))).toBe('warn');
+    expect(resolveLevel(inv, ent('-5'))).toBe('warn');
+  });
+
   it('matches YAML 1.1 booleans and numbers in state lists', () => {
     const c = {
       type: 'bober-tile',
@@ -141,6 +155,12 @@ describe('bober-tile', () => {
       'level must be one of ok, warn, bad, off (got "red")',
     );
     expect(() => el.setConfig({ type: 'custom:bober-tile', level: 'bad' })).not.toThrow();
+  });
+
+  it('edits icon_color as text right after the icon', () => {
+    const schema = BoberTileCard.getConfigForm().schema;
+    const i = schema.findIndex((f) => f.name === 'icon');
+    expect(schema[i + 1]).toEqual({ name: 'icon_color', selector: { text: {} } });
   });
 
   it('bounds decimals in the editor schema', () => {

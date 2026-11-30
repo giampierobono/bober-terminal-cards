@@ -42,6 +42,14 @@ function num(v: unknown, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+/**
+ * The tolerance band: 5 when unset; otherwise the number, with `null`, junk
+ * and negatives as 0 (the source's `Number(variables.tolerance) || 0`).
+ */
+function toleranceOf(v: unknown): number {
+  return Math.max(0, v === undefined ? 5 : num(v, 0));
+}
+
 /** A numeric state (or attribute) of an entity, or `null`. */
 function reading(e: HassEntity | undefined, attribute?: string): number | null {
   const raw = attribute ? e?.attributes[attribute] : e?.state;
@@ -59,7 +67,7 @@ export function setpointModel(
   t: number | null,
   c: { direction?: string | null; tolerance?: number | null },
 ): { level: Level; off: number; verdict: string } {
-  const tol = num(c.tolerance, 5);
+  const tol = toleranceOf(c.tolerance);
   if (v === null) return { level: 'off', off: 0, verdict: 'NO DATA' };
   if (t === null) return { level: 'ok', off: 0, verdict: 'NO TARGET' };
   const d = v - t;
@@ -174,7 +182,7 @@ export class BoberSetpointCard extends BoberBaseCard<BoberSetpointConfig> {
         : reading(this.stateObj(c.target_entity), c.target_attribute || undefined);
     const lo = num(c.min, 0);
     const hi = num(c.max, 100);
-    const tol = num(c.tolerance, 5);
+    const tol = toleranceOf(c.tolerance);
     const dir = c.direction === 'below' || c.direction === 'above' ? c.direction : 'both';
     const unit = c.unit || ((ent?.attributes.unit_of_measurement as string | undefined) ?? '');
     const span = hi - lo;

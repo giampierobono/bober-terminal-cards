@@ -40,8 +40,8 @@ export interface BoberTileConfig {
   unit?: string;
   decimals?: number;
   level?: Level;
-  warn?: number;
-  bad?: number;
+  warn?: number | null;
+  bad?: number | null;
   invert?: boolean;
   good_states?: string[];
   bad_states?: string[];
@@ -68,11 +68,11 @@ export function resolveLevel(cfg: BoberTileConfig, s?: HassEntity): Level {
   const v = parseFloat(s.state);
   if (!Number.isNaN(v)) {
     if (cfg.invert) {
-      if (cfg.bad !== undefined && v <= cfg.bad) return 'bad';
-      if (cfg.warn !== undefined && v <= cfg.warn) return 'warn';
+      if (cfg.bad != null && v <= cfg.bad) return 'bad';
+      if (cfg.warn != null && v <= cfg.warn) return 'warn';
     } else {
-      if (cfg.bad !== undefined && v >= cfg.bad) return 'bad';
-      if (cfg.warn !== undefined && v >= cfg.warn) return 'warn';
+      if (cfg.bad != null && v >= cfg.bad) return 'bad';
+      if (cfg.warn != null && v >= cfg.warn) return 'warn';
     }
   }
   return 'ok';
@@ -91,6 +91,7 @@ export class BoberTileCard extends BoberBaseCard<BoberTileConfig> {
         numberField('bad'),
         boolField('invert'),
         iconField(),
+        textField('icon_color'),
         selectField('icon_anim', ['spin', 'float', 'pulse']),
         actionField('tap_action'),
       ],

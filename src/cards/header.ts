@@ -285,9 +285,14 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
     return { columns: 'full', rows: 'auto' };
   }
 
-  /** Red border only for an unhealthy `health_entity`, like the source; issues alone keep it. */
+  /**
+   * Red border only while `health_entity` exists and is not `on`, like the
+   * source; issues alone, and a missing health entity, keep it.
+   */
   protected cardClass(): string {
-    return headerHealthy(this.hass, this.config) ? '' : 'bad';
+    const id = this.config.health_entity;
+    const h = id ? this.hass?.states[id] : undefined;
+    return h && h.state !== 'on' ? 'bad' : '';
   }
 
   protected render(): TemplateResult {

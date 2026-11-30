@@ -48,6 +48,7 @@ const cases: [string, string, Cls, string[]][] = [
       'bad',
       'invert',
       'icon',
+      'icon_color',
       'icon_anim',
       'tap_action',
     ],

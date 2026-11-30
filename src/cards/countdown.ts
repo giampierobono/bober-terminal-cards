@@ -74,7 +74,7 @@ export function countdownModel(
   const sub = dead
     ? 'NO SIGNAL'
     : running
-      ? rem >= 60
+      ? Math.round(rem) >= 60 // the same rounding as hm(), so 59.5 reads 1:00 H:MM
         ? 'H:MM LEFT'
         : 'MIN LEFT'
       : status.trim().toUpperCase();

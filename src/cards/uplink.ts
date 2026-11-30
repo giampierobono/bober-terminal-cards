@@ -318,7 +318,7 @@ export class BoberUplinkCard extends BoberBaseCard<BoberUplinkConfig> {
       : html`<span class="g">all links up</span>`;
     return html`${renderTitle(c.title ?? 'UPLINK.TRACE', verdict)}
     ${routes.map((r) => this.renderRoute(r))}
-    ${c.note ? html`<div class="note d">${c.note}</div>` : nothing}`;
+    ${c.note ? html`<div class="note d ell">${c.note}</div>` : nothing}`;
   }
 }
 

@@ -186,6 +186,16 @@ describe('bober-header', () => {
     expect(haCard(sick).classList.contains('bad')).toBe(true);
   });
 
+  it('keeps the border when health_entity is set but missing, the verdict still fails', async () => {
+    const card = await mountCard<BoberHeaderCard>(
+      'bober-header',
+      { health_entity: 'binary_sensor.gone' },
+      h({}),
+    );
+    expect(text(card, '.verdict')).toBe('[ !! ] ANOMALY DETECTED HEALTH CHECK FAILED');
+    expect(haCard(card).classList.contains('bad')).toBe(false);
+  });
+
   it('shows HEALTH CHECK FAILED when health is off without issues', async () => {
     const card = await mountCard<BoberHeaderCard>(
       'bober-header',
