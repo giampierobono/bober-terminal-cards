@@ -66,4 +66,12 @@ describe('bober-terminal-button', () => {
       .schema.map((f) => f.name);
     expect(names).toContain('icon_color');
   });
+
+  it('stub type is custom:bober-terminal-button', () => {
+    expect(
+      (customElements.get('bober-terminal-button') as typeof BoberButtonCard).getStubConfig(
+        hass({}),
+      ).type,
+    ).toBe('custom:bober-terminal-button');
+  });
 });

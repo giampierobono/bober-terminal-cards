@@ -1,73 +1,17 @@
-import { BoberBaseCard } from 'bober-core/base-card';
-import {
-  actionField,
-  computeLabel,
-  entityField,
-  firstEntityOf,
-  type HaConfigForm,
-  iconField,
-  selectField,
-  textField,
-} from 'bober-core/editor';
+import { ButtonCardLogic } from 'bober-core/cards/button';
 import { renderIcon } from 'bober-core/icon';
 import { registerCard } from 'bober-core/register';
-import type { ActionConfig, HomeAssistant } from 'bober-core/types';
 import { css, html, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
 import { boberStyles, iconStyles, nameStyles } from '../shared/styles';
 
-export interface BoberButtonConfig {
-  type: string;
-  name: string;
-  icon?: string;
-  icon_color?: string;
-  entity?: string;
-  size?: 'large' | 'small';
-  tap_action?: ActionConfig;
-  hold_action?: ActionConfig;
-}
-
-/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
-export const CONFIG_KEYS = [
-  'name',
-  'icon',
-  'icon_color',
-  'entity',
-  'size',
-  'tap_action',
-  'hold_action',
-] as const satisfies readonly (keyof BoberButtonConfig)[];
-
-// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
-export type ConfigKeysComplete<
-  T extends true = [
-    Exclude<keyof BoberButtonConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
-  ] extends [never]
-    ? true
-    : false,
-> = T;
+// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
+export { CONFIG_KEYS } from 'bober-core/cards/button';
 
 /** Big touch button; lights up while its entity is on. */
-export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
-  static getConfigForm(): HaConfigForm {
-    return {
-      schema: [
-        textField('name'),
-        iconField(),
-        textField('icon_color'),
-        entityField(),
-        selectField('size', ['large', 'small']),
-        actionField('tap_action'),
-      ],
-      computeLabel,
-    };
-  }
-
-  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntityOf(hass, ['light', 'switch', 'input_boolean']);
-    return { type: 'custom:bober-terminal-button', name: 'Button', ...(entity ? { entity } : {}) };
-  }
+export class BoberButtonCard extends ButtonCardLogic {
+  static cardType = 'bober-terminal-button';
 
   static styles = [
     boberStyles,
@@ -133,21 +77,8 @@ export class BoberButtonCard extends BoberBaseCard<BoberButtonConfig> {
     `,
   ];
 
-  private get small(): boolean {
-    return this.config.size === 'small';
-  }
-
   protected cardClass(): string {
-    const lit = this.stateObj()?.state === 'on' ? 'lit' : '';
-    return `${lit} ${this.small ? 'small' : ''}`;
-  }
-
-  protected defaultActions(): { tap_action?: ActionConfig } {
-    return this.config.entity ? { tap_action: { action: 'toggle' } } : {};
-  }
-
-  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
-    return this.small ? { columns: 3, rows: 2 } : { columns: 6, rows: 1 };
+    return `${this.lit ? 'lit' : ''} ${this.small ? 'small' : ''}`;
   }
 
   protected renderBody(): TemplateResult {
