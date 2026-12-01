@@ -101,52 +101,10 @@ describe('bober-terminal-gallery', () => {
     expect(shots(c)[0].querySelector('.cap')!.textContent).toMatch(/no data/);
   });
 
-  it('ticks every 30 s and watches every image', async () => {
-    const c = await mount();
-    const p = c as unknown as { tickMs(): number; watchedEntities(): string[] };
-    expect(p.tickMs()).toBe(30000);
-    expect(p.watchedEntities()).toEqual([A, B]);
-  });
-
-  it('re-renders only for image entities', async () => {
-    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
-    const c = await mount();
-    const spy = vi.spyOn(c as unknown as { renderBody(): unknown }, 'renderBody');
-    const same = c.hass!.states;
-    c.hass = hass({ ...same, 'sensor.other': ent('1', {}, 'sensor.other') });
-    await c.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(0);
-    c.hass = hass({ ...same, [B]: ent('2026-11-29T11:00:00Z', {}, B) });
-    await c.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
-
-  it('validates images', () => {
-    const card = new BoberGalleryCard();
-    expect(() => card.setConfig({ type: 'bober-terminal-gallery' } as never)).toThrow(/images/);
-    expect(() => card.setConfig({ type: 'bober-terminal-gallery', images: 'x' } as never)).toThrow(
-      /images/,
-    );
-    expect(() =>
-      card.setConfig({ type: 'bober-terminal-gallery', images: [null] } as never),
-    ).toThrow(/entity/);
-    expect(() => card.setConfig({ type: 'bober-terminal-gallery', images: [] })).not.toThrow();
-  });
-
-  it('has an editor schema and a stub config', () => {
-    const form = BoberGalleryCard.getConfigForm();
-    expect(form.schema.map((f) => f.name)).toEqual(['title', 'min']);
-    expect(form.computeHelper?.({ name: 'title' })).toMatch(/YAML/);
-    expect(form.computeHelper?.({ name: 'min' })).toBeUndefined();
-    const stub = BoberGalleryCard.getStubConfig(
-      hass({ 'light.k': ent('on', {}, 'light.k'), 'image.i': ent('x', {}, 'image.i') }),
-    );
-    expect(stub).toMatchObject({
-      type: 'custom:bober-terminal-gallery',
-      images: [{ entity: 'image.i' }],
-    });
+  it('stub type is custom:bober-terminal-gallery', () => {
     expect(BoberGalleryCard.getStubConfig(hass({}))).toMatchObject({
-      images: [{ entity: 'image.example' }],
+      type: 'custom:bober-terminal-gallery',
+      title: 'SNAPSHOTS',
     });
   });
 });

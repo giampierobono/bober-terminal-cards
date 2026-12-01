@@ -1,64 +1,19 @@
-import { fireMoreInfo } from 'bober-core/actions';
-import { BoberBaseCard } from 'bober-core/base-card';
-import { CLOCK_MS } from 'bober-core/clock';
-import { computeLabel, firstEntityOf, type HaConfigForm, textField } from 'bober-core/editor';
+import { GalleryCardLogic, type GalleryImage } from 'bober-core/cards/gallery';
 import { formatAgoShort } from 'bober-core/format';
 import { press } from 'bober-core/press';
 import { registerCard } from 'bober-core/register';
-import type { HomeAssistant } from 'bober-core/types';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
 import { boberStyles } from '../shared/styles';
 
-export interface GalleryImage {
-  entity: string;
-  label?: string;
-}
-
-export interface BoberGalleryConfig {
-  type: string;
-  title?: string;
-  images: GalleryImage[];
-  min?: string;
-}
-
-/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
-export const CONFIG_KEYS = [
-  'title',
-  'images',
-  'min',
-] as const satisfies readonly (keyof BoberGalleryConfig)[];
-
-// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
-export type ConfigKeysComplete<
-  T extends true = [
-    Exclude<keyof BoberGalleryConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
-  ] extends [never]
-    ? true
-    : false,
-> = T;
+// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
+export { CONFIG_KEYS } from 'bober-core/cards/gallery';
 
 /** Grid of `image.*` snapshots with label and age; a tap opens that entity's more-info. */
-export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
-  static getConfigForm(): HaConfigForm {
-    return {
-      schema: [textField('title'), textField('min')],
-      computeLabel,
-      computeHelper: (s: { name: string }) =>
-        s.name === 'title' ? 'Images are edited in YAML (use the code editor).' : undefined,
-    };
-  }
-
-  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntityOf(hass, ['image']) ?? 'image.example';
-    return {
-      type: 'custom:bober-terminal-gallery',
-      title: 'SNAPSHOTS',
-      images: [{ entity, label: 'last' }],
-    };
-  }
+export class BoberGalleryCard extends GalleryCardLogic {
+  static cardType = 'bober-terminal-gallery';
 
   static styles = [
     boberStyles,
@@ -109,37 +64,9 @@ export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
     `,
   ];
 
-  /** Picture URLs that failed to load; they show `NO DATA` until the URL changes. */
-  private readonly failed = new Set<string>();
-
-  protected validateConfig(config: Partial<BoberGalleryConfig>): void {
-    if (!Array.isArray(config.images)) throw new Error('images must be a list');
-    // An empty YAML list item (`- `) parses as null.
-    const images: (GalleryImage | null)[] = config.images;
-    if (images.some((i) => !i?.entity)) throw new Error('each image needs an entity');
-  }
-
-  protected watchedEntities(): string[] {
-    return this.config.images.map((i) => i.entity);
-  }
-
-  protected tickMs(): number {
-    return CLOCK_MS;
-  }
-
-  getCardSize(): number {
-    return 1 + Math.ceil(this.config.images.length / 3) * 2;
-  }
-
-  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
-    return { columns: 12, rows: 'auto' };
-  }
-
   private renderShot(im: GalleryImage, now: number): TemplateResult {
-    const s = this.hass?.states[im.entity];
-    const pic = s?.attributes.entity_picture;
-    const src = typeof pic === 'string' && pic && !this.failed.has(pic) ? pic : undefined;
-    return html`<div class="shot" ${press({ tap: () => fireMoreInfo(this, im.entity) })}>
+    const { src, label, updated } = this.shotModel(im);
+    return html`<div class="shot" ${press({ tap: () => this.openImage(im) })}>
       <div class="shot-img">
         ${
           src
@@ -148,8 +75,7 @@ export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
                 loading="lazy"
                 alt=""
                 @error=${() => {
-                  this.failed.add(src);
-                  this.requestUpdate();
+                  this.pictureFailed(src);
                 }}
               />`
             : nothing
@@ -157,8 +83,7 @@ export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
         <span class="d empty" aria-hidden=${src ? 'true' : nothing}>NO DATA</span>
       </div>
       <div class="cap">
-        <span class="w ell">${im.label || im.entity}</span
-        ><span class="d">${formatAgoShort(s?.state, now)}</span>
+        <span class="w ell">${label}</span><span class="d">${formatAgoShort(updated, now)}</span>
       </div>
     </div>`;
   }
@@ -175,7 +100,7 @@ export class BoberGalleryCard extends BoberBaseCard<BoberGalleryConfig> {
 
 registerCard(
   {
-    type: 'bober-terminal-gallery',
+    type: BoberGalleryCard.cardType,
     name: 'Bober Gallery',
     description: 'Grid of snapshot images with age; tap to open',
   },
