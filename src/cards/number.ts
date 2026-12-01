@@ -87,7 +87,7 @@ export class BoberNumberCard extends NumberCardLogic {
 
 registerCard(
   {
-    type: 'bober-terminal-number',
+    type: BoberNumberCard.cardType,
     name: 'Bober Number',
     description: 'Stepper for number and input_number entities',
   },

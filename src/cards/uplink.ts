@@ -222,7 +222,7 @@ export class BoberUplinkCard extends UplinkCardLogic {
 
 registerCard(
   {
-    type: 'bober-terminal-uplink',
+    type: BoberUplinkCard.cardType,
     name: 'Bober Uplink',
     description: 'Route trace between two nodes with an animated wire that breaks when down',
   },

@@ -41,7 +41,7 @@ export class BoberActionCard extends ActionCardLogic {
 
 registerCard(
   {
-    type: 'bober-terminal-action',
+    type: BoberActionCard.cardType,
     name: 'Bober Action',
     description: 'Small command button with icon and name',
   },

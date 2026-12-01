@@ -110,7 +110,7 @@ export class BoberWgPeersCard extends WgPeersCardLogic {
 
 registerCard(
   {
-    type: 'bober-terminal-wg-peers',
+    type: BoberWgPeersCard.cardType,
     name: 'Bober WireGuard Peers',
     description: 'WireGuard peer table: link, endpoint, handshake and traffic',
   },

@@ -88,7 +88,7 @@ export class BoberButtonCard extends ButtonCardLogic {
 
 registerCard(
   {
-    type: 'bober-terminal-button',
+    type: BoberButtonCard.cardType,
     name: 'Bober Button',
     description: 'Large or small touch button that lights up while on',
   },

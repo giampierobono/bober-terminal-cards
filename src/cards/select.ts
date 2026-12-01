@@ -62,7 +62,7 @@ export class BoberSelectCard extends SelectCardLogic {
 
 registerCard(
   {
-    type: 'bober-terminal-select',
+    type: BoberSelectCard.cardType,
     name: 'Bober Select',
     description: 'Segmented selector for select and input_select entities',
   },

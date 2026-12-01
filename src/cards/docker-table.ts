@@ -109,7 +109,7 @@ export class BoberDockerTableCard extends DockerTableCardLogic {
 
 registerCard(
   {
-    type: 'bober-terminal-docker-table',
+    type: BoberDockerTableCard.cardType,
     name: 'Bober Docker Table',
     description: 'Docker process table: faults first, then by CPU',
   },

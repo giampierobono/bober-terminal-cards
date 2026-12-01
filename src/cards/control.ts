@@ -58,7 +58,7 @@ export class BoberControlCard extends ControlCardLogic {
 
 registerCard(
   {
-    type: 'bober-terminal-control',
+    type: BoberControlCard.cardType,
     name: 'Bober Control',
     description: 'Compact control with name and bracketed state',
   },
