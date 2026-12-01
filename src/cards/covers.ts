@@ -1,13 +1,12 @@
 import { fireMoreInfo } from 'bober-core/actions';
 import {
+  type CoverCommand,
   type CoverModel,
-  coverModel,
   type CoverRow,
   CoversCardLogic,
 } from 'bober-core/cards/covers';
 import { press } from 'bober-core/press';
 import { registerCard } from 'bober-core/register';
-import { callService } from 'bober-core/services';
 import { css, html, type TemplateResult } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 
@@ -62,25 +61,24 @@ export class BoberCoversCard extends CoversCardLogic {
   ];
 
   private renderRow(r: CoverRow): TemplateResult {
-    const on = (id?: string | null): boolean => this.stateObj(id)?.state === 'on';
-    const locked = on(r.lock_entity);
-    const m = coverModel(this.stateObj(r.entity), locked, this.hass);
+    const m = this.rowModel(r);
     const look = coverLook(m);
-    const cover = (txt: string, svc: string, off: boolean): TemplateResult =>
+    const cover = (txt: string, cmd: CoverCommand, off: boolean): TemplateResult =>
       html`<button
         class="btn"
         ?disabled=${off}
-        ${press({ tap: () => callService(this.hass, 'cover', svc, { entity_id: r.entity }) })}
+        ${press({ tap: () => this.coverCommand(r.entity, cmd) })}
       >
         ${txt}
       </button>`;
-    const autoOn = on(r.auto_entity);
+    const autoOn = m.autoOn;
     const autoId = r.auto_entity;
     const auto = autoId
       ? html`<button class="btn ${autoOn ? 'on' : ''}" ${press({ tap: () => this.toggle(autoId) })}>
           AUTO
         </button>`
       : undefined;
+    const locked = m.locked;
     const lockId = r.lock_entity;
     const lock = lockId
       ? html`<button
@@ -90,6 +88,7 @@ export class BoberCoversCard extends CoversCardLogic {
           ${locked ? '🔒 LOCK' : 'UNLOCK'}
         </button>`
       : undefined;
+    // prettier-ignore
     return html`<div class="cv-row">
       <div class="cv-head" ${press({ tap: () => fireMoreInfo(this, r.entity) })}>
         <span class="w ell">${this.rowName(r)}</span>
@@ -102,9 +101,9 @@ export class BoberCoversCard extends CoversCardLogic {
         ></div>
       </div>
       <div class="seg" style=${styleMap({ '--bober-seg-min': '58px' })}>
-        ${cover('▲ OPEN', 'open_cover', m.disabled.open)}
-        ${cover('■ STOP', 'stop_cover', m.disabled.stop)}
-        ${cover('▼ CLOSE', 'close_cover', m.disabled.close)} ${auto} ${lock}
+        ${cover('▲ OPEN', 'open', m.disabled.open)}
+        ${cover('■ STOP', 'stop', m.disabled.stop)}
+        ${cover('▼ CLOSE', 'close', m.disabled.close)} ${auto} ${lock}
       </div>
     </div>`;
   }
