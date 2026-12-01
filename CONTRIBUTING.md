@@ -148,8 +148,9 @@ Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
 `registerCard(info, Card, DOCS_URL)` (`DOCS_URL` from `src/shared/docs.ts`);
 import it from `src/index.ts`. The look-neutral logic comes from the
 [`bober-core`](https://github.com/giampierobono/bober-core) package, imported
-as `bober-core/<module>`; the look (CSS, panels) stays in `src/shared/`. The
-shared pieces:
+as `bober-core/<module>`; the look (CSS, panels) stays in `src/shared/`. To
+change shared logic, edit `bober-core`, tag a new version there, and bump the
+tag in this repo's `package.json`. The shared pieces:
 
 - `bober-core/base-card`: override `renderBody()` and, as needed,
   `validateConfig()`, `watchedEntities()`, `defaultActions()`, `cardClass()`,
@@ -185,10 +186,13 @@ shared pieces:
   grid cell without an icon).
   Only use the theme variables `--bober-green|cyan|amber|red|dim|text|bright|font`
   (checked by `test/theme-vars.test.ts`).
-- `bober-core/format`: state colours, relative times and dates,
-  `formatEntityNumber` / `formatNumber` for numbers in the user's locale,
-  `formatRate` / `formatMinutes` / `formatAgoShort` for panel values, and
-  `toStateList` for state lists from YAML.
+- `bober-core/format`: look-neutral values: state colours, `ago()` (a
+  relative time as `{ value, unit }`), dates and times in the user's locale
+  (not upper-cased), `formatEntityNumber` / `formatNumber` for numbers,
+  `formatRate` / `formatMinutes` (`null` for a missing value) and
+  `toStateList` for state lists from YAML. The terminal's wording and casing
+  (`OK`/`FAIL`, `5M AGO`, upper-cased dates, `--`) live in
+  `src/shared/format.ts`.
 - `bober-core/editor`: `getConfigForm(): HaConfigForm` field helpers;
   `getStubConfig()` picks an entity with `firstEntityOf(hass, domains)`
   (`undefined` when no entity of those domains exists, so the stub falls back
