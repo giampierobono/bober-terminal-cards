@@ -72,11 +72,13 @@ describe('core wiring', () => {
     for (const t of types) expect(t).toMatch(/^custom:bober-terminal-/);
   });
 
-  it('cards keep the terminal styles', () => {
-    const ctor = customElements.get('bober-terminal-covers') as unknown as {
-      styles: CSSResult[];
-    };
-    const cssText = ctor.styles.map((s) => s.cssText).join('\n');
-    expect(cssText).toContain('--bober-green');
+  it('every registered card keeps the terminal styles', () => {
+    const types = (window.customCards ?? []).map((c) => c.type);
+    expect(types).toHaveLength(25);
+    for (const type of types) {
+      const ctor = customElements.get(type) as unknown as { styles: CSSResult[] };
+      const cssText = ctor.styles.map((s) => s.cssText).join('\n');
+      expect(cssText, type).toContain('--bober-green');
+    }
   });
 });
