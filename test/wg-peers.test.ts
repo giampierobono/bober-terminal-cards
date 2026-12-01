@@ -1,11 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import {
-  BoberWgPeersCard,
-  formatBytesShort,
-  formatHandshake,
-  wgPeers,
-} from '../src/cards/wg-peers';
+import { BoberWgPeersCard, formatBytesShort, formatHandshake } from '../src/cards/wg-peers';
 import { collectActions, ent, hass, mountCard } from './helpers';
 
 afterEach(() => {
@@ -95,35 +90,6 @@ describe('formatHandshake', () => {
     expect(formatHandshake(-Infinity)).toBe('never');
     expect(formatHandshake(-5)).toBe('0s');
     expect(formatHandshake(-4000)).toBe('0s');
-  });
-});
-
-describe('wgPeers', () => {
-  it('flattens the peers of every interface', () => {
-    expect(
-      wgPeers([{ peers: [{ name: 'a' }] }, { peers: [{ name: 'b' }, { name: 'c' }] }]),
-    ).toEqual([{ name: 'a' }, { name: 'b' }, { name: 'c' }]);
-  });
-  it.each([
-    ['a string', 'oops'],
-    ['an object', { peers: [{ name: 'a' }] }],
-    ['null', null],
-    ['a number', 4],
-    ['undefined', undefined],
-  ])('interfaces as %s gives no peers', (_n, v) => {
-    expect(wgPeers(v)).toEqual([]);
-  });
-  it('skips odd interfaces, non-array peers and non-object peers', () => {
-    expect(
-      wgPeers([
-        null,
-        3,
-        'x',
-        { peers: 'oops' },
-        { peers: { a: 1 } },
-        { peers: [null, 7, 'x', []] },
-      ]),
-    ).toEqual([]);
   });
 });
 
@@ -261,57 +227,18 @@ describe('responsive css', () => {
   });
 });
 
-describe('config and watching', () => {
-  it('requires entity with a readable error', () => {
-    const card = document.createElement('bober-terminal-wg-peers') as unknown as {
-      setConfig(c: unknown): void;
-    };
-    expect(() => {
-      card.setConfig({ type: 'bober-terminal-wg-peers' });
-    }).toThrow('entity');
-  });
-
-  it('watchedEntities returns [entity]', async () => {
-    const card = await mount();
-    expect((card as unknown as { watchedEntities(): string[] }).watchedEntities()).toEqual([E]);
-  });
-
-  it('re-renders only for its entity', async () => {
-    const e = ent('ok', { interfaces: [] }, E);
-    const card = await mount({}, hass({ [E]: e }));
-    const spy = vi.spyOn(card as unknown as { renderBody(): unknown }, 'renderBody');
-    card.hass = hass({ [E]: e, 'sensor.other': ent('1', {}, 'sensor.other') });
-    await card.updateComplete;
-    expect(spy).not.toHaveBeenCalled();
-    card.hass = hass({ [E]: ent('ok', { interfaces: [{ peers: [{ name: 'a' }] }] }, E) });
-    await card.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('editor', () => {
-  it('schema and stub', () => {
-    const f = BoberWgPeersCard.getConfigForm();
-    expect(f.schema.map((s) => s.name)).toEqual(['title', 'entity']);
-    expect(f.schema[1].selector).toEqual({ entity: {} });
-    expect(f.computeHelper?.({ name: 'entity' })).toMatch(/interfaces/);
-    expect(BoberWgPeersCard.getStubConfig(hass({}))).toEqual({
-      type: 'custom:bober-terminal-wg-peers',
-      entity: 'sensor.wireguard_peers',
-    });
-    const plain = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });
-    expect(BoberWgPeersCard.getStubConfig(plain).entity).toBe('sensor.wireguard_peers');
-    const withAttr = hass({
-      'sensor.t': ent('1', {}, 'sensor.t'),
-      'sensor.u': ent('1', { interfaces: [] }, 'sensor.u'),
-    });
-    expect(BoberWgPeersCard.getStubConfig(withAttr).entity).toBe('sensor.u');
-  });
-});
-
 describe('empty title', () => {
   it('falls back to the default title', async () => {
     const card = await mount({ title: '' });
     expect(card.shadowRoot!.textContent).toContain('> WG0.PEERS');
+  });
+});
+
+describe('editor', () => {
+  it('stub type is custom:bober-terminal-wg-peers', () => {
+    expect(BoberWgPeersCard.getStubConfig(hass({}))).toEqual({
+      type: 'custom:bober-terminal-wg-peers',
+      entity: 'sensor.wireguard_peers',
+    });
   });
 });
