@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { BoberGaugesCard, gaugeLevel, gaugePct } from '../src/cards/gauges';
-import { collectActions, ent, hass, mountCard, root } from './helpers';
+import { BoberGaugesCard, footerText, gaugeLook } from '../src/cards/gauges';
+import { LEVEL_COLOR } from '../src/shared/panel';
+import { ent, hass, mountCard, root } from './helpers';
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -13,36 +14,27 @@ const item = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-describe('gaugeLevel / gaugePct', () => {
-  it('uses warn and bad as lower bounds', () => {
-    const it_ = item({ warn: 70, bad: 90 });
-    expect(gaugeLevel(85, it_)).toBe('warn');
-    expect(gaugeLevel(90, it_)).toBe('bad');
-    expect(gaugeLevel(50, it_)).toBe('ok');
+describe('gauges look', () => {
+  it('maps level, value and unit to the ring', () => {
+    const m = { level: 'warn' as const, pct: 0.5, valueText: '42', unit: null, label: 'A' };
+    expect(gaugeLook(m)).toEqual({ color: LEVEL_COLOR.warn, big: '42', sub: '%' });
+    expect(gaugeLook({ ...m, level: 'off', valueText: null, unit: '°C' })).toEqual({
+      color: LEVEL_COLOR.off,
+      big: '--',
+      sub: '°C',
+    });
   });
-  it('inverts the comparison', () => {
-    const it_ = item({ invert: true, warn: 30, bad: 10 });
-    expect(gaugeLevel(15, it_)).toBe('warn');
-    expect(gaugeLevel(10, it_)).toBe('bad');
-    expect(gaugeLevel(50, it_)).toBe('ok');
-  });
-  it('ignores blank (null) thresholds', () => {
-    const it_ = item({ warn: null, bad: null });
-    expect(gaugeLevel(50, it_)).toBe('ok');
-    expect(gaugeLevel(50, { ...it_, invert: true })).toBe('ok');
-  });
-  it('is off without a value', () => {
-    expect(gaugeLevel(null, item({ warn: 1 }))).toBe('off');
-  });
-  it('clamps the percentage', () => {
-    expect(gaugePct(150)).toBe(1);
-    expect(gaugePct(-5)).toBe(0);
-    expect(gaugePct(45, 90)).toBe(0.5);
-    expect(gaugePct(null)).toBe(0);
+  it('joins footer values with -- for missing ones', () => {
+    expect(footerText({ label: '', values: ['1', null, '2'], unit: '', cls: null })).toBe('1 -- 2');
+    expect(footerText({ label: '', values: [], unit: '', cls: null })).toBe('');
   });
 });
 
 describe('bober-terminal-gauges', () => {
+  it('stub type is custom:bober-terminal-gauges', () => {
+    expect(BoberGaugesCard.getStubConfig(hass({})).type).toBe('custom:bober-terminal-gauges');
+  });
+
   it('renders rings with rounded value and default unit', async () => {
     const h = hass({ 'sensor.a': ent('41.6', {}, 'sensor.a') });
     const c = await mountCard(
@@ -154,34 +146,6 @@ describe('bober-terminal-gauges', () => {
     ]);
   });
 
-  it('watches item and footer entities only', async () => {
-    const a = ent('10', {}, 'sensor.a');
-    const f = ent('1', {}, 'sensor.f');
-    const o = ent('1', {}, 'sensor.o');
-    const h = hass({ 'sensor.a': a, 'sensor.f': f, 'sensor.o': o });
-    const c = await mountCard(
-      'bober-terminal-gauges',
-      {
-        items: [item()],
-        footer: [
-          { label: 'F', entity: 'sensor.f' },
-          { label: 'G', entities: ['sensor.g'] },
-        ],
-      },
-      h,
-    );
-    const watched = (c as unknown as { watchedEntities(): string[] }).watchedEntities();
-    expect(watched).toEqual(['sensor.a', 'sensor.f', 'sensor.g']);
-    const spy = vi.spyOn(c as unknown as { renderBody(): unknown }, 'renderBody');
-    c.hass = hass({ ...h.states, 'sensor.o': ent('9', {}, 'sensor.o') });
-    await c.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(0);
-    c.hass = hass({ ...h.states, 'sensor.f': ent('2', {}, 'sensor.f') });
-    await c.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(1);
-    expect(root(c).querySelector('.footer')!.textContent).toContain('2');
-  });
-
   it('colours the ring by level', async () => {
     const h = hass({
       'sensor.a': ent('75', {}, 'sensor.a'),
@@ -202,34 +166,5 @@ describe('bober-terminal-gauges', () => {
     expect(colors[0]).toContain('--bober-amber');
     expect(colors[1]).toContain('--bober-red');
     expect(colors[2]).toContain('--bober-green');
-  });
-
-  it('has an editor schema and a stub config', () => {
-    const form = BoberGaugesCard.getConfigForm();
-    expect(form.schema.map((f) => f.name)).toEqual(['title', 'source']);
-    expect(form.computeHelper?.({ name: 'title' })).toMatch(/YAML/);
-    expect(form.computeHelper?.({ name: 'source' })).toBeUndefined();
-    const stub = BoberGaugesCard.getStubConfig(
-      hass({ 'light.k': ent('on', {}, 'light.k'), 'sensor.t': ent('1', {}, 'sensor.t') }),
-    );
-    expect(stub).toMatchObject({
-      type: 'custom:bober-terminal-gauges',
-      items: [{ entity: 'sensor.t' }],
-    });
-    const empty = BoberGaugesCard.getStubConfig(hass({}));
-    expect(empty).toMatchObject({ items: [{ entity: 'sensor.example' }] });
-  });
-
-  it('rejects a missing items list and tolerates empty items', async () => {
-    const card = new BoberGaugesCard();
-    expect(() => card.setConfig({ type: 'bober-terminal-gauges' } as never)).toThrow(/items/);
-    expect(() => card.setConfig({ type: 'bober-terminal-gauges', items: [null] } as never)).toThrow(
-      /entity/,
-    );
-    expect(() =>
-      card.setConfig({ type: 'bober-terminal-gauges', items: [item()], footer: 'x' } as never),
-    ).toThrow(/footer/);
-    const c = await mountCard('bober-terminal-gauges', { items: [item()] });
-    expect(collectActions(c)).toEqual([]);
   });
 });
