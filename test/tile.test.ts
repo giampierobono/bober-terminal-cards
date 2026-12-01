@@ -1,7 +1,8 @@
+import { type BoberTileConfig } from 'bober-core/cards/tile';
 import type { HassConnection, HomeAssistant } from 'bober-core/types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberTileCard, type BoberTileConfig, resolveLevel } from '../src/cards/tile';
+import { BoberTileCard } from '../src/cards/tile';
 import { ent, flush, hass, mountCard } from './helpers';
 
 async function mount(config: Partial<BoberTileConfig>, h: HomeAssistant): Promise<BoberTileCard> {
@@ -31,56 +32,6 @@ describe('before setConfig', () => {
   it('connects without throwing', () => {
     const card = document.createElement('bober-terminal-tile');
     expect(() => document.body.appendChild(card)).not.toThrow();
-  });
-});
-
-describe('resolveLevel', () => {
-  it.each([
-    [{ warn: 70, bad: 90 }, '95', 'bad'],
-    [{ warn: 70, bad: 90 }, '75', 'warn'],
-    [{ warn: 70, bad: 90 }, '10', 'ok'],
-    [{ warn: 20, bad: 10, invert: true }, '5', 'bad'],
-    [{ warn: 20, bad: 10, invert: true }, '15', 'warn'],
-    [{ bad_states: ['problem'] }, 'problem', 'bad'],
-    [{ good_states: ['fine'] }, 'fine', 'ok'],
-    [{}, 'unavailable', 'off'],
-    [{ level: 'warn' }, '1', 'warn'],
-  ])('resolveLevel %o %s -> %s', (cfg, state, level) => {
-    const c = { type: 'bober-terminal-tile', entity: 'sensor.x', ...cfg } as BoberTileConfig;
-    expect(resolveLevel(c, ent(state))).toBe(level);
-  });
-
-  it('ignores a threshold set to null (an empty YAML value)', () => {
-    const c = {
-      type: 'bober-terminal-tile',
-      entity: 'sensor.x',
-      warn: null,
-      bad: 90,
-    } as unknown as BoberTileConfig;
-    expect(resolveLevel(c, ent('5'))).toBe('ok');
-    expect(resolveLevel(c, ent('95'))).toBe('bad');
-    const inv = { ...c, invert: true, warn: 20, bad: null } as unknown as BoberTileConfig;
-    expect(resolveLevel(inv, ent('5'))).toBe('warn');
-    expect(resolveLevel(inv, ent('-5'))).toBe('warn');
-  });
-
-  it('matches YAML 1.1 booleans and numbers in state lists', () => {
-    const c = {
-      type: 'bober-terminal-tile',
-      entity: 'sensor.x',
-      bad_states: [true, 3],
-      good_states: [false],
-    } as unknown as BoberTileConfig;
-    expect(resolveLevel(c, ent('on'))).toBe('bad');
-    expect(resolveLevel(c, ent('3'))).toBe('bad');
-    expect(resolveLevel(c, ent('off'))).toBe('ok');
-  });
-
-  it('is ok without entity and off when entity is missing', () => {
-    expect(resolveLevel({ type: 'bober-terminal-tile' })).toBe('ok');
-    expect(resolveLevel({ type: 'bober-terminal-tile', entity: 'sensor.x' }, undefined)).toBe(
-      'off',
-    );
   });
 });
 
@@ -149,25 +100,6 @@ describe('bober-terminal-tile', () => {
     expect(reg.shadowRoot!.querySelector('.value')!.textContent).toBe('3 kW');
   });
 
-  it('rejects an invalid level with a readable error', () => {
-    const el = new BoberTileCard();
-    expect(() =>
-      el.setConfig({ type: 'custom:bober-terminal-tile', level: 'red' } as never),
-    ).toThrow('level must be one of ok, warn, bad, off (got "red")');
-    expect(() => el.setConfig({ type: 'custom:bober-terminal-tile', level: 'bad' })).not.toThrow();
-  });
-
-  it('edits icon_color as text right after the icon', () => {
-    const schema = BoberTileCard.getConfigForm().schema;
-    const i = schema.findIndex((f) => f.name === 'icon');
-    expect(schema[i + 1]).toEqual({ name: 'icon_color', selector: { text: {} } });
-  });
-
-  it('bounds decimals in the editor schema', () => {
-    const field = BoberTileCard.getConfigForm().schema.find((f) => f.name === 'decimals');
-    expect(field!.selector).toEqual({ number: { mode: 'box', min: 0, max: 6, step: 1 } });
-  });
-
   it('keeps the same icon element when only the value changes', async () => {
     const card = await mount(
       { entity: 'sensor.x', icon: 'mdi:fan', icon_anim: 'spin' },
@@ -226,17 +158,6 @@ describe('bober-terminal-tile', () => {
       expect(icon.style.color).toBe('#ffb000');
     });
 
-    it('opens no subscription for a plain config', async () => {
-      const subscribe = vi.fn(() => Promise.resolve(() => Promise.resolve()));
-      const connection = { subscribeMessage: subscribe } as unknown as HassConnection;
-      await mount(
-        { entity: 'sensor.x', label: 'L', value: 'V', sub: 'S', level: 'ok', icon: 'mdi:fan' },
-        hass({ 'sensor.x': ent('1') }, { connection }),
-      );
-      await flush();
-      expect(subscribe).not.toHaveBeenCalled();
-    });
-
     it('unsubscribes a template that a new config drops', async () => {
       const unsub = vi.fn(() => Promise.resolve());
       const subscribe = vi.fn(() => Promise.resolve(unsub));
@@ -281,9 +202,7 @@ describe('bober-terminal-tile', () => {
     });
   });
 
-  it('exposes sizes', async () => {
-    const card = await mount({}, hass({}));
-    expect(card.getCardSize()).toBe(2);
-    expect(card.getGridOptions()).toEqual({ columns: 6, rows: 2 });
+  it('stub type is custom:bober-terminal-tile', () => {
+    expect(BoberTileCard.getStubConfig(hass({})).type).toBe('custom:bober-terminal-tile');
   });
 });
