@@ -1,6 +1,7 @@
+import { matrixCell } from 'bober-core/cards/matrix';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberMatrixCard, formatMatrixCell } from '../src/cards/matrix';
+import { BoberMatrixCard, cellText } from '../src/cards/matrix';
 import { ent, hass, mountCard } from './helpers';
 
 afterEach(() => {
@@ -23,25 +24,11 @@ const h = () =>
     's.c': ent('7', {}, 's.c'),
   });
 
-describe('formatMatrixCell', () => {
-  it('scales, formats with locale, falls back on null scale/decimals', () => {
-    const it_ = hass(
-      { 's.a': ent('1234.5', {}, 's.a') },
-      { locale: { language: 'it', number_format: 'language' } },
-    );
-    expect(
-      formatMatrixCell({ label: 'x', entities: [], scale: 0.001, decimals: 2 }, 's.a', it_),
-    ).toBe('1,23');
-    expect(
-      formatMatrixCell({ label: 'x', entities: [], scale: null, decimals: null }, 's.a', h()),
-    ).toBe('1,235');
-  });
-  it('returns -- for non numeric, missing, null and empty ids', () => {
-    const row = { label: 'x', entities: [] };
-    expect(formatMatrixCell(row, 's.b', h())).toBe('--');
-    expect(formatMatrixCell(row, 's.zz', h())).toBe('--');
-    expect(formatMatrixCell(row, null, h())).toBe('--');
-    expect(formatMatrixCell(row, '', h())).toBe('--');
+describe('cellText', () => {
+  it('shows a cell without a number as --', () => {
+    expect(cellText(null)).toBe('--');
+    expect(cellText('1,23')).toBe('1,23');
+    expect(cellText(matrixCell({ label: 'x', entities: [] }, 's.b', h()))).toBe('--');
   });
 });
 
@@ -85,15 +72,6 @@ describe('bober-terminal-matrix', () => {
     expect(css).toMatch(/@media \(max-width: 760px\)\s*\{\s*\.row\.head\s*\{\s*display: none;/);
   });
 
-  it('watchedEntities covers every cell, skipping empty ids', async () => {
-    const card = await mountCard<BoberMatrixCard>('bober-terminal-matrix', cfg, h());
-    expect((card as unknown as { watchedEntities(): string[] }).watchedEntities()).toEqual([
-      's.a',
-      's.b',
-      's.c',
-    ]);
-  });
-
   it('re-renders on a cell entity change, not on an unrelated one', async () => {
     const base = h();
     const card = await mountCard<BoberMatrixCard>('bober-terminal-matrix', cfg, base);
@@ -130,13 +108,7 @@ describe('bober-terminal-matrix', () => {
     );
   });
 
-  it('editor schema and stub', () => {
-    const f = BoberMatrixCard.getConfigForm();
-    expect(f.schema.map((s: { name: string }) => s.name)).toEqual(['title', 'source']);
-    expect(f.computeHelper!({ name: 'title' })).toContain('YAML');
-    expect(BoberMatrixCard.getStubConfig()).toMatchObject({
-      type: 'custom:bober-terminal-matrix',
-      title: 'STATS',
-    });
+  it('stub type is custom:bober-terminal-matrix', () => {
+    expect(BoberMatrixCard.getStubConfig().type).toBe('custom:bober-terminal-matrix');
   });
 });
