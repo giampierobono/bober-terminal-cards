@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { countdownModel } from 'bober-core/cards/countdown';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { BoberCountdownCard, countdownModel } from '../src/cards/countdown';
+import { BoberCountdownCard, countdownLook } from '../src/cards/countdown';
 import { LEVEL_COLOR } from '../src/shared/panel';
 import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
@@ -27,82 +28,56 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe('countdownModel', () => {
+describe('countdownLook', () => {
+  const look = (status: string, rem: number | null, tot: number | null) =>
+    countdownLook(countdownModel(status, rem, tot, IDLE));
   it('running in minutes', () => {
-    expect(countdownModel('running', 30, 60, IDLE)).toEqual({
-      running: true,
-      dead: false,
-      idleNow: false,
-      pct: 0.5,
+    expect(look('running', 30, 60)).toEqual({
+      color: LEVEL_COLOR.warn,
       big: '30',
       sub: 'MIN LEFT',
-      color: LEVEL_COLOR.warn,
+      statusText: 'RUNNING',
+      statusClass: 'a',
     });
   });
   it('running over an hour shows H:MM', () => {
-    expect(countdownModel('running', 125, 180, IDLE)).toMatchObject({
-      big: '2:05',
-      sub: 'H:MM LEFT',
-    });
+    expect(look('running', 125, 180)).toMatchObject({ big: '2:05', sub: 'H:MM LEFT' });
+    expect(look('running', 59.5, 120)).toMatchObject({ big: '1:00', sub: 'H:MM LEFT' });
   });
-  it('never shows 1:60 for 119.6 minutes', () => {
-    expect(countdownModel('running', 119.6, 180, IDLE).big).toBe('2:00');
-  });
-  it('idle states are trimmed and case-insensitive', () => {
-    expect(countdownModel(' Standby ', 30, 60, IDLE)).toMatchObject({
-      idleNow: true,
-      running: false,
-      big: 'IDLE',
-      pct: 0,
+  it('idle: IDLE, the upper-cased state, off colour', () => {
+    expect(look(' Standby ', 30, 60)).toEqual({
       color: LEVEL_COLOR.off,
+      big: 'IDLE',
+      sub: 'STANDBY',
+      statusText: 'STANDBY',
+      statusClass: 'g',
     });
   });
-  it('unavailable and unknown are dead', () => {
-    expect(countdownModel('unavailable', 30, 60, IDLE)).toMatchObject({
-      dead: true,
+  it('offline: OFF, NO SIGNAL, OFFLINE in red', () => {
+    expect(look('unavailable', 30, 60)).toEqual({
+      color: LEVEL_COLOR.off,
       big: 'OFF',
       sub: 'NO SIGNAL',
-      color: LEVEL_COLOR.off,
+      statusText: 'OFFLINE',
+      statusClass: 'r',
     });
-    expect(countdownModel('unknown', null, null, IDLE).dead).toBe(true);
   });
-  it('finished: nothing left and not idle', () => {
-    expect(countdownModel('finished', 0, 60, IDLE)).toMatchObject({
-      running: false,
-      big: 'DONE',
-      sub: 'FINISHED',
+  it('done: DONE, the upper-cased state, ok colour', () => {
+    expect(look('finished', 0, 60)).toEqual({
       color: LEVEL_COLOR.ok,
-    });
-    expect(countdownModel('finished', null, null, IDLE).big).toBe('DONE');
-  });
-  it('without a total the arc is empty; over total is clamped', () => {
-    expect(countdownModel('running', 30, null, IDLE).pct).toBe(0);
-    expect(countdownModel('running', 90, 60, IDLE).pct).toBe(1);
-  });
-  it('a total of 0 leaves the arc empty', () => {
-    expect(countdownModel('running', 30, 0, IDLE)).toMatchObject({ running: true, pct: 0 });
-  });
-  it('59.5 minutes rounds to 1:00 with the H:MM label', () => {
-    expect(countdownModel('running', 59.5, 120, IDLE)).toMatchObject({
-      big: '1:00',
-      sub: 'H:MM LEFT',
-    });
-    expect(countdownModel('running', 59.4, 120, IDLE)).toMatchObject({
-      big: '59',
-      sub: 'MIN LEFT',
-    });
-  });
-  it('negative remaining time is not running', () => {
-    expect(countdownModel('finished', -3, 60, IDLE)).toMatchObject({
-      running: false,
-      pct: 0,
       big: 'DONE',
       sub: 'FINISHED',
+      statusText: 'FINISHED',
+      statusClass: 'g',
     });
   });
 });
 
 describe('bober-terminal-countdown', () => {
+  it('stub type is custom:bober-terminal-countdown', () => {
+    expect(BoberCountdownCard.getStubConfig(hass({})).type).toBe('custom:bober-terminal-countdown');
+  });
+
   it('renders the title, source, ring, status and the default title', async () => {
     const c = await mount({ title: 'COOK.TIMER', source: 'fryer' });
     expect(q(c, '.title')!.textContent).toContain('COOK.TIMER');
@@ -218,66 +193,5 @@ describe('bober-terminal-countdown', () => {
     expect(root(d).querySelectorAll('svg.ring text')[0].textContent).toBe('IDLE');
     const e = await mount({ idle: [] }, hass(st('standby', '0')));
     expect(root(e).querySelectorAll('svg.ring text')[0].textContent).toBe('DONE');
-  });
-
-  it('rows: null is no rows; non-array rows and idle are rejected', async () => {
-    const c = await mount({ rows: null });
-    expect(root(c).querySelectorAll('.kv-row').length).toBe(0);
-    const card = new BoberCountdownCard();
-    const bad = (cfg: object) => () => {
-      card.setConfig({ type: 'bober-terminal-countdown', ...cfg });
-    };
-    expect(bad({ rows: 'x' })).toThrow('rows must be a list');
-    expect(bad({ idle: 'off' })).toThrow('idle must be a list');
-    expect(bad({ rows: [{ label: 'x' }] })).toThrow('each row needs an entity');
-  });
-
-  it('watches remaining, total, status and every row; unrelated entities do not re-render', async () => {
-    const h = hass({ ...st('cooking'), 'sensor.other': ent('1', {}, 'sensor.other') });
-    const c = await mount({ rows: [{ label: 'P', entity: MODE }] }, h);
-    const spy = vi.spyOn(c as unknown as { renderBody: () => unknown }, 'renderBody');
-    let states = h.states;
-    const next = (id: string, state: string) => {
-      states = { ...states, [id]: ent(state, {}, id) };
-      c.hass = hass(states);
-    };
-    for (const id of [REM, TOT, STA, MODE]) {
-      spy.mockClear();
-      next(id, '42');
-      await c.updateComplete;
-      expect(spy, id).toHaveBeenCalledTimes(1);
-    }
-    spy.mockClear();
-    next('sensor.other', '2');
-    await c.updateComplete;
-    expect(spy).not.toHaveBeenCalled();
-  });
-
-  it('an unset remaining entity does not borrow the card entity', async () => {
-    const c = await mountCard<BoberCountdownCard>(
-      'bober-terminal-countdown',
-      { entity: STA, status_entity: STA },
-      hass({ [STA]: ent('7', {}, STA) }),
-    );
-    expect(root(c).querySelectorAll('svg.ring text')[0].textContent).toBe('DONE');
-  });
-
-  it('editor: scalar fields in template order, YAML helper, stub', () => {
-    const form = BoberCountdownCard.getConfigForm();
-    expect(form.schema.map((s) => s.name)).toEqual([
-      'title',
-      'source',
-      'remaining_entity',
-      'total_entity',
-      'status_entity',
-    ]);
-    expect(form.schema[2].selector).toEqual({ entity: {} });
-    expect(form.computeHelper?.({ name: 'title' })).toContain('YAML');
-    const h = hass({ 'light.k': ent('on', {}, 'light.k'), [REM]: ent('1', {}, REM) });
-    expect(BoberCountdownCard.getStubConfig(h)).toMatchObject({
-      remaining_entity: REM,
-      status_entity: REM,
-    });
-    expect(BoberCountdownCard.getStubConfig(hass({})).status_entity).toBe('sensor.example');
   });
 });

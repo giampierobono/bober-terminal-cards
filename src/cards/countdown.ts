@@ -1,141 +1,81 @@
-import { fireMoreInfo } from 'bober-core/actions';
-import { BoberBaseCard } from 'bober-core/base-card';
 import {
-  computeLabel,
-  entityField,
-  firstEntityOf,
-  type HaConfigForm,
-  textField,
-} from 'bober-core/editor';
-import { localizeState } from 'bober-core/format';
+  CountdownCardLogic,
+  type CountdownModel,
+  type CountdownRowModel,
+  type CountdownStatus,
+} from 'bober-core/cards/countdown';
 import { press } from 'bober-core/press';
 import { registerCard } from 'bober-core/register';
-import type { HassEntity, HomeAssistant } from 'bober-core/types';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
 import { LEVEL_COLOR, renderRing, renderTitle } from '../shared/panel';
 import { boberStyles, panelStyles } from '../shared/styles';
 
-export interface CountdownRow {
-  label?: string;
-  entity: string;
-  unit?: string;
-}
+// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
+export { CONFIG_KEYS } from 'bober-core/cards/countdown';
 
-export interface BoberCountdownConfig {
-  type: string;
-  title?: string;
-  source?: string;
-  remaining_entity?: string;
-  total_entity?: string;
-  status_entity?: string;
-  idle?: string[] | null;
-  rows?: CountdownRow[] | null;
-}
+/** Ring colour of each status. */
+const STATUS_COLOR: Record<CountdownStatus, string> = {
+  offline: LEVEL_COLOR.off,
+  running: LEVEL_COLOR.warn,
+  idle: LEVEL_COLOR.off,
+  done: LEVEL_COLOR.ok,
+};
 
-/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
-export const CONFIG_KEYS = [
-  'title',
-  'source',
-  'remaining_entity',
-  'total_entity',
-  'status_entity',
-  'idle',
-  'rows',
-] as const satisfies readonly (keyof BoberCountdownConfig)[];
-
-// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
-export type ConfigKeysComplete<
-  T extends true = [
-    Exclude<keyof BoberCountdownConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
-  ] extends [never]
-    ? true
-    : false,
-> = T;
-
-export interface CountdownModel {
-  running: boolean;
-  dead: boolean;
-  idleNow: boolean;
-  /** Remaining over total, 0..1; 0 unless running with a total. */
-  pct: number;
-  big: string;
-  sub: string;
+export interface CountdownLook {
   color: string;
+  /** The ring's big text: the time left, `OFF`, `IDLE` or `DONE`. */
+  big: string;
+  /** The ring's line under it, before the cut to 16 characters. */
+  sub: string;
+  /** The status line's text and colour class. */
+  statusText: string;
+  statusClass: 'r' | 'a' | 'g';
 }
 
-const DEFAULT_IDLE = ['off', 'idle', 'standby'];
-
-/** Minutes as `42` below an hour and `H:MM` from an hour up. */
-function hm(minutes: number): string {
-  const m = Math.round(minutes);
-  return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : String(m);
-}
-
-/** What the ring shows for a device status and its remaining and total minutes. */
-export function countdownModel(
-  status: string,
-  rem: number | null,
-  tot: number | null,
-  idle: string[],
-): CountdownModel {
-  const dead = status === 'unavailable' || status === 'unknown';
-  const key = status.trim().toLowerCase();
-  const idleNow = (idle as unknown[]).map((x) => String(x).toLowerCase()).includes(key);
-  const running = !dead && !idleNow && rem !== null && rem > 0;
-  const pct = running && tot ? Math.max(0, Math.min(1, rem / tot)) : 0;
-  const color = dead
-    ? LEVEL_COLOR.off
-    : running
-      ? LEVEL_COLOR.warn
-      : idleNow
-        ? LEVEL_COLOR.off
-        : LEVEL_COLOR.ok;
-  const big = dead ? 'OFF' : running ? hm(rem) : idleNow ? 'IDLE' : 'DONE';
-  const sub = dead
-    ? 'NO SIGNAL'
-    : running
-      ? Math.round(rem) >= 60 // the same rounding as hm(), so 59.5 reads 1:00 H:MM
-        ? 'H:MM LEFT'
-        : 'MIN LEFT'
-      : status.trim().toUpperCase();
-  return { running, dead, idleNow, pct, big, sub, color };
-}
-
-/** A number from an entity's state, or `null`. */
-function reading(e: HassEntity | undefined): number | null {
-  const n = parseFloat(e?.state ?? '');
-  return Number.isNaN(n) ? null : n;
+/** The terminal words and colours of a countdown model. */
+export function countdownLook(m: CountdownModel): CountdownLook {
+  const text = m.state.toUpperCase();
+  switch (m.status) {
+    case 'offline':
+      return {
+        color: STATUS_COLOR.offline,
+        big: 'OFF',
+        sub: 'NO SIGNAL',
+        statusText: 'OFFLINE',
+        statusClass: 'r',
+      };
+    case 'running':
+      return {
+        color: STATUS_COLOR.running,
+        big: m.remainingText ?? '',
+        sub: m.hours ? 'H:MM LEFT' : 'MIN LEFT',
+        statusText: text,
+        statusClass: 'a',
+      };
+    case 'idle':
+      return {
+        color: STATUS_COLOR.idle,
+        big: 'IDLE',
+        sub: text,
+        statusText: text,
+        statusClass: 'g',
+      };
+    case 'done':
+      return {
+        color: STATUS_COLOR.done,
+        big: 'DONE',
+        sub: text,
+        statusText: text,
+        statusClass: 'g',
+      };
+  }
 }
 
 /** Countdown ring: remaining time against the total, the device status and detail rows. */
-export class BoberCountdownCard extends BoberBaseCard<BoberCountdownConfig> {
-  static getConfigForm(): HaConfigForm {
-    return {
-      schema: [
-        textField('title'),
-        textField('source'),
-        entityField('remaining_entity'),
-        entityField('total_entity'),
-        entityField('status_entity'),
-      ],
-      computeLabel,
-      computeHelper: (s: { name: string }) =>
-        s.name === 'title'
-          ? 'Idle states and rows are edited in YAML (use the code editor).'
-          : undefined,
-    };
-  }
-
-  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntityOf(hass, ['sensor']);
-    return {
-      type: 'custom:bober-terminal-countdown',
-      remaining_entity: entity ?? 'sensor.example',
-      status_entity: entity ?? 'sensor.example',
-    };
-  }
+export class BoberCountdownCard extends CountdownCardLogic {
+  static cardType = 'bober-terminal-countdown';
 
   static styles = [
     boberStyles,
@@ -168,46 +108,16 @@ export class BoberCountdownCard extends BoberBaseCard<BoberCountdownConfig> {
     `,
   ];
 
-  protected validateConfig(config: Partial<BoberCountdownConfig>): void {
-    if (config.rows != null && !Array.isArray(config.rows)) throw new Error('rows must be a list');
-    if (config.idle != null && !Array.isArray(config.idle)) throw new Error('idle must be a list');
-    // An empty YAML list item (`- `) parses as null.
-    const rows: (CountdownRow | null)[] = config.rows ?? [];
-    if (rows.some((r) => !r?.entity)) throw new Error('each row needs an entity');
-  }
-
-  protected watchedEntities(): string[] {
-    const c = this.config;
-    return [
-      c.remaining_entity,
-      c.total_entity,
-      c.status_entity,
-      ...(c.rows ?? []).map((r) => r.entity),
-    ].filter((id): id is string => !!id);
-  }
-
-  getCardSize(): number {
-    return 3;
-  }
-
-  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
-    return { columns: 12, rows: 'auto' };
-  }
-
-  private renderRow(r: CountdownRow): TemplateResult {
-    const e = this.stateObj(r.entity);
-    const raw = e?.state ?? 'unavailable';
-    const bad = raw === 'unavailable' || raw === 'unknown';
-    const unit = r.unit ?? (e?.attributes.unit_of_measurement as string | undefined) ?? '';
+  private renderRow(r: CountdownRowModel): TemplateResult {
     return html`<div
       class="row kv-row"
       data-bober-own-action
-      ${press({ tap: () => fireMoreInfo(this, r.entity) })}
+      ${press({ tap: () => this.openRow(r.entity) })}
     >
-      <span class="lbl d ell">${r.label ?? ''}</span>
-      <span class="val ${bad ? 'd' : 'w'} ell"
-        >${bad ? '--' : localizeState(this.hass, e).trim().toUpperCase()}${
-          !bad && unit ? html` <span class="d">${unit}</span>` : nothing
+      <span class="lbl d ell">${r.label}</span>
+      <span class="val ${r.value === null ? 'd' : 'w'} ell"
+        >${r.value === null ? '--' : r.value.toUpperCase()}${
+          r.value !== null && r.unit ? html` <span class="d">${r.unit}</span>` : nothing
         }</span
       >
     </div>`;
@@ -215,24 +125,18 @@ export class BoberCountdownCard extends BoberBaseCard<BoberCountdownConfig> {
 
   protected renderBody(): TemplateResult {
     const c = this.config;
-    const status = this.stateObj(c.status_entity)?.state ?? 'unknown';
-    const model = countdownModel(
-      status,
-      reading(this.stateObj(c.remaining_entity)),
-      reading(this.stateObj(c.total_entity)),
-      c.idle ?? DEFAULT_IDLE,
-    );
-    const sub = model.sub.length > 16 ? `${model.sub.slice(0, 15)}…` : model.sub;
-    const text = status.trim().toUpperCase();
+    const model = this.model();
+    const look = countdownLook(model);
+    const sub = look.sub.length > 16 ? `${look.sub.slice(0, 15)}…` : look.sub;
     return html`${renderTitle(c.title ?? 'TIMER', c.source)}
       <div class="panel">
         <div>
           ${renderRing({
             pct: model.pct,
-            color: model.color,
-            big: model.big,
+            color: look.color,
+            big: look.big,
             sub,
-            bigSize: model.big.length > 4 ? 15 : 20,
+            bigSize: look.big.length > 4 ? 15 : 20,
             bigY: 54,
             subY: 67,
             subSize: 6.5,
@@ -242,13 +146,9 @@ export class BoberCountdownCard extends BoberBaseCard<BoberCountdownConfig> {
         <div style="min-width: 0">
           <div class="d label">STATUS</div>
           <div class="ell status">
-            ${
-              model.dead
-                ? html`<span class="r">OFFLINE</span>`
-                : html`<span class=${model.running ? 'a' : 'g'}>${text}</span>`
-            }
+            <span class=${look.statusClass}>${look.statusText}</span>
           </div>
-          ${(c.rows ?? []).map((r) => this.renderRow(r))}
+          ${this.rows().map((r) => this.renderRow(r))}
         </div>
       </div>`;
   }
@@ -256,7 +156,7 @@ export class BoberCountdownCard extends BoberBaseCard<BoberCountdownConfig> {
 
 registerCard(
   {
-    type: 'bober-terminal-countdown',
+    type: BoberCountdownCard.cardType,
     name: 'Bober Countdown',
     description: 'Countdown ring with the device status and detail rows',
   },
