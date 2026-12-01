@@ -1,122 +1,35 @@
-import { BoberBaseCard } from 'bober-core/base-card';
-import { computeLabel, firstEntityOf, type HaConfigForm, textField } from 'bober-core/editor';
-import { formatNumber, localizeState } from 'bober-core/format';
+import {
+  nodeSubParts,
+  nodeValue,
+  UplinkCardLogic,
+  type UplinkNode,
+  type UplinkNodeModel,
+  type UplinkRouteModel,
+} from 'bober-core/cards/uplink';
 import { registerCard } from 'bober-core/register';
-import type { ColorClass, HomeAssistant } from 'bober-core/types';
+import type { HomeAssistant } from 'bober-core/types';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
 import { boberStyles } from '../shared/styles';
 
-export interface UplinkNode {
-  title?: string;
-  /** Static text; wins over `attribute` and the entity state. */
-  text?: string;
-  entity?: string;
-  attribute?: string;
-  sub?: string;
-  sub_entity?: string;
-  sub_attributes?: string[];
-}
+// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
+export { CONFIG_KEYS } from 'bober-core/cards/uplink';
 
-export interface UplinkRoute {
-  ok_entity: string;
-  label?: string;
-  /** Wire colour (any CSS colour), default green. */
-  color?: string;
-  /** Colour class of the nodes: `g`, `c`, `a`, `r`, ... Default `g`. */
-  cls?: ColorClass;
-  from?: UplinkNode;
-  to?: UplinkNode;
-}
-
-export interface BoberUplinkConfig {
-  type: string;
-  title?: string;
-  note?: string;
-  routes?: UplinkRoute[];
-}
-
-/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
-export const CONFIG_KEYS = [
-  'title',
-  'note',
-  'routes',
-] as const satisfies readonly (keyof BoberUplinkConfig)[];
-
-// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
-export type ConfigKeysComplete<
-  T extends true = [
-    Exclude<keyof BoberUplinkConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
-  ] extends [never]
-    ? true
-    : false,
-> = T;
-
-/** An empty YAML list item (`- `) parses as null. */
-const list = <T>(l: T[] | undefined | null): (T | null)[] => l ?? [];
-
-const stateOf = (hass: HomeAssistant | undefined, id: string | undefined): string | undefined =>
-  id ? localizeState(hass, hass?.states[id]) || undefined : undefined;
-
-const attrOf = (
-  hass: HomeAssistant | undefined,
-  id: string | undefined,
-  key: string,
-): string | undefined => {
-  const v = id ? hass?.states[id]?.attributes[key] : undefined;
-  // Like the source, falsy values (0, false, '') count as empty.
-  if (typeof v === 'number') return v ? formatNumber(hass, v) : undefined;
-  return v && typeof v === 'string' ? v : undefined;
-};
-
-/** Main text of a node: `text`, else the attribute or state of `entity`, else `--`. */
+/** Main text of a node as shown: its value, else `--`. */
 export function nodeText(hass: HomeAssistant | undefined, nd: UplinkNode | null): string {
-  const n = nd ?? {};
-  return (
-    n.text || (n.attribute ? attrOf(hass, n.entity, n.attribute) : stateOf(hass, n.entity)) || '--'
-  );
+  return nodeValue(hass, nd) ?? '--';
 }
 
-/** Sub line of a node: `sub`, the state of `sub_entity` and the `sub_attributes`, joined by ` · `. */
+/** Sub line of a node as shown: its sub values joined by ` · `. */
 export function nodeSub(hass: HomeAssistant | undefined, nd: UplinkNode | null): string {
-  const n = nd ?? {};
-  return [
-    n.sub,
-    stateOf(hass, n.sub_entity),
-    ...list(n.sub_attributes).map((k) => (k ? attrOf(hass, n.entity, k) : undefined)),
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  return nodeSubParts(hass, nd).join(' · ');
 }
 
 /** Network route(s): two nodes joined by an animated wire that breaks when the route is down. */
-export class BoberUplinkCard extends BoberBaseCard<BoberUplinkConfig> {
-  static getConfigForm(): HaConfigForm {
-    return {
-      schema: [textField('title'), textField('note')],
-      computeLabel,
-      computeHelper: (s: { name: string }) =>
-        s.name === 'title' ? 'Routes are edited in YAML (use the code editor).' : undefined,
-    };
-  }
-
-  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const ok = firstEntityOf(hass, ['binary_sensor']);
-    return {
-      type: 'custom:bober-terminal-uplink',
-      title: 'UPLINK.TRACE',
-      routes: [
-        {
-          ok_entity: ok ?? 'binary_sensor.internet_ok',
-          label: 'CLEARNET',
-          from: { title: 'NODE', text: 'home' },
-          to: { title: 'WAN', text: 'internet' },
-        },
-      ],
-    };
-  }
+export class BoberUplinkCard extends UplinkCardLogic {
+  static cardType = 'bober-terminal-uplink';
 
   static styles = [
     boberStyles,
@@ -276,63 +189,31 @@ export class BoberUplinkCard extends BoberBaseCard<BoberUplinkConfig> {
     `,
   ];
 
-  protected validateConfig(config: Partial<BoberUplinkConfig>): void {
-    if (config.routes != null && !Array.isArray(config.routes)) {
-      throw new Error('routes must be a list');
-    }
-  }
-
-  protected watchedEntities(): string[] {
-    const ids: (string | undefined)[] = [];
-    for (const r of list(this.config.routes)) {
-      if (!r) continue;
-      ids.push(r.ok_entity);
-      for (const nd of [r.from, r.to]) {
-        ids.push(nd?.entity, nd?.sub_entity);
-      }
-    }
-    return ids.filter((id): id is string => !!id);
-  }
-
-  getCardSize(): number {
-    return 3;
-  }
-
-  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
-    return { columns: 12, rows: 'auto' };
-  }
-
-  private renderNode(nd: UplinkNode | null | undefined, cls: string): TemplateResult {
-    const n = nd ?? null;
+  private renderNode(n: UplinkNodeModel, cls: string): TemplateResult {
     return html`<div class="node ${cls}">
-      <div class="nt">${n?.title ?? ''}</div>
-      <div class="nx w ell">${nodeText(this.hass, n)}</div>
-      <div class="ns d ell">${nodeSub(this.hass, n)}</div>
+      <div class="nt">${n.title}</div>
+      <div class="nx w ell">${n.value ?? '--'}</div>
+      <div class="ns d ell">${n.subParts.join(' · ')}</div>
     </div>`;
   }
 
-  private isUp(r: UplinkRoute): boolean {
-    return stateOf(this.hass, r.ok_entity) === 'on';
-  }
-
-  private renderRoute(r: UplinkRoute): TemplateResult {
-    const ok = this.isUp(r);
+  private renderRoute(m: UplinkRouteModel): TemplateResult {
+    const { route: r, up: ok } = m;
     const cls = r.cls || 'g';
     const color = r.color || 'var(--bober-green, #00ff9c)';
     return html`<div class="route">
-      ${this.renderNode(r.from, cls)}
+      ${this.renderNode(m.from, cls)}
       <div class="link">
         <div class="wire ${ok ? 'flow' : 'broken'}" style="--c: ${color}"></div>
         <div class="tag ${ok ? 'd' : 'r alarm'}">${ok ? (r.label ?? '') : 'LINK BROKEN'}</div>
       </div>
-      ${this.renderNode(r.to, ok ? cls : 'r')}
+      ${this.renderNode(m.to, ok ? cls : 'r')}
     </div>`;
   }
 
   protected renderBody(): TemplateResult {
     const c = this.config;
-    const routes = list(c.routes).filter((r) => r !== null);
-    const down = routes.filter((r) => !this.isUp(r)).length;
+    const { routes, down } = this.linkModel();
     const verdict = down
       ? html`<span class="r alarm">${down} link down</span>`
       : html`<span class="g">all links up</span>`;

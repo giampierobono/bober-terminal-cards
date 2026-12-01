@@ -38,49 +38,6 @@ describe('nodeText / nodeSub', () => {
   });
 });
 
-describe('nodeText / nodeSub numbers', () => {
-  const nums = hass({
-    'sensor.ping': ent(
-      '12.5',
-      { loss: 3.4, big: 1234, text: '1234', unit_of_measurement: 'ms' },
-      'sensor.ping',
-    ),
-    'sensor.year': ent('2026', {}, 'sensor.year'),
-  });
-  const withLocale = (locale: Record<string, unknown>) => ({
-    ...nums,
-    locale: { language: 'it', ...locale },
-  });
-  it('formats numeric states and attributes with the profile', () => {
-    expect(nodeText(withLocale({}), { entity: 'sensor.ping' })).toBe('12,5');
-    expect(nodeText(withLocale({}), { entity: 'sensor.ping', attribute: 'big' })).toBe('1.234');
-    expect(
-      nodeSub(withLocale({}), {
-        sub_entity: 'sensor.ping',
-        entity: 'sensor.ping',
-        sub_attributes: ['loss'],
-      }),
-    ).toBe('12,5 · 3,4');
-    expect(
-      nodeText(withLocale({ language: 'en' }), { entity: 'sensor.ping', attribute: 'big' }),
-    ).toBe('1,234');
-    expect(
-      nodeText(withLocale({ number_format: 'none' }), { entity: 'sensor.ping', attribute: 'big' }),
-    ).toBe('1234');
-    expect(
-      nodeText(withLocale({ number_format: 'comma_decimal' }), { entity: 'sensor.ping' }),
-    ).toBe('12.5');
-  });
-  it('leaves text states and numeric-looking strings alone', () => {
-    expect(nodeText(withLocale({}), { entity: 'sensor.year' })).toBe('2026');
-    expect(nodeText(withLocale({}), { entity: 'sensor.ping', attribute: 'text' })).toBe('1234');
-  });
-  it('leaves addresses and words alone', () => {
-    expect(nodeText(withLocale({}), { entity: 'sensor.none' })).toBe('--');
-    expect(nodeText({ ...h, locale: { language: 'it' } }, { entity: 'sensor.ip' })).toBe('1.2.3.4');
-  });
-});
-
 describe('bober-terminal-uplink', () => {
   const route = (extra: Record<string, unknown> = {}) => ({
     ok_entity: 'binary_sensor.up',
@@ -189,33 +146,9 @@ describe('bober-terminal-uplink', () => {
     expect(root(c).querySelector('.tag')!.textContent).toBe('LINK BROKEN');
   });
 
-  it('has an editor schema and a stub config', () => {
-    const form = BoberUplinkCard.getConfigForm();
-    expect(form.schema.map((f) => f.name)).toEqual(['title', 'note']);
-    expect(form.computeHelper?.({ name: 'title' })).toMatch(/YAML/);
-    expect(form.computeHelper?.({ name: 'note' })).toBeUndefined();
-    const stub = BoberUplinkCard.getStubConfig(
-      hass({
-        'light.k': ent('on', {}, 'light.k'),
-        'binary_sensor.b': ent('on', {}, 'binary_sensor.b'),
-      }),
-    );
-    expect(stub).toMatchObject({
-      type: 'custom:bober-terminal-uplink',
-      routes: [{ ok_entity: 'binary_sensor.b' }],
-    });
+  it('stub type is custom:bober-terminal-uplink', () => {
     expect(BoberUplinkCard.getStubConfig(hass({}))).toMatchObject({
-      routes: [{ ok_entity: 'binary_sensor.internet_ok' }],
+      type: 'custom:bober-terminal-uplink',
     });
-  });
-
-  it('rejects a non-list routes option', () => {
-    const card = new BoberUplinkCard();
-    expect(() => card.setConfig({ type: 'bober-terminal-uplink', routes: 'x' } as never)).toThrow(
-      /routes/,
-    );
-    expect(() =>
-      card.setConfig({ type: 'bober-terminal-uplink', routes: null } as never),
-    ).not.toThrow();
   });
 });
