@@ -144,14 +144,26 @@ interrupted it cleans up after itself; if a half-started demo is left anyway
 
 ## Writing a card
 
-Each card lives in `src/cards/<name>.ts`, extends `BoberBaseCard` and calls
-`registerCard(info, Card, DOCS_URL)` (`DOCS_URL` from `src/shared/docs.ts`);
-import it from `src/index.ts`. The look-neutral logic comes from the
-[`bober-core`](https://github.com/giampierobono/bober-core) package, imported
-as `bober-core/<module>`; the look (CSS, panels) stays in `src/shared/`. To
-change shared logic, edit `bober-core`, tag a new version there, and bump the
-tag in this repo's `package.json`. The shared pieces:
+Each card lives in `src/cards/<name>.ts`, extends the `<Name>CardLogic`
+class from `bober-core/cards/<name>` (itself a `BoberBaseCard`), sets
+`static cardType = 'bober-terminal-<name>'` and calls
+`registerCard({ type: Card.cardType, ... }, Card, DOCS_URL)` (`DOCS_URL` from
+`src/shared/docs.ts`; `registerCard` throws when the type is empty or differs
+from `cardType`); import it from `src/index.ts`. The look-neutral logic comes
+from the [`bober-core`](https://github.com/giampierobono/bober-core) package,
+imported as `bober-core/<module>`; the look (CSS, panels, words, casing) stays
+in this repo. The dependency is pinned to a tag,
+`git+https://github.com/giampierobono/bober-core.git#v1.1.0`; never use
+`v1.0.0`, whose decorators break under a git install. To change shared logic,
+edit `bober-core`, tag a new version there, and bump the tag in this repo's
+`package.json`. The shared pieces:
 
+- `bober-core/cards/<name>`: the card's config type, `CONFIG_KEYS`, its
+  semantic model and the logic class. The render reads the model through the
+  class's protected accessors and calls its command methods instead of
+  calling services itself; for example the covers card renders
+  `this.rowModel(r)` (the cover model plus `locked` and `autoOn`) and its
+  buttons call `this.coverCommand(entity, 'open' | 'stop' | 'close')`.
 - `bober-core/base-card`: override `renderBody()` and, as needed,
   `validateConfig()`, `watchedEntities()`, `defaultActions()`, `cardClass()`,
   `tickMs()` (shared clock, e.g. `CLOCK_MS` for relative times; a plain
@@ -173,6 +185,11 @@ tag in this repo's `package.json`. The shared pieces:
   `data-bober-own-action`, never fires on a disabled element.
 - `bober-core/services`: `callService(hass, domain, service, data)` for every
   service call (no-op without `hass`, logs rejections).
+- `bober-core/strategy/dashboard`: `defineDashboardStrategy()` builds the
+  `custom:bober-terminal` dashboard (`src/strategy/dashboard.ts`). Every word
+  comes from `TERMINAL_COPY` (`src/strategy/copy.ts`), and the
+  `headerExtras` option `{ sweep: true }` adds the terminal's view-wide sweep
+  to each header card.
 - `src/shared/panel.ts`: `renderTitle(title, source)` (the `> TITLE` header),
   `renderRing({ pct, color, big, sub })` (layout options `bigSize`, `bigY`,
   `subY`, `subSize` in viewBox units and `glowPx`) and `LEVEL_COLOR` for SVG
@@ -186,7 +203,9 @@ tag in this repo's `package.json`. The shared pieces:
   grid cell without an icon).
   Only use the theme variables `--bober-green|cyan|amber|red|dim|text|bright|font`
   (checked by `test/theme-vars.test.ts`).
-- `bober-core/format`: look-neutral values: state colours, `ago()` (a
+- `bober-core/format`: look-neutral values: `stateClass()` (not a colour:
+  a state's class from the shared markup vocabulary, a `ColorClass` of
+  `g c a r d w`, which `boberStyles` colours), `ago()` (a
   relative time as `{ value, unit }`), dates and times in the user's locale
   (not upper-cased), `formatEntityNumber` / `formatNumber` for numbers,
   `formatRate` / `formatMinutes` (`null` for a missing value) and
