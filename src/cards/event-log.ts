@@ -1,9 +1,7 @@
 import {
   type EventLineModel,
-  eventLineModels,
   EventLogCardLogic,
   type EventStatus,
-  lastEventMinutes,
 } from 'bober-core/cards/event-log';
 import { formatClock } from 'bober-core/format';
 import { registerCard } from 'bober-core/register';
@@ -47,27 +45,12 @@ export function eventLook(m: EventLineModel, hass?: HomeAssistant): EventLine {
   return line;
 }
 
-/** The first `rows` events (newest first) as shown; see `eventLineModels` and `eventLook`. */
-export function eventLines(
-  events: unknown,
-  quiet: string[],
-  rows: number,
-  hass?: HomeAssistant,
-): EventLine[] {
-  return eventLineModels(events, quiet, rows, hass).map((m) => eventLook(m, hass));
-}
-
 /** `last Xm ago` (h, d) from the minutes since the newest event, or `no events yet`. */
 export function lastAgoText(m: number | null): string {
   if (m === null) return 'no events yet';
   if (m < 60) return `last ${m}m ago`;
   if (m < 1440) return `last ${Math.round(m / 60)}h ago`;
   return `last ${Math.round(m / 1440)}d ago`;
-}
-
-/** `last Xm ago` (h, d) from the newest event with a valid time, or `no events yet`. */
-export function lastAgo(events: unknown, now: number): string {
-  return lastAgoText(lastEventMinutes(events, now));
 }
 
 /** Terminal event log: one line per state change, with day separators; scrolls inside its box. */

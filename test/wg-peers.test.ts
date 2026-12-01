@@ -1,7 +1,14 @@
+import { ageOf, byteSize } from 'bober-core/cards/wg-peers';
+import type { HomeAssistant } from 'bober-core/types';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { BoberWgPeersCard, formatBytesShort, formatHandshake } from '../src/cards/wg-peers';
+import { ageText, BoberWgPeersCard, bytesText } from '../src/cards/wg-peers';
 import { collectActions, ent, hass, mountCard } from './helpers';
+
+/** A byte count as the peer row renders it (the core's `byteSize` in the terminal look). */
+const formatBytesShort = (h: HomeAssistant | undefined, b: unknown) => bytesText(byteSize(h, b));
+/** A handshake age as the peer row renders it (the core's `ageOf` in the terminal look). */
+const formatHandshake = (s: unknown) => ageText(ageOf(s));
 
 afterEach(() => {
   document.body.replaceChildren();

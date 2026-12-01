@@ -1,13 +1,10 @@
 import {
   type Age,
-  ageOf,
   type ByteSize,
-  byteSize,
   type WgPeerModel,
   WgPeersCardLogic,
 } from 'bober-core/cards/wg-peers';
 import { registerCard } from 'bober-core/register';
-import type { HomeAssistant } from 'bober-core/types';
 import { css, html, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
@@ -17,24 +14,17 @@ const BYTE_UNIT: Record<ByteSize['power'], string> = { 0: 'B', 1: 'K', 2: 'M', 3
 
 const AGE_UNIT: Record<Age['unit'], string> = { second: 's', minute: 'm', hour: 'h', day: 'd' };
 
-/** A byte size as `B K M G T`, e.g. `1.5K`. */
-function bytesText(b: ByteSize): string {
+/**
+ * A byte size as `B K M G T`, e.g. `1.5K`: no decimals for bytes, one above, in the
+ * user's number format without grouping (see `byteSize`).
+ */
+export function bytesText(b: ByteSize): string {
   return `${b.text}${BYTE_UNIT[b.power]}`;
 }
 
 /** An age as `Ns`, `Nm`, `Nh` or `Nd`; `never` when there is none. */
-function ageText(a: Age | null): string {
+export function ageText(a: Age | null): string {
   return a ? `${a.value}${AGE_UNIT[a.unit]}` : 'never';
-}
-
-/** Bytes as `B K M G T`: no decimals for bytes, one above, in the user's number format without grouping. Non-numeric counts as 0. */
-export function formatBytesShort(hass: HomeAssistant | undefined, b: unknown): string {
-  return bytesText(byteSize(hass, b));
-}
-
-/** Age of the last handshake: `never` for a non-number, else `Ns`, `Nm`, `Nh` or `Nd`. */
-export function formatHandshake(s: unknown): string {
-  return ageText(ageOf(s));
 }
 
 const HEADS = ['PEER', 'LINK', 'VPN IP', 'ENDPOINT', 'HANDSHAKE', 'RX / TX'];

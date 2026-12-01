@@ -1,13 +1,9 @@
 import {
-  nodeSubParts,
-  nodeValue,
   UplinkCardLogic,
-  type UplinkNode,
   type UplinkNodeModel,
   type UplinkRouteModel,
 } from 'bober-core/cards/uplink';
 import { registerCard } from 'bober-core/register';
-import type { HomeAssistant } from 'bober-core/types';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
@@ -15,13 +11,13 @@ import { renderTitle } from '../shared/panel';
 import { boberStyles } from '../shared/styles';
 
 /** Main text of a node as shown: its value, else `--`. */
-export function nodeText(hass: HomeAssistant | undefined, nd: UplinkNode | null): string {
-  return nodeValue(hass, nd) ?? '--';
+export function nodeText(n: UplinkNodeModel): string {
+  return n.value ?? '--';
 }
 
 /** Sub line of a node as shown: its sub values joined by ` · `. */
-export function nodeSub(hass: HomeAssistant | undefined, nd: UplinkNode | null): string {
-  return nodeSubParts(hass, nd).join(' · ');
+export function nodeSub(n: UplinkNodeModel): string {
+  return n.subParts.join(' · ');
 }
 
 /** Network route(s): two nodes joined by an animated wire that breaks when the route is down. */
@@ -189,8 +185,8 @@ export class BoberUplinkCard extends UplinkCardLogic {
   private renderNode(n: UplinkNodeModel, cls: string): TemplateResult {
     return html`<div class="node ${cls}">
       <div class="nt">${n.title}</div>
-      <div class="nx w ell">${n.value ?? '--'}</div>
-      <div class="ns d ell">${n.subParts.join(' · ')}</div>
+      <div class="nx w ell">${nodeText(n)}</div>
+      <div class="ns d ell">${nodeSub(n)}</div>
     </div>`;
   }
 

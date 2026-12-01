@@ -1,6 +1,8 @@
+import { eventLineModels, lastEventMinutes } from 'bober-core/cards/event-log';
+import type { HomeAssistant } from 'bober-core/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberEventLogCard, eventLines, lastAgo } from '../src/cards/event-log';
+import { BoberEventLogCard, eventLook, lastAgoText } from '../src/cards/event-log';
 import { ent, hass, mountCard } from './helpers';
 
 afterEach(() => {
@@ -18,6 +20,12 @@ const flat = (el: Element | undefined) => (el?.textContent ?? '').replace(/\s+/g
 /** Local-time ISO-less string the Date constructor parses as local time. */
 const at = (y: number, mo: number, d: number, h = 0, mi = 0, s = 0) =>
   new Date(y, mo, d, h, mi, s).toISOString();
+
+/** The lines as the card renders them: the core's line models in the terminal look. */
+const eventLines = (events: unknown, quiet: string[], rows: number, h?: HomeAssistant) =>
+  eventLineModels(events, quiet, rows, h).map((m) => eventLook(m, h));
+/** The header's last-event text as the card renders it. */
+const lastAgo = (events: unknown, now: number) => lastAgoText(lastEventMinutes(events, now));
 
 describe('eventLines', () => {
   const t = at(2026, 11, 5, 7, 3, 9);

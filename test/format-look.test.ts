@@ -1,7 +1,7 @@
 import type { HomeAssistant } from 'bober-core/types';
 import { describe, expect, it } from 'vitest';
 
-import { agoShortText, agoText, agoWords, dayMonthText, levelTag } from '../src/shared/format';
+import { agoShortText, agoWords, dayMonthText, levelTag } from '../src/shared/format';
 import { hass } from './helpers';
 
 const NOW = Date.parse('2026-11-29T12:00:00Z');
@@ -16,18 +16,6 @@ describe('terminal format look', () => {
       'FAIL',
       'N/A',
     ]);
-  });
-
-  it('agoText', () => {
-    expect(agoText('2026-11-29T11:59:40Z', NOW)).toBe('JUST NOW');
-    expect(agoText('2026-11-29T11:55:00Z', NOW)).toBe('5M AGO');
-    expect(agoText('2026-11-29T09:00:00Z', NOW)).toBe('3H AGO');
-    expect(agoText('2026-11-27T12:00:00Z', NOW)).toBe('2D AGO');
-    expect(agoText('2026-11-29T12:05:00Z', NOW)).toBe('JUST NOW');
-    expect(agoText('never', NOW)).toBe('NEVER');
-    expect(agoText('', NOW)).toBe('');
-    expect(agoText(null, NOW)).toBe('--');
-    expect(agoText(undefined, NOW)).toBe('--');
   });
 
   it('agoWords', () => {

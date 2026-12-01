@@ -1,7 +1,21 @@
+import { nodeSubParts, nodeValue, type UplinkNode } from 'bober-core/cards/uplink';
+import type { HomeAssistant } from 'bober-core/types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberUplinkCard, nodeSub, nodeText } from '../src/cards/uplink';
+import * as look from '../src/cards/uplink';
+import { BoberUplinkCard } from '../src/cards/uplink';
 import { collectActions, ent, hass, mountCard, root } from './helpers';
+
+/** A node's model as the core builds it for the render (title aside). */
+const node = (hs: HomeAssistant | undefined, nd: UplinkNode | null) => ({
+  title: '',
+  value: nodeValue(hs, nd),
+  subParts: nodeSubParts(hs, nd),
+});
+const nodeText = (hs: HomeAssistant | undefined, nd: UplinkNode | null) =>
+  look.nodeText(node(hs, nd));
+const nodeSub = (hs: HomeAssistant | undefined, nd: UplinkNode | null) =>
+  look.nodeSub(node(hs, nd));
 
 afterEach(() => {
   document.body.replaceChildren();

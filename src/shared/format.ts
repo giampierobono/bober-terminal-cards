@@ -20,16 +20,6 @@ export function agoWords(a: Ago): string {
 }
 
 /**
- * Relative time such as `5M AGO` (see {@link agoWords}); `--` when `t` is missing, and an
- * unparseable `t` upper-cased.
- */
-export function agoText(t: string | null | undefined, now: number): string {
-  if (t === null || t === undefined) return '--';
-  const a = ago(t, now);
-  return a ? agoWords(a) : t.toUpperCase();
-}
-
-/**
  * Short relative time in the gallery's lower-case wording: `5m ago`, `2h ago`, `2d ago`
  * (no "just now": under a minute is `0m ago` or `1m ago`). A missing or unparseable
  * timestamp is `no data`.

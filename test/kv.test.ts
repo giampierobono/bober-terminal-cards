@@ -77,6 +77,23 @@ describe('kvLook', () => {
   });
 });
 
+describe('kv ago rows as rendered', () => {
+  it('relative times, future times, unparseable and missing values', () => {
+    const NOW = Date.parse('2026-11-29T12:00:00Z');
+    const ago: KvRow = { entity: 's.a', label: 'L', format: 'ago' };
+    const text = (s?: HassEntity) => kvLook(kvRowModel(ago, s, NOW)).text;
+    expect(text(st('2026-11-29T11:59:40Z'))).toBe('JUST NOW');
+    expect(text(st('2026-11-29T11:55:00Z'))).toBe('5M AGO');
+    expect(text(st('2026-11-29T09:00:00Z'))).toBe('3H AGO');
+    expect(text(st('2026-11-27T12:00:00Z'))).toBe('2D AGO');
+    expect(text(st('2026-11-29T12:05:00Z'))).toBe('JUST NOW');
+    expect(text(st('never'))).toBe('NEVER');
+    expect(text(undefined)).toBe('--');
+    const attr: KvRow = { ...ago, attribute: 'last' };
+    expect(kvLook(kvRowModel(attr, st('x'), NOW)).text).toBe('--');
+  });
+});
+
 describe('bober-terminal-kv', () => {
   const cfg = {
     title: 'SYS',
