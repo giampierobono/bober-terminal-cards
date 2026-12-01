@@ -165,6 +165,17 @@ describe('bober-terminal-header', () => {
     expect(await stamp({ date_format: 'YMD', time_format: '12' })).toBe('2026/11/30 2:05:09 PM');
   });
 
+  it('upper-cases the stamp of a locale with a lower-case day period', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date(2026, 10, 30, 14, 5, 9));
+    const card = await mountCard<BoberHeaderCard>(
+      'bober-terminal-header',
+      {},
+      hass(states({}), { locale: { language: 'es', time_format: '12' } }),
+    );
+    expect(text(card, '.stamp')).toBe('30/11/2026 2:05:09 P. M.');
+  });
+
   it('keeps the stamp on one line', () => {
     const css = (BoberHeaderCard.styles as { cssText: string }[]).map((s) => s.cssText).join('\n');
     expect(css).toMatch(/\.stamp\s*\{[^}]*white-space:\s*nowrap/);
