@@ -152,7 +152,8 @@ export class BoberHeaderCard extends HeaderCardLogic {
         >
       </div>
       <div class="status">
-        <span class="verdict">${verdict}</span><span class="stamp d">${up}${m.timeText}</span>
+        <span class="verdict">${verdict}</span
+        ><span class="stamp d">${up}${m.timeText.toUpperCase()}</span>
       </div>`;
   }
 }

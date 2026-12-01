@@ -1,10 +1,11 @@
 import { type BoberTileConfig, TileCardLogic } from 'bober-core/cards/tile';
-import { levelClass, levelTag } from 'bober-core/format';
+import { levelClass } from 'bober-core/format';
 import { renderIcon } from 'bober-core/icon';
 import { registerCard } from 'bober-core/register';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
+import { levelTag } from '../shared/format';
 import { boberStyles, iconStyles } from '../shared/styles';
 
 export class BoberTileCard extends TileCardLogic {

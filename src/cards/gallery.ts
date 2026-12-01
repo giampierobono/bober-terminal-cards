@@ -1,10 +1,10 @@
 import { GalleryCardLogic, type GalleryImage } from 'bober-core/cards/gallery';
-import { formatAgoShort } from 'bober-core/format';
 import { press } from 'bober-core/press';
 import { registerCard } from 'bober-core/register';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
+import { agoShortText } from '../shared/format';
 import { renderTitle } from '../shared/panel';
 import { boberStyles } from '../shared/styles';
 
@@ -80,7 +80,7 @@ export class BoberGalleryCard extends GalleryCardLogic {
         <span class="d empty" aria-hidden=${src ? 'true' : nothing}>NO DATA</span>
       </div>
       <div class="cap">
-        <span class="w ell">${label}</span><span class="d">${formatAgoShort(updated, now)}</span>
+        <span class="w ell">${label}</span><span class="d">${agoShortText(updated, now)}</span>
       </div>
     </div>`;
   }

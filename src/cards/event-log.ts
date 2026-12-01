@@ -5,12 +5,13 @@ import {
   type EventStatus,
   lastEventMinutes,
 } from 'bober-core/cards/event-log';
-import { formatClock, formatDayMonth } from 'bober-core/format';
+import { formatClock } from 'bober-core/format';
 import { registerCard } from 'bober-core/register';
 import type { HomeAssistant } from 'bober-core/types';
 import { css, html, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
+import { dayMonthText } from '../shared/format';
 import { boberStyles } from '../shared/styles';
 
 /** One rendered log line; `daySep` is set on the first line of a new day. */
@@ -42,7 +43,7 @@ export function eventLook(m: EventLineModel, hass?: HomeAssistant): EventLine {
     to: (m.to ?? '—').toUpperCase(),
     cls: STATUS_CLASS[m.status],
   };
-  if (m.newDay) line.daySep = formatDayMonth(hass, m.at);
+  if (m.newDay) line.daySep = dayMonthText(hass, m.at);
   return line;
 }
 

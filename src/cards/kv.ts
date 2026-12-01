@@ -4,18 +4,34 @@ import type { ColorClass } from 'bober-core/types';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
+import { agoWords } from '../shared/format';
 import { renderTitle } from '../shared/panel';
 import { boberStyles } from '../shared/styles';
 
 const STATUS_CLASS: Record<KvStatus, ColorClass> = { good: 'g', bad: 'r', dead: 'd', normal: 'w' };
 
+/** The shown text of a present value, by its kind. */
+function kvText(m: KvRowModel, text: string): string {
+  switch (m.kind) {
+    case 'state':
+      return text.replace(/_/g, ' ').toUpperCase();
+    case 'ago':
+      return m.ago ? agoWords(m.ago) : text.toUpperCase();
+    case 'date':
+      return text.toUpperCase();
+    case 'value':
+      return text;
+  }
+}
+
 /**
- * A row as shown: `--` for a missing value, plain states and numbers with underscores
- * as spaces and upper-cased, and the colour class of its status.
+ * A row as shown: `--` for a missing value; plain states and numbers with underscores
+ * as spaces and upper-cased; relative times as `5M AGO`; dates and unparseable times
+ * upper-cased; `raw` and `scale`/`decimals` values as they are; and the colour class of
+ * its status.
  */
 export function kvLook(m: KvRowModel): { text: string; unit: string; cls: ColorClass } {
-  const text =
-    m.text === null ? '--' : m.humanize ? m.text.replace(/_/g, ' ').toUpperCase() : m.text;
+  const text = m.text === null ? '--' : kvText(m, m.text);
   return { text, unit: m.unit, cls: STATUS_CLASS[m.status] };
 }
 

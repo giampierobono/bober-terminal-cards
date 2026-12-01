@@ -16,18 +16,40 @@ describe('kvLook', () => {
   it('shows a missing value as --, humanizes plain states, maps the status to a class', () => {
     const m = (o: Partial<KvRowModel>): KvRowModel => ({
       text: 'x',
-      humanize: false,
+      kind: 'value',
+      ago: null,
       unit: '',
       status: 'normal',
       ...o,
     });
     expect(kvLook(m({ text: null, status: 'dead' }))).toEqual({ text: '--', unit: '', cls: 'd' });
-    expect(kvLook(m({ text: 'not_home', humanize: true })).text).toBe('NOT HOME');
+    expect(kvLook(m({ text: 'not_home', kind: 'state' })).text).toBe('NOT HOME');
     expect(kvLook(m({ text: 'not_home' })).text).toBe('not_home');
     expect(kvLook(m({ unit: 'W' })).unit).toBe('W');
     expect(kvLook(m({ status: 'good' })).cls).toBe('g');
     expect(kvLook(m({ status: 'bad' })).cls).toBe('r');
     expect(kvLook(m({ status: 'normal' })).cls).toBe('w');
+  });
+
+  it('words relative times and upper-cases dates and unparseable times', () => {
+    const m = (o: Partial<KvRowModel>): KvRowModel => ({
+      text: 'x',
+      kind: 'ago',
+      ago: null,
+      unit: '',
+      status: 'normal',
+      ...o,
+    });
+    expect(kvLook(m({ ago: { value: 5, unit: 'm', justNow: false } })).text).toBe('5M AGO');
+    expect(kvLook(m({ ago: { value: 3, unit: 'h', justNow: false } })).text).toBe('3H AGO');
+    expect(kvLook(m({ ago: { value: 2, unit: 'd', justNow: false } })).text).toBe('2D AGO');
+    expect(kvLook(m({ ago: { value: 0, unit: 'm', justNow: true } })).text).toBe('JUST NOW');
+    expect(kvLook(m({ text: 'never' })).text).toBe('NEVER');
+    expect(kvLook(m({ text: null })).text).toBe('--');
+    expect(kvLook(m({ kind: 'date', text: '11/30/2026, 2:05 pm' })).text).toBe(
+      '11/30/2026, 2:05 PM',
+    );
+    expect(kvLook(m({ kind: 'date', text: 'not_a_date' })).text).toBe('NOT_A_DATE');
   });
 
   it('pins the shown text of a row model', () => {
@@ -44,6 +66,14 @@ describe('kvLook', () => {
       unit: '',
       cls: 'd',
     });
+    const ago: KvRow = { entity: 's.a', label: 'L', format: 'ago' };
+    expect(look(ago, st('2026-11-29T11:55:00Z')).text).toBe('5M AGO');
+    expect(look(ago, st('2026-11-29T11:59:40Z')).text).toBe('JUST NOW');
+    expect(look(ago, st('never')).text).toBe('NEVER');
+    expect(look(ago, undefined).text).toBe('--');
+    const date: KvRow = { entity: 's.a', label: 'L', format: 'date' };
+    expect(look(date, st('garbage')).text).toBe('GARBAGE');
+    expect(look(date, st('1700000000')).text).toMatch(/^11\/1\d\/2023, \d\d?:\d\d [AP]M$/);
   });
 });
 
