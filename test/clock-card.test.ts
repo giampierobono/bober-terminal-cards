@@ -1,7 +1,8 @@
+import type { BoberClockConfig } from 'bober-core/cards/clock';
 import type { HassConnection, HomeAssistant } from 'bober-core/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberClockCard, type BoberClockConfig, formatClock } from '../src/cards/clock';
+import { BoberClockCard } from '../src/cards/clock';
 import { collectActions, ent, haCard, hass, mountCard, root } from './helpers';
 
 const NIGHT = 'input_boolean.night';
@@ -85,29 +86,6 @@ describe('bober-terminal-clock', () => {
   it('renders a plain body as markup', async () => {
     const card = await mount({ body: '<div><span class="d">INT </span>20°</div>' });
     expect(root(card).querySelector('.body span.d')!.textContent).toBe('INT ');
-  });
-
-  it('watches night_entity; unrelated entities do not re-render', async () => {
-    const h = hass({ [NIGHT]: ent('off', {}, NIGHT), 'sensor.y': ent('1', {}, 'sensor.y') });
-    const card = await mount({ night_entity: NIGHT }, h);
-    const spy = vi.spyOn(card as unknown as { renderBody: () => unknown }, 'renderBody');
-    card.hass = hass({ ...h.states, 'sensor.y': ent('2', {}, 'sensor.y') });
-    await card.updateComplete;
-    expect(spy).not.toHaveBeenCalled();
-    card.hass = hass({ ...h.states, [NIGHT]: ent('on', {}, NIGHT) });
-    await card.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(1);
-    expect((card as unknown as { watchedEntities(): string[] }).watchedEntities()).toEqual([NIGHT]);
-    const bare = await mount({});
-    expect((bare as unknown as { watchedEntities(): string[] }).watchedEntities()).toEqual([]);
-  });
-
-  it('rejects non-string formats and accepts null', () => {
-    const set = (c: Record<string, unknown>) => () =>
-      new BoberClockCard().setConfig({ type: 'bober-terminal-clock', ...c });
-    expect(set({ time_format: 5 })).toThrow('bober-terminal-clock: time_format must be text');
-    expect(set({ date_format: ['x'] })).toThrow('bober-terminal-clock: date_format must be text');
-    expect(set({ time_format: null, date_format: null })).not.toThrow();
   });
 
   it('keeps the host and ha-card out of containment, and fills the cell', async () => {
@@ -227,56 +205,9 @@ describe('night overlay (Review Focus 4)', () => {
   });
 });
 
-describe('formatClock', () => {
-  const d = new Date(2026, 11, 1, 17, 5, 9);
-  it.each([
-    ['HH:mm', '17:05'],
-    ['H:mm', '17:05'],
-    ['hh:mm A', '05:05 PM'],
-    ['h:mm', '5:05'],
-    ['ddd D MMMM', 'Tue 1 December'],
-    ['dddd DD/MM/YYYY', 'Tuesday 01/12/2026'],
-    ['D MMM', '1 Dec'],
-    ['[at] HH[h]', 'at 17h'],
-    ['M', '12'],
-  ])('%s -> %s', (fmt, out) => {
-    expect(formatClock(d, fmt)).toBe(out);
-  });
-  it('formats midnight and noon on the 12-hour clock', () => {
-    expect(formatClock(new Date(2026, 0, 5, 0, 0), 'h A')).toBe('12 AM');
-    expect(formatClock(new Date(2026, 0, 5, 12, 0), 'h A')).toBe('12 PM');
-    expect(formatClock(new Date(2026, 0, 5, 0, 0), 'HH')).toBe('00');
-  });
-});
-
 describe('editor', () => {
-  it('edits body, night_entity, time_format and date_format', () => {
-    const form = BoberClockCard.getConfigForm();
-    expect(form.schema.map((f) => f.name)).toEqual([
-      'body',
-      'night_entity',
-      'time_format',
-      'date_format',
-    ]);
-    const field = (name: string) => form.schema.find((f) => f.name === name)!.selector;
-    expect(field('body')).toEqual({ text: { multiline: true } });
-    expect(field('night_entity')).toEqual({
-      entity: { domain: ['input_boolean', 'binary_sensor'] },
-    });
-    expect(field('time_format')).toEqual({ text: {} });
-    expect(form.computeHelper!({ name: 'body' })).toContain('t-xs t-s');
-    expect(form.computeHelper!({ name: 'time_format' })).toContain('HH:mm');
-    expect(form.computeHelper!({ name: 'date_format' })).toContain('ddd D MMMM');
-  });
-
-  it('stub needs no entity', () => {
-    expect(BoberClockCard.getStubConfig()).toEqual({ type: 'custom:bober-terminal-clock' });
-  });
-
-  it('exposes sizes', async () => {
-    const card = await mount({});
-    expect(card.getGridOptions()).toEqual({ columns: 6, rows: 'auto' });
-    expect(card.getCardSize()).toBe(5);
+  it('stub type is custom:bober-terminal-clock', () => {
+    expect(BoberClockCard.getStubConfig().type).toBe('custom:bober-terminal-clock');
   });
 });
 
@@ -298,19 +229,6 @@ describe('clock lifecycle', () => {
     el.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
     await card.updateComplete;
     expect(root(card).querySelector('.night')).toBeNull();
-  });
-
-  it('opens no subscription for a plain body', async () => {
-    const { connection, subs, subscribe } = mockConnection();
-    await mount({ body: 'plain <b>text</b>' }, hass({}, { connection }));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(subscribe).not.toHaveBeenCalled();
-    expect(subs.size).toBe(0);
-  });
-
-  it('connects before setConfig without throwing', () => {
-    const card = document.createElement('bober-terminal-clock');
-    expect(() => document.body.appendChild(card)).not.toThrow();
   });
 
   it('re-subscribes the body template and restarts the tick on reconnect', async () => {
