@@ -1,7 +1,7 @@
 import type { HomeAssistant } from 'bober-core/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberCameraCard, cameraLive, INNER_CARD_MOD } from '../src/cards/camera';
+import { BoberCameraCard, INNER_CARD_MOD } from '../src/cards/camera';
 import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 /** Stand-in for hui-picture-entity-card: records its config and every `hass` set. */
@@ -75,19 +75,6 @@ async function mount(config: Record<string, unknown> = {}, camState: string | nu
   await settle(c);
   return c;
 }
-
-describe('cameraLive', () => {
-  it('is true for streaming, recording and idle (a working camera that is not streaming)', () => {
-    expect(cameraLive('streaming')).toBe(true);
-    expect(cameraLive('recording')).toBe(true);
-    expect(cameraLive('idle')).toBe(true);
-  });
-  it('is false for dead states and a missing state', () => {
-    for (const s of ['unavailable', 'unknown', 'off', undefined]) {
-      expect(cameraLive(s)).toBe(false);
-    }
-  });
-});
 
 describe('bober-terminal-camera', () => {
   it('shows REC and the label when live, plus the friendly name and state', async () => {
@@ -174,121 +161,11 @@ describe('bober-terminal-camera', () => {
     expect(last(created[0].hassSets)).toBe(c.hass);
   });
 
-  it('keeps the same inner card across hass updates and clock ticks, only setting its hass', async () => {
-    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
-    const c = await mount({ ptz: PTZ });
-    const inner = created[0];
-    const before = inner.hassSets.length;
-    for (let i = 0; i < 10; i++) {
-      // Alternate a watched change (re-renders) with an unrelated one (no render).
-      const prev = c.hass!.states;
-      const h =
-        i % 2
-          ? hass({ ...prev, [CAM]: ent(i % 4 === 1 ? 'idle' : 'streaming', {}, CAM) })
-          : hass({ ...prev, 'sensor.other': ent(String(i), {}, 'sensor.other') });
-      c.hass = h;
-      await c.updateComplete;
-      expect(last(inner.hassSets)).toBe(h);
-      vi.advanceTimersByTime(1000);
-      await c.updateComplete;
-    }
-    expect(createCardElement).toHaveBeenCalledTimes(1);
-    expect(inner.hassSets.length - before).toBe(10);
-    expect(root(c).querySelector('fake-picture-card')).toBe(inner);
-    expect(inner.isConnected).toBe(true);
-  });
-
-  it('recreates the inner card only when entity or aspect change', async () => {
-    const c = await mount();
-    c.setConfig({ type: 'bober-terminal-camera', entity: CAM, label: 'X' });
-    await settle(c);
-    expect(createCardElement).toHaveBeenCalledTimes(1);
-    c.setConfig({ type: 'bober-terminal-camera', entity: CAM, aspect: '1x1' });
-    await settle(c);
-    expect(createCardElement).toHaveBeenCalledTimes(2);
-    expect(root(c).querySelector('fake-picture-card')).toBe(created[1]);
-    expect(created[1].config.aspect_ratio).toBe('1x1');
-    c.hass = hass({ ...states('streaming'), 'camera.other': ent('streaming', {}, 'camera.other') });
-    c.setConfig({ type: 'bober-terminal-camera', entity: 'camera.other', aspect: '1x1' });
-    await settle(c);
-    expect(createCardElement).toHaveBeenCalledTimes(3);
-    expect(created[2].config.entity).toBe('camera.other');
-    expect(root(c).querySelectorAll('fake-picture-card').length).toBe(1);
-  });
-
-  it('creates no stream card for an offline camera', async () => {
-    for (const st of ['unavailable', 'unknown', 'off']) {
-      const c = await mount({}, st);
-      expect(root(c).querySelector('fake-picture-card')).toBeNull();
-      expect(root(c).querySelector('.cam .placeholder')).not.toBeNull();
-    }
-    const missing = await mount({}, null);
-    expect(root(missing).querySelector('fake-picture-card')).toBeNull();
-    expect(createCardElement).not.toHaveBeenCalled();
-  });
-
-  it('removes the stream card when the camera goes offline and recreates it when it is back', async () => {
-    const c = await mount();
-    expect(root(c).querySelector('fake-picture-card')).toBe(created[0]);
-    c.hass = hass(states('unavailable'));
-    await settle(c);
-    expect(root(c).querySelector('fake-picture-card')).toBeNull();
-    expect(root(c).querySelector('.cam .placeholder')).not.toBeNull();
-    expect(createCardElement).toHaveBeenCalledTimes(1);
-    c.hass = hass(states('streaming'));
-    await settle(c);
-    expect(createCardElement).toHaveBeenCalledTimes(2);
-    expect(root(c).querySelector('fake-picture-card')).toBe(created[1]);
-  });
-
-  it('a camera that goes offline while the stream card loads gets none', async () => {
-    let resolve: (v: unknown) => void = () => undefined;
-    (window as HelperWindow).loadCardHelpers = () =>
-      new Promise((r) => {
-        resolve = r as (v: unknown) => void;
-      });
-    const c = await mountCard<BoberCameraCard>(
-      'bober-terminal-camera',
-      { entity: CAM },
-      hass(states('streaming')),
-    );
-    c.hass = hass(states('unavailable'));
-    await c.updateComplete;
-    resolve({ createCardElement });
-    await settle(c);
-    expect(root(c).querySelector('fake-picture-card')).toBeNull();
-  });
-
   it('renders a black placeholder without loadCardHelpers and does not throw', async () => {
     delete (window as HelperWindow).loadCardHelpers;
     const c = await mount();
     expect(root(c).querySelector('.cam .placeholder')).not.toBeNull();
     expect(text(c, '.top > span')).toBe('● REC · CAM');
-  });
-
-  it('keeps the placeholder when loadCardHelpers rejects', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    (window as HelperWindow).loadCardHelpers = () => Promise.reject(new Error('boom'));
-    const c = await mount();
-    expect(root(c).querySelector('.cam .placeholder')).not.toBeNull();
-  });
-
-  it('does not retry a rejected loader on clock ticks, only when entity or aspect change', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const load = vi.fn(() => Promise.reject(new Error('boom')));
-    (window as HelperWindow).loadCardHelpers = load;
-    const c = await mount();
-    for (let i = 0; i < 3; i++) {
-      vi.advanceTimersByTime(1000);
-      await settle(c);
-    }
-    expect(load).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledTimes(1);
-    c.setConfig({ type: 'bober-terminal-camera', entity: CAM, aspect: '4x3' });
-    await settle(c);
-    expect(load).toHaveBeenCalledTimes(2);
-    expect(warn).toHaveBeenCalledTimes(2);
   });
 
   it('PTZ buttons press their entity and fire no hass-action', async () => {
@@ -344,47 +221,10 @@ describe('bober-terminal-camera', () => {
     expect(root(c).querySelectorAll<HTMLButtonElement>('.ptz button')[2].disabled).toBe(true);
   });
 
-  it('watches the camera and the PTZ entities, and re-renders only for them', async () => {
-    // The 1 s HUD clock must not tick into the render count.
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-    const c = await mount({ ptz: PTZ });
-    const watched = (c as unknown as { watchedEntities(): string[] }).watchedEntities();
-    expect(watched).toEqual([CAM, PTZ.left, PTZ.right, PTZ.up, PTZ.down]);
-    const spy = vi.spyOn(c as unknown as { renderBody(): unknown }, 'renderBody');
-    const same = c.hass!.states;
-    c.hass = hass({ ...same, 'sensor.other': ent('1', {}, 'sensor.other') });
-    await c.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(0);
-    c.hass = hass({ ...same, [PTZ.up]: ent('unavailable', {}, PTZ.up) });
-    await c.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
-
-  it('validates entity and ptz', () => {
-    const card = new BoberCameraCard();
-    expect(() => card.setConfig({ type: 'bober-terminal-camera' } as never)).toThrow(/entity/);
-    expect(() =>
-      card.setConfig({ type: 'bober-terminal-camera', entity: CAM, ptz: ['x'] } as never),
-    ).toThrow(/ptz/);
-    expect(() =>
-      card.setConfig({ type: 'bober-terminal-camera', entity: CAM, ptz: 'x' } as never),
-    ).toThrow(/ptz/);
-    expect(() =>
-      card.setConfig({ type: 'bober-terminal-camera', entity: CAM, ptz: null }),
-    ).not.toThrow();
-  });
-
-  it('has an editor schema and a stub config', () => {
-    const form = BoberCameraCard.getConfigForm();
-    expect(form.schema.map((f) => f.name)).toEqual(['entity', 'label', 'aspect']);
-    expect(form.computeHelper?.({ name: 'entity' })).toMatch(/YAML/);
-    expect(form.computeHelper?.({ name: 'label' })).toBeUndefined();
-    const stub = BoberCameraCard.getStubConfig(
-      hass({ 'light.k': ent('on', {}, 'light.k'), 'camera.c': ent('idle', {}, 'camera.c') }),
-    );
-    expect(stub).toMatchObject({ type: 'custom:bober-terminal-camera', entity: 'camera.c' });
-    expect(
-      BoberCameraCard.getStubConfig(hass({ 'light.k': ent('on', {}, 'light.k') })),
-    ).toMatchObject({ entity: 'camera.example' });
+  it('stub type is custom:bober-terminal-camera', () => {
+    expect(BoberCameraCard.getStubConfig(hass({}))).toMatchObject({
+      type: 'custom:bober-terminal-camera',
+      label: 'CAM',
+    });
   });
 });

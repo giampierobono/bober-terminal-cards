@@ -1,77 +1,14 @@
-import { BoberBaseCard } from 'bober-core/base-card';
-import {
-  computeLabel,
-  entityField,
-  firstEntityOf,
-  type HaConfigForm,
-  textField,
-} from 'bober-core/editor';
+import { CameraCardLogic, type CameraPtz } from 'bober-core/cards/camera';
 import { formatClock } from 'bober-core/format';
 import { press } from 'bober-core/press';
 import { registerCard } from 'bober-core/register';
-import { callService } from 'bober-core/services';
-import type { HomeAssistant } from 'bober-core/types';
-import { css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
 import { boberStyles, panelStyles } from '../shared/styles';
 
-export interface CameraPtz {
-  left?: string;
-  right?: string;
-  up?: string;
-  down?: string;
-}
-
-export interface BoberCameraConfig {
-  type: string;
-  entity: string;
-  label?: string;
-  /** `aspect_ratio` of the stream, e.g. `16x9` (default), `4x3` or `56%`. */
-  aspect?: string;
-  /** `button.*` or `input_button.*` entities pressed by the pan/tilt pad. */
-  ptz?: CameraPtz | null;
-}
-
-/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
-export const CONFIG_KEYS = [
-  'entity',
-  'label',
-  'aspect',
-  'ptz',
-] as const satisfies readonly (keyof BoberCameraConfig)[];
-
-// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
-export type ConfigKeysComplete<
-  T extends true = [
-    Exclude<keyof BoberCameraConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
-  ] extends [never]
-    ? true
-    : false,
-> = T;
-
-/** The slice of a Lovelace card element that the camera card drives. */
-interface InnerCard extends HTMLElement {
-  hass?: HomeAssistant;
-}
-
-interface CardHelpers {
-  createCardElement(config: Record<string, unknown>): InnerCard;
-}
-
-declare global {
-  interface Window {
-    /** Home Assistant's card helpers loader; absent outside Home Assistant. */
-    loadCardHelpers?: () => Promise<CardHelpers>;
-  }
-}
-
-const DEAD_STATES = ['unavailable', 'unknown', 'off'];
-
-/** Whether a camera state means a live picture (anything but a dead state; `idle` is a working camera that is not streaming). */
-export function cameraLive(state: string | undefined): boolean {
-  return state !== undefined && !DEAD_STATES.includes(state);
-}
+// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
+export { CONFIG_KEYS } from 'bober-core/cards/camera';
 
 const PTZ_BUTTONS: { key: keyof CameraPtz; icon: string; title: string }[] = [
   { key: 'left', icon: '◀', title: 'pan left' },
@@ -89,26 +26,8 @@ export const INNER_CARD_MOD = 'ha-card::before { display: none; }';
  * card, created once and only fed `hass` afterwards; the HUD re-renders beside
  * it without touching it.
  */
-export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
-  static getConfigForm(): HaConfigForm {
-    return {
-      schema: [entityField(), textField('label'), textField('aspect')],
-      computeLabel,
-      computeHelper: (s: { name: string }) =>
-        s.name === 'entity'
-          ? 'The PTZ buttons are edited in YAML (use the code editor).'
-          : undefined,
-    };
-  }
-
-  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const entity = firstEntityOf(hass, ['camera']);
-    return {
-      type: 'custom:bober-terminal-camera',
-      entity: entity ?? 'camera.example',
-      label: 'CAM',
-    };
-  }
+export class BoberCameraCard extends CameraCardLogic {
+  static cardType = 'bober-terminal-camera';
 
   static styles = [
     boberStyles,
@@ -233,127 +152,23 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
     `,
   ];
 
-  /** The picture-entity card, once created. */
-  private inner?: InnerCard;
-  /** `entity|aspect` of the inner card that exists or is being created. */
-  private innerKey?: string;
-  /** Key whose loader rejected; not retried (nor warned again) until the key changes. */
-  private failedKey?: string;
-
-  protected validateConfig(config: Partial<BoberCameraConfig>): void {
-    if (!config.entity || typeof config.entity !== 'string') {
-      throw new Error('entity is required (a camera entity)');
-    }
-    const ptz = config.ptz as unknown;
-    if (ptz != null && (typeof ptz !== 'object' || Array.isArray(ptz))) {
-      throw new Error('ptz must be a map of left, right, up and down button entities');
-    }
-  }
-
-  private ptz(): CameraPtz {
-    return this.config.ptz ?? {};
-  }
-
-  protected watchedEntities(): string[] {
-    const z = this.ptz();
-    return [this.config.entity, z.left, z.right, z.up, z.down].filter(
-      (id): id is string => typeof id === 'string' && id !== '',
-    );
-  }
-
-  /** The HUD clock shows seconds. */
-  protected tickMs(): number | null {
-    return 1000;
-  }
-
   protected cardClass(): string {
     return 'camera';
   }
 
-  getCardSize(): number {
-    return this.config.ptz ? 6 : 5;
-  }
-
-  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
-    return { columns: 12, rows: 'auto' };
-  }
-
   /**
-   * The stream needs every `hass`, also those that skip the HUD render (no
-   * watched entity changed), so it is forwarded before the base class decides.
+   * Hides a theme's card-mod `::before` overlay on the inner ha-card. Only read when
+   * card-mod is installed, which is also the only way a theme (e.g. Bober Terminal's
+   * card-mod-card) puts scanlines on this inner ha-card; the outer card already draws its own.
    */
-  protected shouldUpdate(changed: PropertyValues<this>): boolean {
-    if (changed.has('hass') && this.inner) this.inner.hass = this.hass;
-    return super.shouldUpdate(changed);
-  }
-
-  protected willUpdate(changed: PropertyValues<this>): void {
-    super.willUpdate(changed);
-    this.ensureInner();
-  }
-
-  private aspect(): string {
-    return this.config.aspect || '16x9';
-  }
-
-  /** Creates the picture-entity card when the camera is live and there is none yet or its entity or aspect changed. */
-  private ensureInner(): void {
-    // An offline camera has no stream: opening one makes Home Assistant's stream element
-    // reject `camera/capabilities` ("Camera not found"). Drop an existing card so its
-    // stream stops; a later render with a live camera creates it again.
-    if (!cameraLive(this.stateObj()?.state)) {
-      this.inner = undefined;
-      this.innerKey = undefined;
-      this.failedKey = undefined;
-      return;
-    }
-    const key = `${this.config.entity}|${this.aspect()}`;
-    if (key === this.innerKey || key === this.failedKey) return;
-    // Outside Home Assistant (tests, very old frontends) the placeholder stays;
-    // the key is left unset so a later render retries.
-    const load = window.loadCardHelpers;
-    if (typeof load !== 'function') return;
-    this.innerKey = key;
-    this.failedKey = undefined;
-    const config = {
-      type: 'picture-entity',
-      entity: this.config.entity,
-      camera_view: 'live',
-      show_name: false,
-      show_state: false,
-      aspect_ratio: this.aspect(),
-      tap_action: { action: 'more-info' },
-      // Only read when card-mod is installed, which is also the only way a theme
-      // (e.g. Bober Terminal's card-mod-card) puts scanlines on this inner ha-card;
-      // the outer card already draws its own.
-      card_mod: { style: INNER_CARD_MOD },
-    };
-    load()
-      .then((helpers) => {
-        if (this.innerKey !== key) return; // superseded by a newer config
-        const el = helpers.createCardElement(config);
-        el.hass = this.hass;
-        this.inner = el;
-        this.requestUpdate();
-      })
-      .catch((err: unknown) => {
-        if (this.innerKey === key) {
-          this.innerKey = undefined;
-          this.failedKey = key;
-        }
-        // eslint-disable-next-line no-console -- the stream has no UI for a failure other than staying black.
-        console.warn('bober: camera stream card could not be created', err);
-      });
+  protected innerCardMod(): string {
+    return INNER_CARD_MOD;
   }
 
   private renderHud(): TemplateResult {
     const c = this.config;
-    const e = this.stateObj();
-    const st = e ? e.state : 'unavailable';
-    const live = cameraLive(st);
+    const { live, state: st, name } = this.model();
     const d = new Date();
-    const fn = e?.attributes.friendly_name;
-    const name = typeof fn === 'string' && fn ? fn : c.entity;
     return html`<div class="hud ${live ? '' : 'down'}">
       <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span
       ><span class="corner br"></span>
@@ -377,21 +192,15 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
     </div>`;
   }
 
-  private pressPtz(id: string): void {
-    const domain = id.startsWith('input_button.') ? 'input_button' : 'button';
-    callService(this.hass, domain, 'press', { entity_id: id });
-  }
-
   private renderPtz(): TemplateResult | typeof nothing {
     const z = this.config.ptz;
     if (!z) return nothing;
     return html`<div class="ptz">
       <span class="d">PTZ</span>
       ${PTZ_BUTTONS.map(({ key, icon, title }) => {
-        const id = z[key];
-        if (!id) return html`<span></span>`;
-        const s = this.hass?.states[id];
-        const dead = !s || s.state === 'unavailable';
+        const btn = this.ptzButton(key);
+        if (!btn) return html`<span></span>`;
+        const { id, disabled: dead } = btn;
         return html`<button
           class="btn"
           title=${title}
@@ -418,7 +227,7 @@ export class BoberCameraCard extends BoberBaseCard<BoberCameraConfig> {
 
 registerCard(
   {
-    type: 'bober-terminal-camera',
+    type: BoberCameraCard.cardType,
     name: 'Bober Camera',
     description: 'Live camera with a HUD and an optional pan/tilt pad',
   },
