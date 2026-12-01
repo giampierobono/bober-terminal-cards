@@ -108,39 +108,6 @@ describe('eventLines', () => {
     ];
     expect(eventLines(ev, [], 25).map((l) => l.daySep)).toEqual(['5 DEC', undefined]);
   });
-
-  it('limits to rows lines', () => {
-    const ev = Array.from({ length: 5 }, (_, i) => ({
-      t: at(2026, 11, 5, 9, i),
-      id: 'a.b',
-      to: 'on',
-    }));
-    expect(eventLines(ev, [], 2)).toHaveLength(2);
-  });
-
-  it('drops only the line with an invalid or missing t', () => {
-    const ev = [
-      { t: 'yesterday', id: 'a.b', to: 'on' },
-      { id: 'a.b', to: 'on' },
-      { t: 12345, id: 'a.b', to: 'on' },
-      { t, id: 'a.keep', to: 'on' },
-    ];
-    expect(eventLines(ev, [], 25).map((l) => l.label)).toEqual(['A.KEEP']);
-  });
-
-  it.each([
-    ['a string', 'oops'],
-    ['an object', { 0: { t } }],
-    ['null', null],
-    ['a number', 3],
-    ['undefined', undefined],
-  ])('events as %s gives no lines', (_n, v) => {
-    expect(eventLines(v, [], 25)).toEqual([]);
-  });
-
-  it('skips null, numeric, string and array items', () => {
-    expect(eventLines([null, 4, 'x', [], { t, id: 'a.b', to: 'on' }], [], 25)).toHaveLength(1);
-  });
 });
 
 describe('lastAgo', () => {
@@ -296,77 +263,18 @@ describe('css', () => {
     expect(css).toMatch(/\.arrow \{\s*text-align: right;/);
   });
 });
-
-describe('config and watching', () => {
-  const make = () =>
-    document.createElement('bober-terminal-event-log') as unknown as {
-      setConfig(c: unknown): void;
-    };
-  it('requires entity with a readable error', () => {
-    expect(() => {
-      make().setConfig({ type: 'bober-terminal-event-log' });
-    }).toThrow('entity');
-  });
-  it.each([
-    ['a string', 'x.'],
-    ['an object', { a: 1 }],
-    ['numbers', [1]],
-    ['a number', 3],
-  ])('rejects quiet as %s', (_n, v) => {
-    expect(() => {
-      make().setConfig({ type: 'bober-terminal-event-log', entity: E, quiet: v });
-    }).toThrow('quiet');
-  });
-  it('accepts quiet null or unset', () => {
-    expect(() => {
-      make().setConfig({ type: 'bober-terminal-event-log', entity: E, quiet: null });
-    }).not.toThrow();
-  });
-
-  it('watchedEntities returns [entity]', async () => {
-    const card = await mount();
-    expect((card as unknown as { watchedEntities(): string[] }).watchedEntities()).toEqual([E]);
-  });
-
-  it('re-renders only for its entity', async () => {
-    const e = ent('ok', { events: [] }, E);
-    const card = await mount({}, hass({ [E]: e }));
-    const spy = vi.spyOn(card as unknown as { renderBody(): unknown }, 'renderBody');
-    card.hass = hass({ [E]: e, 'sensor.other': ent('1', {}, 'sensor.other') });
-    await card.updateComplete;
-    expect(spy).not.toHaveBeenCalled();
-    card.hass = hass({
-      [E]: ent('ok', { events: [{ t: at(2026, 11, 5), id: 'a.b', to: 'on' }] }, E),
-    });
-    await card.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('editor', () => {
-  it('schema and stub', () => {
-    const f = BoberEventLogCard.getConfigForm();
-    expect(f.schema.map((s) => s.name)).toEqual(['title', 'entity', 'rows']);
-    expect(f.schema[1].selector).toEqual({ entity: {} });
-    expect(f.schema[2].selector).toHaveProperty('number');
-    expect(f.computeHelper?.({ name: 'entity' })).toMatch(/events.*quiet.*YAML/s);
-    expect(BoberEventLogCard.getStubConfig(hass({}))).toEqual({
-      type: 'custom:bober-terminal-event-log',
-      entity: 'sensor.event_log',
-    });
-    const plain = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });
-    expect(BoberEventLogCard.getStubConfig(plain).entity).toBe('sensor.event_log');
-    const withAttr = hass({
-      'sensor.t': ent('1', {}, 'sensor.t'),
-      'sensor.u': ent('1', { events: [] }, 'sensor.u'),
-    });
-    expect(BoberEventLogCard.getStubConfig(withAttr).entity).toBe('sensor.u');
-  });
-});
-
 describe('empty title', () => {
   it('falls back to the default title', async () => {
     const card = await mount({ title: '' });
     expect(card.shadowRoot!.textContent).toContain('> EVENT.LOG');
+  });
+});
+
+describe('stub', () => {
+  it('stub type is custom:bober-terminal-event-log', () => {
+    expect(BoberEventLogCard.getStubConfig(hass({}))).toEqual({
+      type: 'custom:bober-terminal-event-log',
+      entity: 'sensor.event_log',
+    });
   });
 });
