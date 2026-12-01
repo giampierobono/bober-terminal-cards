@@ -144,4 +144,21 @@ describe('bober-terminal dashboard strategy', () => {
     expect(new Set(out!.views.map((v) => v.path)).size).toBe(52);
     expect(best).toBeLessThan(100);
   });
+
+  it('every header card is exactly type, prompt, command and sweep: true', async () => {
+    const cls = await load();
+    const h = hass(
+      { 'light.a': ent('on', {}, 'light.a'), 'light.loose': ent('on', {}, 'light.loose') },
+      {
+        areas: { alpha: { area_id: 'alpha', name: 'Alpha' } },
+        entities: { 'light.a': { entity_id: 'light.a', area_id: 'alpha' } },
+      },
+    );
+    const out = await cls.generate(CONFIG, h);
+    expect(out.views.map((v) => JSON.stringify(v.sections[0]?.cards))).toEqual([
+      '[{"type":"custom:bober-terminal-header","prompt":"bober@home:~$","command":"status","sweep":true}]',
+      '[{"type":"custom:bober-terminal-header","prompt":"bober@home:~$","command":"ls alpha","sweep":true}]',
+      '[{"type":"custom:bober-terminal-header","prompt":"bober@home:~$","command":"ls other","sweep":true}]',
+    ]);
+  });
 });

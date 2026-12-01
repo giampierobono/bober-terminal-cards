@@ -11,4 +11,6 @@ defineDashboardStrategy({
   name: 'Bober Terminal',
   description: 'Terminal-style dashboard generated from your areas and devices',
   copy: TERMINAL_COPY,
+  // Every header card of the generated views runs the terminal's view-wide sweep.
+  headerExtras: { sweep: true },
 });
