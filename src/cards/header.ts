@@ -1,135 +1,16 @@
-import { BoberBaseCard } from 'bober-core/base-card';
-import {
-  boolField,
-  computeLabel,
-  entityField,
-  firstEntityOf,
-  type HaConfigForm,
-  textField,
-} from 'bober-core/editor';
-import { formatTimestamp, toStateList } from 'bober-core/format';
+import { type BoberHeaderConfig, HeaderCardLogic, type HeaderIssue } from 'bober-core/cards/header';
 import { registerCard } from 'bober-core/register';
-import { TemplateController } from 'bober-core/template';
-import type { HomeAssistant } from 'bober-core/types';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
 import { boberStyles } from '../shared/styles';
 
-/** An entity that must be in state `ok` (default `on`), or must not be in a `bad` state. */
-export interface HeaderCheck {
-  entity: string;
-  message?: string;
-  ok?: string;
-  bad?: string[];
-}
+// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
+export { CONFIG_KEYS } from 'bober-core/cards/header';
 
-/**
- * A numeric bound: the message shows at or below `min` / at or above `max`.
- * `min_entity` / `max_entity` (+ `offset`) take the bound from another entity.
- */
-export interface HeaderLimit {
-  entity: string;
-  min?: number;
-  max?: number;
-  min_entity?: string;
-  max_entity?: string;
-  offset?: number;
-  message?: string;
-}
-
-export interface BoberHeaderConfig {
-  type: string;
-  entity?: string;
-  prompt?: string;
-  command?: string;
-  tagline?: string;
-  /** Plain text or a Home Assistant template (`{{ ... }}` / `{% ... %}`). */
-  meta?: string;
-  health_entity?: string;
-  checks?: HeaderCheck[];
-  limits?: HeaderLimit[];
-  problems_entity?: string;
-  uptime_entity?: string;
-  sweep?: boolean;
-}
-
-/** Every documented top-level option; `test/docs.test.ts` checks the card doc names each. */
-export const CONFIG_KEYS = [
-  'entity',
-  'prompt',
-  'command',
-  'tagline',
-  'meta',
-  'health_entity',
-  'checks',
-  'limits',
-  'problems_entity',
-  'uptime_entity',
-  'sweep',
-] as const satisfies readonly (keyof BoberHeaderConfig)[];
-
-// The default of `T` must be `true`: a key missing from CONFIG_KEYS makes this a type error.
-export type ConfigKeysComplete<
-  T extends true = [
-    Exclude<keyof BoberHeaderConfig, 'type' | (typeof CONFIG_KEYS)[number]>,
-  ] extends [never]
-    ? true
-    : false,
-> = T;
-
-/** State of `id`, or `unknown` when the id is empty or the entity is missing. */
-function stateOf(hass: HomeAssistant | undefined, id: string | undefined): string {
-  const s = id ? hass?.states[id] : undefined;
-  return s ? s.state : 'unknown';
-}
-
-/** An empty YAML list item (`- `) parses as null. */
-const items = <T>(list: T[] | undefined): (T | null)[] => list ?? [];
-
-/** A configured number, or `NaN` when unset. */
-function bound(value: unknown): number {
-  return value === undefined || value === null || value === '' ? NaN : Number(value);
-}
-
-/** Problem states of `problems_entity` that mean "no fault". */
-const NO_PROBLEM = ['none', 'unknown', 'unavailable', ''];
-
-/**
- * The issues the header lists: failed checks, crossed limits and the problems
- * entity's fault, in that order (template `hk_header`).
- */
-export function headerIssues(hass: HomeAssistant | undefined, c: BoberHeaderConfig): string[] {
-  const issues: string[] = [];
-  for (const check of items(c.checks)) {
-    if (!check?.entity) continue;
-    const s = stateOf(hass, check.entity);
-    const failed = check.bad
-      ? toStateList(check.bad).includes(s)
-      : s !== (toStateList(check.ok)[0] ?? 'on');
-    if (failed) issues.push(check.message || check.entity);
-  }
-  for (const l of items(c.limits)) {
-    if (!l?.entity) continue;
-    const v = parseFloat(stateOf(hass, l.entity));
-    const limit = (fixed: unknown, ent: string | undefined): number =>
-      ent ? parseFloat(stateOf(hass, ent)) + (bound(l.offset) || 0) : bound(fixed);
-    const lo = limit(l.min, l.min_entity);
-    const hi = limit(l.max, l.max_entity);
-    const below = !Number.isNaN(lo) && v <= lo;
-    const above = !Number.isNaN(hi) && v >= hi;
-    if (!Number.isNaN(v) && (below || above)) issues.push(l.message || l.entity);
-  }
-  if (c.problems_entity) {
-    const fault = stateOf(hass, c.problems_entity);
-    if (!NO_PROBLEM.includes(fault)) issues.push(`FAULT: ${fault.toUpperCase()}`);
-  }
-  return issues;
-}
-
-/** True without a `health_entity`, or while it is `on`. */
-export function headerHealthy(hass: HomeAssistant | undefined, c: BoberHeaderConfig): boolean {
-  return !c.health_entity || stateOf(hass, c.health_entity) === 'on';
+/** The terminal text of an issue: its message, or `FAULT: <STATE>` for the problems entity. */
+export function issueText(i: HeaderIssue): string {
+  return i.kind === 'fault' ? `FAULT: ${i.state.toUpperCase()}` : i.text;
 }
 
 /**
@@ -142,34 +23,8 @@ const sweepers: BoberHeaderCard[] = [];
 const owner = (): BoberHeaderCard | undefined => sweepers[0];
 
 /** Shell-prompt banner with a global verdict; draws the view-wide sweep band. */
-export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
-  static getConfigForm(): HaConfigForm {
-    return {
-      schema: [
-        textField('prompt'),
-        textField('command'),
-        textField('tagline'),
-        textField('meta'),
-        entityField('health_entity'),
-        entityField('problems_entity'),
-        entityField('uptime_entity'),
-        boolField('sweep'),
-      ],
-      computeLabel,
-      computeHelper: (s: { name: string }) =>
-        s.name === 'prompt'
-          ? 'Checks and limits are edited in YAML (use the code editor).'
-          : undefined,
-    };
-  }
-
-  static getStubConfig(hass: HomeAssistant): Record<string, unknown> {
-    const health = firstEntityOf(hass, ['binary_sensor']);
-    return {
-      type: 'custom:bober-terminal-header',
-      health_entity: health ?? 'binary_sensor.healthy',
-    };
-  }
+export class BoberHeaderCard extends HeaderCardLogic {
+  static cardType = 'bober-terminal-header';
 
   static styles = [
     boberStyles,
@@ -237,19 +92,9 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
   /** Whether this card's config asks for the sweep (default true). */
   private wantsSweep = false;
 
-  /** The configured `meta`, read by the template controller. */
-  private metaSource?: string;
-
-  /** Renders `meta` when it is a template. */
-  private readonly meta = new TemplateController(this, () => ({
-    hass: this.hass,
-    template: this.metaSource,
-  }));
-
   setConfig(config: BoberHeaderConfig): void {
     super.setConfig(config);
     this.wantsSweep = config.sweep !== false;
-    this.metaSource = config.meta;
     this.syncSweep();
   }
 
@@ -278,44 +123,12 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
     after?.requestUpdate();
   }
 
-  protected validateConfig(config: Partial<BoberHeaderConfig>): void {
-    if (config.checks !== undefined && !Array.isArray(config.checks)) {
-      throw new Error('checks must be a list');
-    }
-    if (config.limits !== undefined && !Array.isArray(config.limits)) {
-      throw new Error('limits must be a list');
-    }
-  }
-
-  protected watchedEntities(): string[] {
-    const c = this.config;
-    const ids = [c.entity, c.health_entity, c.problems_entity, c.uptime_entity];
-    for (const check of items(c.checks)) ids.push(check?.entity);
-    for (const l of items(c.limits)) ids.push(l?.entity, l?.min_entity, l?.max_entity);
-    return ids.filter((id): id is string => !!id);
-  }
-
-  /** The timestamp shows seconds. */
-  protected tickMs(): number {
-    return 1000;
-  }
-
-  getCardSize(): number {
-    return 3;
-  }
-
-  getGridOptions(): { columns: number | 'full'; rows: number | 'auto' } {
-    return { columns: 'full', rows: 'auto' };
-  }
-
   /**
    * Red border only while `health_entity` exists and is not `on`, like the
    * source; issues alone, and a missing health entity, keep it.
    */
   protected cardClass(): string {
-    const id = this.config.health_entity;
-    const h = id ? this.hass?.states[id] : undefined;
-    return h && h.state !== 'on' ? 'bad' : '';
+    return this.healthDown() ? 'bad' : '';
   }
 
   protected render(): TemplateResult {
@@ -325,18 +138,15 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
 
   protected renderBody(): TemplateResult {
     const c = this.config;
-    const issues = headerIssues(this.hass, c);
-    const ok = headerHealthy(this.hass, c) && issues.length === 0;
-    const verdict = ok
+    const m = this.model();
+    const verdict = m.ok
       ? html`<span class="g">[ OK ]</span> <span class="w">ALL SYSTEMS NOMINAL</span>`
       : html`<span class="r alarm">[ !! ] ANOMALY DETECTED</span>
-          <span class="r">${issues.join(' · ') || 'HEALTH CHECK FAILED'}</span>`;
-    const up = c.uptime_entity
-      ? html`UPTIME <span class="c">${stateOf(this.hass, c.uptime_entity)}</span> · `
-      : nothing;
+          <span class="r">${m.issues.map(issueText).join(' · ') || 'HEALTH CHECK FAILED'}</span>`;
+    const up = m.uptime !== null ? html`UPTIME <span class="c">${m.uptime}</span> · ` : nothing;
     return html`<div class="top d">
         <span>${c.tagline ?? 'BOBER TERMINAL'}</span>
-        <span>${this.meta.value}</span>
+        <span>${this.metaText()}</span>
       </div>
       <div class="prompt g">
         <span class="d">${c.prompt ?? 'bober@home:~$'}</span> ${c.command ?? './status'}<span
@@ -345,15 +155,14 @@ export class BoberHeaderCard extends BoberBaseCard<BoberHeaderConfig> {
         >
       </div>
       <div class="status">
-        <span class="verdict">${verdict}</span
-        ><span class="stamp d">${up}${formatTimestamp(this.hass, new Date(), true)}</span>
+        <span class="verdict">${verdict}</span><span class="stamp d">${up}${m.timeText}</span>
       </div>`;
   }
 }
 
 registerCard(
   {
-    type: 'bober-terminal-header',
+    type: BoberHeaderCard.cardType,
     name: 'Bober Header',
     description: 'Shell-prompt banner with a global verdict and the view sweep',
   },
