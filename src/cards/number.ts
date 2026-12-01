@@ -7,9 +7,6 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { DOCS_URL } from '../shared/docs';
 import { boberStyles, nameStyles, panelStyles } from '../shared/styles';
 
-// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
-export { CONFIG_KEYS } from 'bober-core/cards/number';
-
 /** Stepper for `number` / `input_number`: minus, value, plus; tap the value for more-info. */
 export class BoberNumberCard extends NumberCardLogic {
   static cardType = 'bober-terminal-number';

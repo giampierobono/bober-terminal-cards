@@ -13,9 +13,6 @@ import { css, html, type TemplateResult } from 'lit';
 import { DOCS_URL } from '../shared/docs';
 import { boberStyles } from '../shared/styles';
 
-// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
-export { CONFIG_KEYS } from 'bober-core/cards/wg-peers';
-
 const BYTE_UNIT: Record<ByteSize['power'], string> = { 0: 'B', 1: 'K', 2: 'M', 3: 'G', 4: 'T' };
 
 const AGE_UNIT: Record<Age['unit'], string> = { second: 's', minute: 'm', hour: 'h', day: 'd' };

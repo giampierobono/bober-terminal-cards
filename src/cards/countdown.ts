@@ -12,9 +12,6 @@ import { DOCS_URL } from '../shared/docs';
 import { LEVEL_COLOR, renderRing, renderTitle } from '../shared/panel';
 import { boberStyles, panelStyles } from '../shared/styles';
 
-// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
-export { CONFIG_KEYS } from 'bober-core/cards/countdown';
-
 /** Ring colour of each status. */
 const STATUS_COLOR: Record<CountdownStatus, string> = {
   offline: LEVEL_COLOR.off,

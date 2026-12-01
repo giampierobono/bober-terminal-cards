@@ -7,9 +7,6 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { DOCS_URL } from '../shared/docs';
 import { boberStyles, panelStyles } from '../shared/styles';
 
-// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
-export { CONFIG_KEYS } from 'bober-core/cards/camera';
-
 const PTZ_BUTTONS: { key: keyof CameraPtz; icon: string; title: string }[] = [
   { key: 'left', icon: '◀', title: 'pan left' },
   { key: 'up', icon: '▲', title: 'tilt up' },

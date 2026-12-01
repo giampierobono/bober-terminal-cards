@@ -7,9 +7,6 @@ import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
 import { boberStyles } from '../shared/styles';
 
-// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
-export { CONFIG_KEYS } from 'bober-core/cards/matrix';
-
 /** A cell as shown: its number, or `--` when it has none. */
 export const cellText = (cell: string | null): string => cell ?? '--';
 

@@ -7,9 +7,6 @@ import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
 import { boberStyles } from '../shared/styles';
 
-// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
-export { CONFIG_KEYS } from 'bober-core/cards/panel';
-
 export class BoberPanelCard extends PanelCardLogic {
   static cardType = 'bober-terminal-panel';
 

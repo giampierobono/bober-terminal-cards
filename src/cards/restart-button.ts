@@ -10,9 +10,6 @@ import { css, html, type TemplateResult } from 'lit';
 import { DOCS_URL } from '../shared/docs';
 import { boberStyles, iconStyles, nameStyles } from '../shared/styles';
 
-// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
-export { CONFIG_KEYS } from 'bober-core/cards/restart-button';
-
 /** The details line of a container: `cls` and `text` are the state, `sub` the dim rest. */
 export interface ContainerDetails {
   cls: string;

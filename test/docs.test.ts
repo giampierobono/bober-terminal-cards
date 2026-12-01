@@ -6,9 +6,14 @@ import { dirname, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-const modules = import.meta.glob<{ CONFIG_KEYS: readonly string[] }>('../src/cards/*.ts', {
-  eager: true,
-});
+/** The card names, from the card modules of this set (`src/cards/<name>.ts`). */
+const names = readdirSync(resolve(__dirname, '..', 'src', 'cards'))
+  .filter((f) => f.endsWith('.ts'))
+  .map((f) => f.slice(0, -'.ts'.length));
+
+/** The documented options of a card live in its core logic module. */
+const configKeys = async (name: string): Promise<readonly string[]> =>
+  ((await import(`bober-core/cards/${name}`)) as { CONFIG_KEYS: readonly string[] }).CONFIG_KEYS;
 
 const docPath = (type: string): string => resolve(__dirname, '..', 'docs', 'cards', `${type}.md`);
 
@@ -24,20 +29,18 @@ describe('card docs', () => {
     expect(missing).toEqual([]);
   });
 
-  it('exports CONFIG_KEYS for every card module', () => {
-    const files = Object.keys(modules).map(
-      (p) => `bober-terminal-${p.split('/').pop()!.replace('.ts', '')}`,
-    );
+  it('has a card module for every registered type', () => {
+    const files = names.map((n) => `bober-terminal-${n}`);
     expect(files.sort()).toEqual([...types].sort());
   });
 
-  for (const [path, mod] of Object.entries(modules)) {
-    const type = `bober-terminal-${path.split('/').pop()!.replace('.ts', '')}`;
-    it(`${type} doc mentions every config key`, () => {
+  for (const name of names) {
+    const type = `bober-terminal-${name}`;
+    it(`${type} doc mentions every config key`, async () => {
+      const keys = await configKeys(name);
+      expect(keys.length).toBeGreaterThan(0);
       const text = readFileSync(docPath(type), 'utf8');
-      const absent = mod.CONFIG_KEYS.filter(
-        (k) => !new RegExp(`^\\| \`${k}\`\\s*\\|`, 'm').test(text),
-      );
+      const absent = keys.filter((k) => !new RegExp(`^\\| \`${k}\`\\s*\\|`, 'm').test(text));
       expect(absent).toEqual([]);
     });
   }

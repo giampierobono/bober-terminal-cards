@@ -5,9 +5,6 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { DOCS_URL } from '../shared/docs';
 import { boberStyles } from '../shared/styles';
 
-// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
-export { CONFIG_KEYS } from 'bober-core/cards/header';
-
 /** The terminal text of an issue: its message, or `FAULT: <STATE>` for the problems entity. */
 export function issueText(i: HeaderIssue): string {
   return i.kind === 'fault' ? `FAULT: ${i.state.toUpperCase()}` : i.text;

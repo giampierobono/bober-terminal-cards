@@ -14,9 +14,6 @@ import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
 import { boberStyles } from '../shared/styles';
 
-// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
-export { CONFIG_KEYS } from 'bober-core/cards/uplink';
-
 /** Main text of a node as shown: its value, else `--`. */
 export function nodeText(hass: HomeAssistant | undefined, nd: UplinkNode | null): string {
   return nodeValue(hass, nd) ?? '--';

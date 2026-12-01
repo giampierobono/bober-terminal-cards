@@ -13,9 +13,6 @@ import { css, html, type TemplateResult } from 'lit';
 import { DOCS_URL } from '../shared/docs';
 import { boberStyles } from '../shared/styles';
 
-// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
-export { CONFIG_KEYS } from 'bober-core/cards/event-log';
-
 /** One rendered log line; `daySep` is set on the first line of a new day. */
 export interface EventLine {
   daySep?: string;

@@ -6,9 +6,6 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { DOCS_URL } from '../shared/docs';
 import { boberStyles } from '../shared/styles';
 
-// Only for the docs test's glob; Task 8 points that test at bober-core and drops this.
-export { CONFIG_KEYS } from 'bober-core/cards/clock';
-
 /**
  * Wall-tablet clock: the time, the date and a free-form `body` (weather and
  * indoor lines), plus a full-screen night overlay while `night_entity` is `on`.
