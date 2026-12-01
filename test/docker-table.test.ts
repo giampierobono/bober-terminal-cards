@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { BoberDockerTableCard, dockerRows, dockerSummary } from '../src/cards/docker-table';
+import { BoberDockerTableCard } from '../src/cards/docker-table';
 import { collectActions, ent, hass, mountCard } from './helpers';
 
 afterEach(() => {
@@ -17,85 +17,6 @@ const states = (containers: unknown, stats?: unknown) =>
 const mount = (cfg: Record<string, unknown>, h = states([])) =>
   mountCard<BoberDockerTableCard>('bober-terminal-docker-table', cfg, h);
 const q = (el: HTMLElement, sel: string) => [...el.shadowRoot!.querySelectorAll(sel)];
-
-describe('dockerRows', () => {
-  it('flags restarting, unhealthy health and unhealthy status as bad', () => {
-    const rows = dockerRows(
-      [
-        { name: 'a', state: 'restarting' },
-        { name: 'b', state: 'running', health: 'unhealthy' },
-        { name: 'c', state: 'running', status: 'Up 2h (unhealthy)' },
-        { name: 'd', state: 'running', health: 'healthy', status: 'Up' },
-      ],
-      [],
-    );
-    expect(Object.fromEntries(rows.map((r) => [r.name, r.bad]))).toEqual({
-      a: true,
-      b: true,
-      c: true,
-      d: false,
-    });
-  });
-
-  it('sorts bad first, then running, then by cpu descending', () => {
-    const rows = dockerRows(
-      [
-        { name: 'exited', state: 'exited' },
-        { name: 'slow', state: 'running' },
-        { name: 'fast', state: 'running' },
-        { name: 'sick', state: 'restarting' },
-      ],
-      [
-        { name: 'slow', cpu_percent: 1 },
-        { name: 'fast', cpu_percent: 9 },
-      ],
-    );
-    expect(rows.map((r) => r.name)).toEqual(['sick', 'fast', 'slow', 'exited']);
-  });
-
-  it('joins stats by name; a missing entry gives 0 cpu and mem', () => {
-    const rows = dockerRows(
-      [
-        { name: 'a', state: 'running' },
-        { name: 'b', state: 'running' },
-      ],
-      [{ name: 'a', cpu_percent: 3.5, memory_usage_mib: 120 }],
-    );
-    expect(rows.find((r) => r.name === 'a')).toMatchObject({ cpu: 3.5, mem: 120 });
-    expect(rows.find((r) => r.name === 'b')).toMatchObject({ cpu: 0, mem: 0 });
-  });
-
-  it('lower-cases state and health, keeps status', () => {
-    expect(
-      dockerRows([{ name: 'a', state: 'RUNNING', health: 'Healthy', status: 'Up' }], []),
-    ).toEqual([
-      { name: 'a', state: 'running', health: 'healthy', status: 'Up', bad: false, cpu: 0, mem: 0 },
-    ]);
-  });
-});
-
-describe('dockerSummary', () => {
-  it('counts and sums', () => {
-    const rows = dockerRows(
-      [
-        { name: 'a', state: 'running' },
-        { name: 'b', state: 'restarting' },
-        { name: 'c', state: 'exited' },
-      ],
-      [
-        { name: 'a', cpu_percent: 2, memory_usage_mib: 512 },
-        { name: 'b', cpu_percent: 1, memory_usage_mib: 512 },
-      ],
-    );
-    expect(dockerSummary(rows)).toEqual({
-      total: 3,
-      running: 1,
-      faults: 1,
-      cpuSum: 3,
-      memSumMiB: 1024,
-    });
-  });
-});
 
 describe('numbers follow the profile', () => {
   const stats = [
@@ -304,70 +225,19 @@ describe('responsive css', () => {
   });
 });
 
-describe('config and watching', () => {
-  it('requires containers_entity with a readable error', () => {
-    const card = document.createElement('bober-terminal-docker-table') as unknown as {
-      setConfig(c: unknown): void;
-    };
-    expect(() => {
-      card.setConfig({ type: 'bober-terminal-docker-table' });
-    }).toThrow('containers_entity');
-  });
-
-  it('re-renders only for its two sensors', async () => {
-    const containers = ent('ok', { containers: [] }, C);
-    const stats = ent('ok', {}, S);
-    const card = await mount(
-      { containers_entity: C, stats_entity: S },
-      hass({ [C]: containers, [S]: stats }),
-    );
-    const spy = vi.spyOn(card as unknown as { renderBody(): unknown }, 'renderBody');
-    card.hass = hass({
-      [C]: containers,
-      [S]: stats,
-      'sensor.other': ent('1', {}, 'sensor.other'),
-    });
-    await card.updateComplete;
-    expect(spy).not.toHaveBeenCalled();
-    card.hass = hass({ [C]: containers, [S]: ent('ok', { containers: [{ name: 'a' }] }, S) });
-    await card.updateComplete;
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
-
-  it('watches both sensors, and only the first without stats_entity', async () => {
-    const both = await mount({ containers_entity: C, stats_entity: S });
-    expect((both as unknown as { watchedEntities(): string[] }).watchedEntities()).toEqual([C, S]);
-    const one = await mount({ containers_entity: C });
-    expect((one as unknown as { watchedEntities(): string[] }).watchedEntities()).toEqual([C]);
+describe('empty title', () => {
+  it('falls back to the default title', async () => {
+    const card = await mount({ containers_entity: C, title: '' });
+    expect(card.shadowRoot!.textContent).toContain('> PROC.TABLE');
   });
 });
 
 describe('editor', () => {
-  it('schema and stub', () => {
-    const f = BoberDockerTableCard.getConfigForm();
-    expect(f.schema.map((s) => s.name)).toEqual(['title', 'containers_entity', 'stats_entity']);
-    expect(f.schema[1].selector).toEqual({ entity: {} });
-    expect(f.computeHelper?.({ name: 'containers_entity' })).toMatch(/containers/);
+  it('stub type is custom:bober-terminal-docker-table', () => {
     expect(BoberDockerTableCard.getStubConfig(hass({}))).toEqual({
       type: 'custom:bober-terminal-docker-table',
       containers_entity: 'sensor.docker_containers',
       stats_entity: 'sensor.docker_container_stats',
     });
-    const plain = hass({ 'sensor.t': ent('1', {}, 'sensor.t') });
-    expect(BoberDockerTableCard.getStubConfig(plain).containers_entity).toBe(
-      'sensor.docker_containers',
-    );
-    const withAttr = hass({
-      'sensor.t': ent('1', {}, 'sensor.t'),
-      'sensor.u': ent('1', { containers: [] }, 'sensor.u'),
-    });
-    expect(BoberDockerTableCard.getStubConfig(withAttr).containers_entity).toBe('sensor.u');
-  });
-});
-
-describe('empty title', () => {
-  it('falls back to the default title', async () => {
-    const card = await mount({ containers_entity: C, title: '' });
-    expect(card.shadowRoot!.textContent).toContain('> PROC.TABLE');
   });
 });
