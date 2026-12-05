@@ -1,4 +1,5 @@
 node_modules/
-dist/
+dist/*
+!dist/bober-terminal-cards.js
 .env
 perf-*.png
