@@ -1,6 +1,6 @@
 {
   "name": "bober-terminal-cards",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Home Assistant Lovelace custom cards with a terminal look",
   "type": "module",
   "license": "MIT",

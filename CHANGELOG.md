@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 — 2026-12-07
+
+- **Panel icon:** `bober-terminal-panel` takes the tile's `icon`, `icon_color` and `icon_anim` options, as plain text or live templates. The icon sits on the right, facing the body (or the title row when there is no body). A panel without `icon` renders exactly as before.
+- Built on bober-core 1.2.0.
+
 ## 1.0.0 — 2026-11-30
 
 First public release.
