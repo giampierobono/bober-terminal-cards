@@ -6,17 +6,20 @@ Free-form panel: a `> TITLE` row with a `source` on the right, and a body of tex
 
 ## Options
 
-| Option        | Type             | Default | Description                                                       |
-| ------------- | ---------------- | ------- | ----------------------------------------------------------------- |
-| `title`       | string, template | —       | Title line.                                                       |
-| `source`      | string, template | —       | Dim text at the right of the title, through the markup whitelist. |
-| `body`        | string, template | —       | Body text, through the markup whitelist.                          |
-| `entity`      | entity           | —       | Optional. The default target of the actions.                      |
-| `size`        | `s`, `m` or `l`  | `m`     | Base font size.                                                   |
-| `tap_action`  | action           | none    | Optional action on a tap.                                         |
-| `hold_action` | action           | none    | Optional action on a press held for 500 ms.                       |
+| Option        | Type                                 | Default | Description                                                                                                        |
+| ------------- | ------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| `title`       | string, template                     | —       | Title line.                                                                                                        |
+| `source`      | string, template                     | —       | Dim text at the right of the title, through the markup whitelist.                                                  |
+| `body`        | string, template                     | —       | Body text, through the markup whitelist.                                                                           |
+| `icon`        | icon, template                       | —       | Optional icon at the start of the title row (for example `mdi:weather-sunny`). Nothing is drawn while it is empty. |
+| `icon_color`  | string, template                     | theme   | Icon colour (any CSS colour).                                                                                      |
+| `icon_anim`   | `spin`, `float` or `pulse`, template | none    | Icon animation; any other value means no animation. Reduced motion stops it.                                       |
+| `entity`      | entity                               | —       | Optional. The default target of the actions.                                                                       |
+| `size`        | `s`, `m` or `l`                      | `m`     | Base font size.                                                                                                    |
+| `tap_action`  | action                               | none    | Optional action on a tap.                                                                                          |
+| `hold_action` | action                               | none    | Optional action on a press held for 500 ms.                                                                        |
 
-At least one of `title`, `source` and `body` is required; otherwise the card throws. `title`, `source` and `body` accept a Home Assistant template, rendered live. The result of `source` and `body` goes through a whitelist of tags and classes: see the [markup vocabulary](../../README.md#markup-vocabulary). The attribute shapes and more examples are in [data-formats.md](../data-formats.md#bober-terminal-panel).
+At least one of `title`, `source` and `body` is required; otherwise the card throws. `title`, `source`, `body`, `icon`, `icon_color` and `icon_anim` accept a Home Assistant template, rendered live. The result of `source` and `body` goes through a whitelist of tags and classes: see the [markup vocabulary](../../README.md#markup-vocabulary). The attribute shapes and more examples are in [data-formats.md](../data-formats.md#bober-terminal-panel).
 
 The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
 
@@ -47,4 +50,4 @@ There is no default action. Set `tap_action` and `hold_action` for any action; t
 
 ## Editor fields
 
-`title`, `source`, `body`, `entity`, `size`, `tap_action`, `hold_action`.
+`title`, `source`, `body`, `icon`, `icon_color`, `icon_anim`, `entity`, `size`, `tap_action`, `hold_action`.

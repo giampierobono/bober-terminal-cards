@@ -1,11 +1,12 @@
 import { PanelCardLogic } from 'bober-core/cards/panel';
+import { renderIcon } from 'bober-core/icon';
 import { renderMarkup } from 'bober-core/markup';
 import { registerCard } from 'bober-core/register';
 import { css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
 import { DOCS_URL } from '../shared/docs';
 import { renderTitle } from '../shared/panel';
-import { boberStyles } from '../shared/styles';
+import { boberStyles, iconStyles } from '../shared/styles';
 
 export class BoberPanelCard extends PanelCardLogic {
   static cardType = 'bober-terminal-panel';
@@ -25,6 +26,7 @@ export class BoberPanelCard extends PanelCardLogic {
    */
   static styles = [
     boberStyles,
+    iconStyles,
     css`
       :host([data-size='s']) ha-card {
         font-size: 10px;
@@ -46,6 +48,23 @@ export class BoberPanelCard extends PanelCardLogic {
       .title.flush {
         margin: 0;
       }
+      /* The icon leads the title; the negative margins keep it from growing the row. */
+      .lead {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+        max-width: 100%;
+      }
+      .lead ha-icon {
+        margin: -6px 0 -8px;
+      }
+      /* A long source wraps below the lead (the row wraps); it never shrinks it. */
+      .title .src {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
     `,
   ];
 
@@ -56,19 +75,43 @@ export class BoberPanelCard extends PanelCardLogic {
 
   /**
    * The title row. An empty title value (a source-only panel, or a title
-   * template before its first result) shows no bare `> ` prompt.
+   * template before its first result) shows no bare `> ` prompt. With an icon
+   * the row starts with it; without one the DOM is the plain title row.
    */
-  private titleRow(source: TemplateResult, cls: string): TemplateResult {
+  private titleRow(
+    source: TemplateResult,
+    cls: string,
+    icon: TemplateResult | typeof nothing,
+  ): TemplateResult {
     const title = this.fieldText('title');
-    if (title) return renderTitle(title, source, cls);
-    return html`<div class="title ${cls}"><span></span><span>${source}</span></div>`;
+    if (icon === nothing) {
+      if (title) return renderTitle(title, source, cls);
+      return html`<div class="title ${cls}"><span></span><span>${source}</span></div>`;
+    }
+    return html`<div class="title ${cls}">
+      <span class="lead">${icon}${title ? html`<b>&gt; ${title}</b>` : nothing}</span
+      ><span class="src">${source}</span>
+    </div>`;
+  }
+
+  /** The leading icon: nothing while `icon` is empty or loading; an unknown `icon_anim` does not animate. */
+  private leadIcon(): TemplateResult | typeof nothing {
+    const m = this.iconModel();
+    if (!m) return nothing;
+    const colour = m.color || 'currentColor';
+    return renderIcon(m.icon, 30, {
+      cls: m.anim,
+      style: { color: colour, filter: `drop-shadow(0 0 6px ${colour})` },
+    });
   }
 
   protected renderBody(): TemplateResult {
     const body = this.hasBody();
-    const head = this.hasHead()
-      ? this.titleRow(renderMarkup(this.fieldText('source')), body ? '' : 'flush')
-      : nothing;
+    const icon = this.leadIcon();
+    const head =
+      this.hasHead() || icon !== nothing
+        ? this.titleRow(renderMarkup(this.fieldText('source')), body ? '' : 'flush', icon)
+        : nothing;
     return html`${head}${
       body ? html`<div class="body">${renderMarkup(this.fieldText('body'))}</div>` : nothing
     }`;
