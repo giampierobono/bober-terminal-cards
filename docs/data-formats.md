@@ -100,7 +100,7 @@ Empty state: `no container data`.
         {
           "name": "peer_phone",
           "connected": true,
-          "allowed_ips": "10.8.0.2/32",
+          "allowed_ips": "198.51.100.2/32",
           "endpoint": "203.0.113.7:51820",
           "latest_handshake_age_seconds": 42,
           "transfer_rx": 1048576,

@@ -25,7 +25,7 @@ const PEERS = [
   {
     name: 'peer_phone',
     connected: true,
-    allowed_ips: '10.8.0.2/32',
+    allowed_ips: '198.51.100.2/32',
     endpoint: '1.2.3.4:51820',
     latest_handshake_age_seconds: 90,
     transfer_rx: 1536,
@@ -120,7 +120,7 @@ describe('render', () => {
   it('shows ip, endpoint (dash for none), handshake and rx/tx', async () => {
     const card = await mount({}, states([{ peers: PEERS }]));
     const [phone, laptop] = rows(card).map((r) => [...r.children]);
-    expect(phone[2].textContent).toBe('10.8.0.2/32');
+    expect(phone[2].textContent).toBe('198.51.100.2/32');
     expect(phone[3].textContent).toBe('1.2.3.4:51820');
     expect(phone[4].textContent).toBe('2m');
     expect(flat(phone[5])).toBe('↓1.5K ↑0B');
@@ -136,7 +136,7 @@ describe('render', () => {
   it('fills the sm-only line', async () => {
     const card = await mount({}, states([{ peers: PEERS }]));
     const [phone, laptop] = rows(card);
-    expect(flat(phone.querySelector('.sm-only')!)).toBe('10.8.0.2/32 · hs 2m · ↓1.5K ↑0B');
+    expect(flat(phone.querySelector('.sm-only')!)).toBe('198.51.100.2/32 · hs 2m · ↓1.5K ↑0B');
     expect(flat(laptop.querySelector('.sm-only')!)).toBe('— · hs never · ↓0B ↑0B');
   });
 
