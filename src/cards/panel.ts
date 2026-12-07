@@ -48,22 +48,20 @@ export class BoberPanelCard extends PanelCardLogic {
       .title.flush {
         margin: 0;
       }
-      /* The icon leads the title; the negative margins keep it from growing the row. */
-      .lead {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        flex: none;
-        max-width: 100%;
+      /* With an icon: the text column beside a side column on the right. */
+      .with-icon {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
       }
-      .lead ha-icon {
-        margin: -6px 0 -8px;
-      }
-      /* A long source wraps below the lead (the row wraps); it never shrinks it. */
-      .title .src {
+      .text {
+        flex: 1;
         min-width: 0;
-        max-width: 100%;
         overflow-wrap: anywhere;
+      }
+      .side {
+        flex: none;
+        align-self: center;
       }
     `,
   ];
@@ -73,29 +71,15 @@ export class BoberPanelCard extends PanelCardLogic {
     this.setAttribute('data-size', this.size());
   }
 
-  /**
-   * The title row. An empty title value (a source-only panel, or a title
-   * template before its first result) shows no bare `> ` prompt. With an icon
-   * the row starts with it; without one the DOM is the plain title row.
-   */
-  private titleRow(
-    source: TemplateResult,
-    cls: string,
-    icon: TemplateResult | typeof nothing,
-  ): TemplateResult {
+  /** The title row. An empty title value (a source-only panel, or a title template before its first result) shows no bare `> ` prompt. */
+  private titleRow(source: TemplateResult, cls: string): TemplateResult {
     const title = this.fieldText('title');
-    if (icon === nothing) {
-      if (title) return renderTitle(title, source, cls);
-      return html`<div class="title ${cls}"><span></span><span>${source}</span></div>`;
-    }
-    return html`<div class="title ${cls}">
-      <span class="lead">${icon}${title ? html`<b>&gt; ${title}</b>` : nothing}</span
-      ><span class="src">${source}</span>
-    </div>`;
+    if (title) return renderTitle(title, source, cls);
+    return html`<div class="title ${cls}"><span></span><span>${source}</span></div>`;
   }
 
-  /** The leading icon: nothing while `icon` is empty or loading; an unknown `icon_anim` does not animate. */
-  private leadIcon(): TemplateResult | typeof nothing {
+  /** The side icon: nothing while `icon` is empty or loading; an unknown `icon_anim` does not animate. */
+  private sideIcon(): TemplateResult | typeof nothing {
     const m = this.iconModel();
     if (!m) return nothing;
     const colour = m.color || 'currentColor';
@@ -107,14 +91,18 @@ export class BoberPanelCard extends PanelCardLogic {
 
   protected renderBody(): TemplateResult {
     const body = this.hasBody();
-    const icon = this.leadIcon();
-    const head =
-      this.hasHead() || icon !== nothing
-        ? this.titleRow(renderMarkup(this.fieldText('source')), body ? '' : 'flush', icon)
-        : nothing;
-    return html`${head}${
+    const head = this.hasHead()
+      ? this.titleRow(renderMarkup(this.fieldText('source')), body ? '' : 'flush')
+      : nothing;
+    const content = html`${head}${
       body ? html`<div class="body">${renderMarkup(this.fieldText('body'))}</div>` : nothing
     }`;
+    const icon = this.sideIcon();
+    if (icon === nothing) return content;
+    return html`<div class="with-icon">
+      <div class="text">${content}</div>
+      <div class="side">${icon}</div>
+    </div>`;
   }
 }
 

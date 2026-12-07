@@ -181,29 +181,38 @@ describe('bober-terminal-panel', () => {
 });
 
 describe('bober-terminal-panel icon', () => {
-  const icon = (card: HTMLElement) => root(card).querySelector<HTMLElement>('.title ha-icon');
+  const icon = (card: HTMLElement) => root(card).querySelector<HTMLElement>('.with-icon ha-icon');
 
-  it('renders the icon in the title row with colour and animation class', async () => {
+  it('renders the icon in a right side column with colour and animation class', async () => {
     const card = await mount({
       title: 'T',
+      body: 'b',
       icon: 'mdi:fan',
       icon_color: '#ffb000',
       icon_anim: 'spin',
     });
-    const el = icon(card)!;
+    const el = root(card).querySelector<HTMLElement>('.with-icon > .side > ha-icon')!;
     expect((el as unknown as { icon: string }).icon).toBe('mdi:fan');
     expect(el.style.color).toBe('#ffb000');
     expect(el.classList).toContain('spin');
-    expect(root(card).querySelector('.title')!.firstElementChild!.contains(el)).toBe(true);
+    const row = root(card).querySelector('.with-icon')!;
+    expect(row.children[0].classList).toContain('text');
+    expect(row.children[0].querySelector('.title')).not.toBeNull();
+    expect(row.children[0].querySelector('.body')!.textContent).toBe('b');
+    expect(row.children[1].classList).toContain('side');
   });
 
-  it('renders the same DOM as before without an icon', async () => {
-    const card = await mount({ title: 'T', source: 's' });
-    expect(root(card).querySelector('ha-icon')).toBeNull();
-    expect(root(card).querySelector('.lead')).toBeNull();
-    const title = root(card).querySelector('.title')!;
-    expect(title.children).toHaveLength(2);
-    expect(title.children[0].textContent).toBe('> T');
+  it('renders byte-identical DOM without an icon', async () => {
+    const card = await mount({ title: 'T', source: 's', body: 'b' });
+    const html = root(card)
+      .querySelector('ha-card')!
+      .innerHTML.replace(/<!--[^>]*-->/g, '')
+      .replace(/>\s+</g, '><')
+      .replace(/\s+/g, ' ');
+    expect(html).toBe(
+      '<div class="title "><span><b>&gt; T</b></span><span>s</span></div><div class="body">b</div>',
+    );
+    expect(root(card).querySelector('.with-icon')).toBeNull();
   });
 
   it('renders no icon and no gap while a templated icon is empty or loading', async () => {
@@ -214,11 +223,11 @@ describe('bober-terminal-panel icon', () => {
     );
     await flush();
     expect(icon(card)).toBeNull();
-    expect(root(card).querySelector('.lead')).toBeNull();
+    expect(root(card).querySelector('.with-icon')).toBeNull();
     subs.get("{{ states('sensor.i') }}")!({ result: '' });
     await card.updateComplete;
     expect(icon(card)).toBeNull();
-    expect(root(card).querySelector('.lead')).toBeNull();
+    expect(root(card).querySelector('.with-icon')).toBeNull();
     subs.get("{{ states('sensor.i') }}")!({ result: 'mdi:fan' });
     await card.updateComplete;
     expect(icon(card)).not.toBeNull();
@@ -236,32 +245,28 @@ describe('bober-terminal-panel icon', () => {
     expect(icon(card)!.className).toBe('');
   });
 
-  it('stops the animation under reduced motion, like the tile', () => {
-    const css = BoberPanelCard.styles
-      .flatMap((s) => (Array.isArray(s) ? s : [s]))
-      .map((s) => (s as { cssText: string }).cssText)
-      .join('');
-    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
-    expect(css.replace(/\s+/g, ' ')).toContain('animation: none !important');
-    expect(css).toContain('.spin');
-  });
-
-  it('keeps a long source from pushing the icon out or hiding the title', async () => {
-    const card = await mount({
-      title: 'T',
-      icon: 'mdi:fan',
-      source: 'x'.repeat(400),
-    });
-    const title = root(card).querySelector('.title')!;
-    expect(title.firstElementChild!.classList).toContain('lead');
-    expect(title.firstElementChild!.querySelector('b')!.textContent).toBe('> T');
-    expect(title.lastElementChild!.classList).toContain('src');
+  it('stops the icon animation under reduced motion, like the tile', () => {
     const css = BoberPanelCard.styles
       .flatMap((s) => (Array.isArray(s) ? s : [s]))
       .map((s) => (s as { cssText: string }).cssText)
       .join('')
       .replace(/\s+/g, ' ');
-    expect(css).toMatch(/\.lead \{[^}]*flex: none/);
-    expect(css).toMatch(/\.title \.src \{[^}]*min-width: 0/);
+    // The icon animation class is a plain class rule under the global reduced-motion block.
+    expect(css).toMatch(/\.spin \{[^}]*animation: bober-spin/);
+    const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(block).toMatch(/\*, \*::before, \*::after \{ animation: none !important/);
+  });
+
+  it('guards a long title and source in the text column', async () => {
+    const card = await mount({ title: 'T'.repeat(200), icon: 'mdi:fan', source: 'x'.repeat(400) });
+    const row = root(card).querySelector('.with-icon')!;
+    expect(row.children[1].querySelector('ha-icon')).not.toBeNull();
+    const css = BoberPanelCard.styles
+      .flatMap((s) => (Array.isArray(s) ? s : [s]))
+      .map((s) => (s as { cssText: string }).cssText)
+      .join('')
+      .replace(/\s+/g, ' ');
+    expect(css).toMatch(/\.text \{[^}]*flex: 1; min-width: 0; overflow-wrap: anywhere/);
+    expect(css).toMatch(/\.side \{[^}]*flex: none/);
   });
 });

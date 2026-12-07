@@ -20,7 +20,7 @@
     "screenshots": "node tools/screenshots.mjs --demo"
   },
   "dependencies": {
-    "bober-core": "github:giampierobono/bober-core#v1.2.0",
+    "bober-core": "git+https://github.com/giampierobono/bober-core.git#v1.2.0",
     "lit": "^3.3.3"
   },
   "devDependencies": {
