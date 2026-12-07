@@ -48,10 +48,10 @@ export class BoberPanelCard extends PanelCardLogic {
       .title.flush {
         margin: 0;
       }
-      /* With an icon: the text column beside a side column on the right. */
+      /* With an icon: the body (or, with no body, the title row) beside the icon on the right. */
       .with-icon {
         display: flex;
-        align-items: stretch;
+        align-items: center;
         gap: 10px;
       }
       .text {
@@ -94,13 +94,21 @@ export class BoberPanelCard extends PanelCardLogic {
     const head = this.hasHead()
       ? this.titleRow(renderMarkup(this.fieldText('source')), body ? '' : 'flush')
       : nothing;
-    const content = html`${head}${
-      body ? html`<div class="body">${renderMarkup(this.fieldText('body'))}</div>` : nothing
-    }`;
+    const bodyEl = body
+      ? html`<div class="body">${renderMarkup(this.fieldText('body'))}</div>`
+      : nothing;
     const icon = this.sideIcon();
-    if (icon === nothing) return content;
+    if (icon === nothing) return html`${head}${bodyEl}`;
+    // The icon faces the body (the value), as on the tile; with no body it faces the title row.
+    if (body) {
+      return html`${head}
+        <div class="with-icon">
+          <div class="text">${bodyEl}</div>
+          <div class="side">${icon}</div>
+        </div>`;
+    }
     return html`<div class="with-icon">
-      <div class="text">${content}</div>
+      <div class="text">${head}</div>
       <div class="side">${icon}</div>
     </div>`;
   }

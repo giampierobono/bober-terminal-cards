@@ -183,7 +183,7 @@ describe('bober-terminal-panel', () => {
 describe('bober-terminal-panel icon', () => {
   const icon = (card: HTMLElement) => root(card).querySelector<HTMLElement>('.with-icon ha-icon');
 
-  it('renders the icon in a right side column with colour and animation class', async () => {
+  it('renders the icon facing the body (the value), with colour and animation class', async () => {
     const card = await mount({
       title: 'T',
       body: 'b',
@@ -197,9 +197,18 @@ describe('bober-terminal-panel icon', () => {
     expect(el.classList).toContain('spin');
     const row = root(card).querySelector('.with-icon')!;
     expect(row.children[0].classList).toContain('text');
-    expect(row.children[0].querySelector('.title')).not.toBeNull();
+    expect(row.children[0].querySelector('.title')).toBeNull();
     expect(row.children[0].querySelector('.body')!.textContent).toBe('b');
     expect(row.children[1].classList).toContain('side');
+    // The title row stays above, full width.
+    expect(row.previousElementSibling!.classList).toContain('title');
+  });
+
+  it('puts the icon beside the title row when there is no body', async () => {
+    const card = await mount({ title: 'T', icon: 'mdi:fan' });
+    const row = root(card).querySelector('.with-icon')!;
+    expect(row.children[0].querySelector('.title')).not.toBeNull();
+    expect(row.children[1].querySelector('ha-icon')).not.toBeNull();
   });
 
   it('renders byte-identical DOM without an icon', async () => {
