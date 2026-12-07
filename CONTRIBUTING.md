@@ -153,7 +153,7 @@ from `cardType`); import it from `src/index.ts`. The look-neutral logic comes
 from the [`bober-core`](https://github.com/giampierobono/bober-core) package,
 imported as `bober-core/<module>`; the look (CSS, panels, words, casing) stays
 in this repo. The dependency is pinned to a tag,
-`git+https://github.com/giampierobono/bober-core.git#v1.1.1`; never use
+`git+https://github.com/giampierobono/bober-core.git#v1.2.0`; never use
 `v1.0.0`, whose decorators break under a git install. To change shared logic,
 edit `bober-core`, tag a new version there, and bump the tag in this repo's
 `package.json`. The shared pieces:

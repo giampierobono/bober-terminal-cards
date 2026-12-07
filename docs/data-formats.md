@@ -237,6 +237,9 @@ goes through a whitelist renderer:
 | `t-gap`                         | 6px space above the element            |
 | `t-track`                       | wide letter spacing, for small labels  |
 
+`icon`, `icon_color` and `icon_anim` (`spin`, `float`, `pulse`) also accept plain text or a
+template. The icon sits on the right, facing the body, or the title row when there is no body.
+
 `size` sets the base font: `s` 10px, `m` 12px (default), `l` 16px.
 At least one of `title`, `source`, `body` is required.
 
