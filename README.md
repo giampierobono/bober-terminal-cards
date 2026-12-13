@@ -304,6 +304,9 @@ feeds the event log.
 
 ## Development
 
+The logic of the cards (config, models, actions, editor) comes from
+[bober-core](https://github.com/giampierobono/bober-core), shared with [Boberopia](https://github.com/giampierobono/boberopia-cards); this repo holds the look.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, code style, tests, the live dev loop and the demo instance.
 The short version:
 

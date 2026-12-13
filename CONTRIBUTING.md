@@ -144,124 +144,52 @@ interrupted it cleans up after itself; if a half-started demo is left anyway
 
 ## Writing a card
 
-Each card lives in `src/cards/<name>.ts`, extends the `<Name>CardLogic`
-class from `bober-core/cards/<name>` (itself a `BoberBaseCard`), sets
-`static cardType = 'bober-terminal-<name>'` and calls
-`registerCard({ type: Card.cardType, ... }, Card, DOCS_URL)` (`DOCS_URL` from
-`src/shared/docs.ts`; `registerCard` throws when the type is empty or differs
-from `cardType`); import it from `src/index.ts`. The look-neutral logic comes
-from the [`bober-core`](https://github.com/giampierobono/bober-core) package,
-imported as `bober-core/<module>`; the look (CSS, panels, words, casing) stays
-in this repo. The dependency is pinned to a tag,
-`git+https://github.com/giampierobono/bober-core.git#v1.2.0`; never use
-`v1.0.0`, whose decorators break under a git install. To change shared logic,
-edit `bober-core`, tag a new version there, and bump the tag in this repo's
-`package.json`. The shared pieces:
+The look-neutral logic comes from [`bober-core`](https://github.com/giampierobono/bober-core); the look (CSS, panels, words, casing) stays
+in this repo. The core documents its side:
 
-- `bober-core/cards/<name>`: the card's config type, `CONFIG_KEYS`, its
-  semantic model and the logic class. The render reads the model through the
-  class's protected accessors and calls its command methods instead of
-  calling services itself; for example the covers card renders
-  `this.rowModel(r)` (the cover model plus `locked` and `autoOn`) and its
-  buttons call `this.coverCommand(entity, 'open' | 'stop' | 'close')`.
-- `bober-core/base-card`: override `renderBody()` and, as needed,
-  `validateConfig()`, `watchedEntities()`, `defaultActions()`, `cardClass()`,
-  `tickMs()` (shared clock, e.g. `CLOCK_MS` for relative times; a plain
-  `requestUpdate()` from a controller always renders), `fillsCell()`
-  (default true: the card fills its sections/layout-card cell; the common YAML
-  option `fill: true|false` overrides it per instance and is validated in
-  `setConfig()` for every card), `getCardSize()`
-  and `getGridOptions()`. Read `this.config` (throws before `setConfig()`), or
-  `this.maybeConfig` in code that can run earlier, such as a
-  `TemplateController` source read on connect. `stateObj()` is the card
-  entity's state; `stateObj(id)` reads `id` and never falls back to the card
-  entity, even for an unset `id`.
-- `bober-core/actions`: tap/hold on `ha-card` (`ActionController`; the press
-  rules live in `PressTracker`). Inner clickable elements must carry
-  `data-bober-own-action`, otherwise the captured pointer's click also fires
-  the card's tap. `fireMoreInfo(this, entityId)` opens a more-info dialog.
-- `bober-core/press`: `press({ tap, hold })`, the element directive for inner
-  buttons (`<button ${press({ tap })}>`): the same press rules, sets
-  `data-bober-own-action`, never fires on a disabled element.
-- `bober-core/services`: `callService(hass, domain, service, data)` for every
-  service call (no-op without `hass`, logs rejections).
-- `bober-core/strategy/dashboard`: `defineDashboardStrategy()` builds the
-  `custom:bober-terminal` dashboard (`src/strategy/dashboard.ts`). Every word
-  comes from `TERMINAL_COPY` (`src/strategy/copy.ts`), and the
-  `headerExtras` option `{ sweep: true }` adds the terminal's view-wide sweep
-  to each header card.
+- [card pages](https://github.com/giampierobono/bober-core#card-catalogue): the options, model and methods of each logic class, with an
+  example;
+- [shared modules](https://github.com/giampierobono/bober-core/blob/main/docs/modules.md): `base-card`, `press`, `template`, `markup`, `format` and the rest;
+- [dashboard strategy](https://github.com/giampierobono/bober-core/blob/main/docs/strategy.md).
+
+Each card lives in `src/cards/<name>.ts`:
+
+1. Extend the `<Name>CardLogic` class from `bober-core/cards/<name>` and set
+   `static cardType = 'bober-terminal-<name>'`.
+2. Draw it in `renderBody()`. Read the state through the class's model accessors and act through its
+   command methods, instead of calling services in the render.
+3. Call `registerCard({ type: Card.cardType, ... }, Card, DOCS_URL)`, with `DOCS_URL` from
+   `src/shared/docs.ts`, and import the file from `src/index.ts`.
+
+The dependency is pinned to a tag, `git+https://github.com/giampierobono/bober-core.git#v1.2.0`; never use `v1.0.0`, whose decorators break
+under a git install. To change shared logic, edit `bober-core`, tag a new version there, and bump the
+tag in this repo's `package.json`.
+
+What this repo adds:
+
 - `src/shared/panel.ts`: `renderTitle(title, source)` (the `> TITLE` header),
   `renderRing({ pct, color, big, sub })` (layout options `bigSize`, `bigY`,
   `subY`, `subSize` in viewBox units and `glowPx`) and `LEVEL_COLOR` for SVG
   colours.
-- `src/shared/styles.ts`: `boberStyles` (the core's `BoberBaseCard.styles` is
-  empty, so every card lists `boberStyles` first in its `static styles`), plus
-  `iconStyles`, `nameStyles` and `panelStyles` (`.btn`, `.seg`, `.scale`,
-  `.bars`, `.panel`); `bober-core/icon`:
-  `renderIcon(icon, sizePx, { cls, style, placeholder })` (`style` is a record
-  of inline properties, applied with `styleMap`; `placeholder` keeps an empty
-  grid cell without an icon).
+- `src/shared/styles.ts`: `boberStyles` (the core ships no CSS, so every card
+  lists `boberStyles` first in its `static styles`), plus `iconStyles`,
+  `nameStyles` and `panelStyles` (`.btn`, `.seg`, `.scale`, `.bars`, `.panel`).
   Only use the theme variables `--bober-green|cyan|amber|red|dim|text|bright|font`
   (checked by `test/theme-vars.test.ts`).
-- `bober-core/format`: look-neutral values: `stateClass()` (not a colour:
-  a state's class from the shared markup vocabulary, a `ColorClass` of
-  `g c a r d w`, which `boberStyles` colours), `ago()` (a
-  relative time as `{ value, unit }`), dates and times in the user's locale
-  (not upper-cased), `formatEntityNumber` / `formatNumber` for numbers,
-  `formatRate` / `formatMinutes` (`null` for a missing value) and
-  `toStateList` for state lists from YAML. The terminal's wording and casing
-  (`OK`/`FAIL`, `5M AGO`, upper-cased dates, `--`) live in
-  `src/shared/format.ts`.
-- `bober-core/editor`: `getConfigForm(): HaConfigForm` field helpers;
-  `getStubConfig()` picks an entity with `firstEntityOf(hass, domains)`
-  (`undefined` when no entity of those domains exists, so the stub falls back
-  to an example id) or, for a card that shows any entity, `firstEntity()`.
-- `bober-core/template`: Home Assistant templates in an option.
-  `isTemplate(value)` is true for a string with `{{` or `{%`.
-  `new TemplateController(this, () => ({ hass: this.hass, template }))` renders
-  it over the websocket `render_template` subscription (as the markdown card
-  does) and exposes `.value`: the latest result, or the option itself when it
-  is plain text. The value is `''` until the first result and after an `ERROR`
-  event or a rejected subscription. A `WARNING` event (e.g. an undefined
-  variable) keeps the last value. Each distinct message is logged once with
-  `console.warn`. It subscribes while the card is connected and
-  `hass.connection` exists. It re-subscribes only when the template string
-  changes (never on a `hass` update); a replaced `hass.connection` is picked
-  up on the next render. It unsubscribes on disconnect, and a reconnect keeps
-  the last value until the new result arrives. Late results and late
-  unsubscribe promises are handled. Each result calls `requestUpdate()`;
-  `BoberBaseCard` always renders a plain `requestUpdate()` (no property name),
-  so no card overrides `shouldUpdate()`. Home Assistant returns native-typed
-  results: numbers can lose a trailing `.0` (`{{ 21.0 }}` gives `21`), and
-  booleans and lists render as JSON (`true`, `[1, 2]`); keep text around a
-  number (a unit, a label) when the exact digits matter. Template entities need no
-  `watchedEntities()` entry: Home Assistant re-renders the template when they
-  change.
-- `bober-core/markup`: `renderMarkup(source)` turns free-form markup (a
-  template result) into a Lit `TemplateResult`. It is the only way text from an
-  option or a template may become elements; never use `unsafeHTML` or
-  `innerHTML`. The string is parsed in an inert `<template>` (no script runs,
-  nothing loads), and its nodes are rebuilt from fixed Lit templates, never
-  attached to the document. The vocabulary:
-  - tags `span`, `b`, `i`, `div`, `br`, `small`;
-  - the `class` attribute only, filtered to `MARKUP_CLASSES`: the colours
-    `g c a r d w`, the effects `alarm blink ell`, the sizes `t-xs` (0.8em),
-    `t-s` (0.9em), `t-m` (1.15em), `t-l` (1.5em), `t-xl` (2.2em), the
-    layouts `t-row` (wrapping flex row, 1.2em column gap) and `t-line`
-    (block), and the spacing `t-gap` (6px above) and `t-track` (wide letter
-    spacing). `MARKUP_CLASSES` is the authoritative list; the `t-` classes
-    live in `boberStyles`;
-  - every other attribute, comments and processing instructions are dropped;
-    `script`, `style`, `template` and `noscript` are dropped with their text
-    (the DOMPurify convention), so `<script>alert(1)</script>x` shows `x`;
-    any other element (`a`, `img`, `svg`, `math`, `constructor`, ...) keeps
-    only its text, as does nesting deeper than `MARKUP_MAX_DEPTH` (32). Class
-    tokens split on ASCII whitespace only. Text is always rendered as text,
-    so `5 < 6 & ok` shows as written.
+- `src/shared/format.ts`: the terminal's wording and casing (`OK`/`FAIL`,
+  `5M AGO`, upper-cased dates, `--`) over the core's neutral values.
+- `src/strategy/`: the `custom:bober-terminal` dashboard. Every word comes from
+  `TERMINAL_COPY` (`copy.ts`), and the `headerExtras` option `{ sweep: true }`
+  adds the view-wide sweep to each header card.
+- The looks of the [markup vocabulary](https://github.com/giampierobono/bober-core/blob/main/docs/modules.md#markup), in `boberStyles`:
+  the sizes `t-xs` (0.8em), `t-s` (0.9em), `t-m` (1.15em), `t-l` (1.5em) and
+  `t-xl` (2.2em), the layouts `t-row` (wrapping flex row, 1.2em column gap) and
+  `t-line` (block), and the spacing `t-gap` (6px above) and `t-track` (wide
+  letter spacing).
 
-  Assigning `innerHTML` (and the other string-to-DOM sinks and Lit's unsafe
-  directives) is an ESLint error; the template parse in `markup.ts` is the one
-  disabled line. `test/unsafe-sinks.test.ts` backs the lint rules up.
+Text from an option or a template becomes elements only through the core's
+`renderMarkup()`. Assigning `innerHTML` (and the other string-to-DOM sinks and
+Lit's unsafe directives) is an ESLint error.
 
 ## Screenshots and GIFs
 
