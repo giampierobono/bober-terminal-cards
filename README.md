@@ -1,7 +1,7 @@
 # Bober Terminal Cards
 
 Native Lit cards for Home Assistant with a terminal look: green-on-black text, shell-prompt
-headers and state read at a glance. 25 cards, a dashboard strategy that builds a whole dashboard
+headers and state read at a glance. 26 cards, a dashboard strategy that builds a whole dashboard
 for you, and a matching [theme](https://github.com/giampierobono/bober-terminal-theme).
 
 [![HACS: custom repository](https://img.shields.io/badge/HACS-custom%20repository-41BDF5)](#hacs-custom-repository)
@@ -14,7 +14,7 @@ for you, and a matching [theme](https://github.com/giampierobono/bober-terminal-
 
 ## Features
 
-- 25 cards for tiles, buttons, gauges, tables, logs, cameras, climate and network status.
+- 26 cards for tiles, buttons, gauges, tables, logs, cameras, climate and network status.
 - A dashboard strategy: pick **Bober Terminal** when you add a dashboard and get a home view,
   one view per area and a view for everything else.
 - Native Home Assistant: no extra dependencies, a visual editor for every card, `fill` and
@@ -202,6 +202,7 @@ Every card has its own page with all options, YAML examples and editor fields.
 | [`bober-terminal-gauges`](docs/cards/bober-terminal-gauges.md)                 | <img src="docs/images/gauges.png" width="240" alt="bober-terminal-gauges">                 | Row of ring gauges with thresholds and a footer of values.                        |
 | [`bober-terminal-header`](docs/cards/bober-terminal-header.md)                 | <img src="docs/images/header.png" width="240" alt="bober-terminal-header">                 | Shell-prompt banner with a global verdict and the view sweep.                     |
 | [`bober-terminal-kv`](docs/cards/bober-terminal-kv.md)                         | <img src="docs/images/kv.png" width="240" alt="bober-terminal-kv">                         | Key/value list; tap a row to open its entity.                                     |
+| [`bober-terminal-lan-devices`](docs/cards/bober-terminal-lan-devices.md)       | <img src="docs/images/lan-devices.png" width="240" alt="bober-terminal-lan-devices">       | Devices on the network: address, name, maker and last answer.                     |
 | [`bober-terminal-matrix`](docs/cards/bober-terminal-matrix.md)                 | <img src="docs/images/matrix.png" width="240" alt="bober-terminal-matrix">                 | Number table: one row per metric, one column per period.                          |
 | [`bober-terminal-number`](docs/cards/bober-terminal-number.md)                 | <img src="docs/images/number.png" width="240" alt="bober-terminal-number">                 | Stepper for number and input_number entities.                                     |
 | [`bober-terminal-panel`](docs/cards/bober-terminal-panel.md)                   | <img src="docs/images/panel.png" width="240" alt="bober-terminal-panel">                   | Free-form panel: title row, source, templated body and icon.                      |
@@ -288,7 +289,7 @@ tap_action:
 
 ## Advanced cards
 
-`bober-terminal-docker-table`, `bober-terminal-wg-peers`, `bober-terminal-event-log`, `bober-terminal-restart-button`,
+`bober-terminal-docker-table`, `bober-terminal-wg-peers`, `bober-terminal-lan-devices`, `bober-terminal-event-log`, `bober-terminal-restart-button`,
 `bober-terminal-panel` and `bober-terminal-clock` read lists from entity attributes or render templates.
 The attribute shapes, options and examples are in [docs/data-formats.md](docs/data-formats.md);
 [examples/event-log-package.yaml](examples/event-log-package.yaml) is a template sensor that

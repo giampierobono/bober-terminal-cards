@@ -238,6 +238,7 @@ const CARDS = [
   ['clock', 2, { time_format: 'HH:mm', date_format: 'ddd D MMMM', body: 'demo instance' }],
   ['docker-table', 2, { title: 'PROC.TABLE', ...containers }],
   ['wg-peers', 2, { entity: 'sensor.wireguard_peers' }],
+  ['lan-devices', 2, { entity: 'sensor.lan_devices' }],
   ['event-log', 2, { entity: 'sensor.event_log', rows: 25, quiet: ['binary_sensor.example_door'] }],
   [
     'restart-button',

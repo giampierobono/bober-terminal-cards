@@ -94,6 +94,11 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'Robot vacuum panel with a radar, battery bars and control buttons',
   ],
   [
+    'bober-terminal-lan-devices',
+    'Bober LAN Devices',
+    'Table of the devices on the network: address, name, maker and last answer',
+  ],
+  [
     'bober-terminal-wg-peers',
     'Bober WireGuard Peers',
     'WireGuard peer table: link, endpoint, handshake and traffic',
@@ -101,9 +106,9 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
 ];
 
 describe('card picker', () => {
-  it('registers the same 25 picker entries', () => {
+  it('registers the same 26 picker entries', () => {
     const cards = window.customCards ?? [];
-    expect(cards).toHaveLength(25);
+    expect(cards).toHaveLength(26);
     expect(cards.map((c) => c.type).sort()).toEqual(EXPECTED.map(([t]) => t).sort());
     for (const [type, name, description] of EXPECTED) {
       const card = cards.find((c) => c.type === type);

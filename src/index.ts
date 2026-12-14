@@ -14,6 +14,7 @@ import './cards/gallery';
 import './cards/gauges';
 import './cards/header';
 import './cards/kv';
+import './cards/lan-devices';
 import './cards/matrix';
 import './cards/number';
 import './cards/panel';

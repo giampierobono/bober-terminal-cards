@@ -15,6 +15,7 @@ import { BoberGalleryCard } from '../src/cards/gallery';
 import { BoberGaugesCard } from '../src/cards/gauges';
 import { BoberHeaderCard } from '../src/cards/header';
 import { BoberKvCard } from '../src/cards/kv';
+import { BoberLanDevicesCard } from '../src/cards/lan-devices';
 import { BoberNumberCard } from '../src/cards/number';
 import { BoberSelectCard } from '../src/cards/select';
 import { BoberSetpointCard } from '../src/cards/setpoint';
@@ -82,6 +83,7 @@ const cases: [string, string, Cls, string[]][] = [
   ['kv', 'bober-terminal-kv', BoberKvCard, ['title', 'source']],
   ['select', 'bober-terminal-select', BoberSelectCard, ['entity', 'name', 'min']],
   ['switchboard', 'bober-terminal-switchboard', BoberSwitchboardCard, ['title', 'source', 'min']],
+  ['lan-devices', 'bober-terminal-lan-devices', BoberLanDevicesCard, ['title', 'entity']],
   ['wg-peers', 'bober-terminal-wg-peers', BoberWgPeersCard, ['title', 'entity']],
 ];
 

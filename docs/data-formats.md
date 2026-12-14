@@ -119,6 +119,45 @@ entity: sensor.wireguard_peers
 
 Empty state: `wireguard peers unavailable`.
 
+## bober-terminal-lan-devices
+
+| Option   | Type   | Notes                                        |
+| -------- | ------ | -------------------------------------------- |
+| `entity` | entity | Required. Sensor with a `devices` attribute. |
+| `title`  | string | Default `LAN.DEVICES`.                       |
+
+`devices` is a list, shown in its own order:
+
+| Device field    | Type    | Notes                                   |
+| --------------- | ------- | --------------------------------------- |
+| `name`          | string  | Empty or missing: shown as `[unnamed]`. |
+| `ip`            | string  | The last known address.                 |
+| `mac`           | string  | Shown in the tooltip of the name.       |
+| `kind`          | string  | Free text: `phone`, `tv`, `iot`.        |
+| `vendor`        | string  | The maker of the network card.          |
+| `online`        | boolean | `● ON` or `○ off`.                      |
+| `last_seen_age` | number  | Seconds since the last answer.          |
+
+While the sensor is `unknown` or `unavailable` the title line says `scan stopped`.
+
+```yaml
+devices:
+  - name: Living room TV
+    ip: 192.0.2.10
+    mac: '02:00:00:00:00:01'
+    kind: tv
+    vendor: Example Inc.
+    online: true
+    last_seen_age: 42
+```
+
+```yaml
+type: custom:bober-terminal-lan-devices
+entity: sensor.lan_devices
+```
+
+Empty state: `no devices found`.
+
 ## bober-terminal-event-log
 
 | Option   | Type     | Notes                                                               |

@@ -20,8 +20,8 @@ const docPath = (type: string): string => resolve(__dirname, '..', 'docs', 'card
 describe('card docs', () => {
   const types = (window.customCards ?? []).map((c) => c.type);
 
-  it('registers 25 cards', () => {
-    expect(types).toHaveLength(25);
+  it('registers 26 cards', () => {
+    expect(types).toHaveLength(26);
   });
 
   it('has a doc for every registered type', () => {

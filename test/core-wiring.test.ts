@@ -74,7 +74,7 @@ describe('core wiring', () => {
 
   it('every registered card keeps the terminal styles', () => {
     const types = (window.customCards ?? []).map((c) => c.type);
-    expect(types).toHaveLength(25);
+    expect(types).toHaveLength(26);
     for (const type of types) {
       const ctor = customElements.get(type) as unknown as { styles: CSSResult[] };
       const cssText = ctor.styles.map((s) => s.cssText).join('\n');

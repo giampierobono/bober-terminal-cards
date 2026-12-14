@@ -28,6 +28,12 @@ template:
         attributes:
           containers: >-
             {{ '[{"name":"web","cpu_percent":1.2,"memory_usage_mib":84.5},{"name":"db","cpu_percent":0.0,"memory_usage_mib":0},{"name":"cache","cpu_percent":0.4,"memory_usage_mib":31.2},{"name":"worker","cpu_percent":6.8,"memory_usage_mib":212.7},{"name":"proxy","cpu_percent":0.2,"memory_usage_mib":18.9}]' | from_json }}
+      - name: LAN devices
+        unique_id: demo_lan_devices
+        state: '4'
+        attributes:
+          devices: >-
+            {{ '[{"name":"Router","ip":"192.0.2.1","mac":"02:00:00:00:00:01","kind":"network","vendor":"Example Networks","online":true,"last_seen_age":12},{"name":"Living room TV","ip":"192.0.2.10","mac":"02:00:00:00:00:02","kind":"tv","vendor":"Example Displays Company Limited","online":true,"last_seen_age":12},{"name":"Phone","ip":"192.0.2.14","mac":"02:00:00:00:00:03","kind":"phone","vendor":"","online":true,"last_seen_age":190},{"name":"","ip":"192.0.2.23","mac":"02:00:00:00:00:04","kind":"","vendor":"Example Semiconductors","online":true,"last_seen_age":12},{"name":"Laptop","ip":"192.0.2.31","mac":"02:00:00:00:00:05","kind":"computer","vendor":"Example Inc.","online":false,"last_seen_age":15300},{"name":"","ip":"192.0.2.40","mac":"02:00:00:00:00:06","kind":"","vendor":"","online":false,"last_seen_age":190000}]' | from_json }}
       - name: Wireguard peers
         unique_id: demo_wireguard_peers
         state: ok
