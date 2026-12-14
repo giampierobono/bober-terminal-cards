@@ -161,7 +161,7 @@ Each card lives in `src/cards/<name>.ts`:
 3. Call `registerCard({ type: Card.cardType, ... }, Card, DOCS_URL)`, with `DOCS_URL` from
    `src/shared/docs.ts`, and import the file from `src/index.ts`.
 
-The dependency is pinned to a tag, `git+https://github.com/giampierobono/bober-core.git#v1.2.0`; never use `v1.0.0`, whose decorators break
+The dependency is pinned to a tag, `git+https://github.com/giampierobono/bober-core.git#v1.3.0`; never use `v1.0.0`, whose decorators break
 under a git install. To change shared logic, edit `bober-core`, tag a new version there, and bump the
 tag in this repo's `package.json`.
 
