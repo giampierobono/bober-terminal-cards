@@ -4,7 +4,7 @@ Native Lit cards for Home Assistant with a terminal look: green-on-black text, s
 headers and state read at a glance. 26 cards, a dashboard strategy that builds a whole dashboard
 for you, and a matching [theme](https://github.com/giampierobono/bober-terminal-theme).
 
-[![HACS: custom repository](https://img.shields.io/badge/HACS-custom%20repository-41BDF5)](#hacs-custom-repository)
+[![HACS: default](https://img.shields.io/badge/HACS-default-41BDF5)](#hacs)
 [![Release](https://img.shields.io/github/v/release/giampierobono/bober-terminal-cards?color=00FF9C)](https://github.com/giampierobono/bober-terminal-cards/releases/latest)
 [![CI](https://github.com/giampierobono/bober-terminal-cards/actions/workflows/ci.yml/badge.svg)](https://github.com/giampierobono/bober-terminal-cards/actions/workflows/ci.yml)
 [![Home Assistant 2025.5+](https://img.shields.io/badge/Home%20Assistant-2025.5%2B-18BCF2)](https://www.home-assistant.io/)
@@ -27,11 +27,10 @@ for you, and a matching [theme](https://github.com/giampierobono/bober-terminal-
 
 ## Installation
 
-### HACS (custom repository)
+### HACS
 
-1. In HACS open the three-dot menu, then **Custom repositories**.
-2. Add `giampierobono/bober-terminal-cards` with the category **Dashboard**.
-3. Find **Bober Terminal Cards** in HACS, download it and reload the browser.
+1. In HACS, search for **Bober Terminal Cards**.
+2. Download it and reload the browser.
 
 HACS adds the resource automatically; this is a global setting of Home Assistant, not per
 dashboard. If your dashboards are in YAML mode, add the resource yourself in
@@ -43,9 +42,6 @@ lovelace:
     - url: /hacsfiles/bober-terminal-cards/bober-terminal-cards.js
       type: module
 ```
-
-Once the package is accepted into the HACS default store, it will be listed there and the
-custom repository step goes away.
 
 ### Manual
 
